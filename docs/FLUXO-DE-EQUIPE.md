@@ -2,23 +2,11 @@
 
 Este documento define como distribuir tarefas, trabalhar com Git, revisar alterações e acompanhar a entrega do projeto.
 
-| Squad | Pessoas | Escopo inicial |
-|---|---:|---|
-| Backend Java | 4 | Autenticação/segurança; entidades e migrations; catálogo/streaming; e-mail, playlists, sincronização e testes de integração. Dividir explicitamente os arquivos e contratos para reduzir conflitos. |
-| Mobile React Native | 3 | Navegação e telas; consumo da API/autenticação; player, downloads/offline e sincronização. Adicionar bibliotecas nativas em PR próprio e testar compatibilidade. |
-| Admin PHP | 4 | Estrutura MVC e sessão; integração via `ApiClient`; dashboard, listagem e upload por endpoints da API. Não criar conexão direta ao MySQL. |
-Obs: Os grupos "Backend Java" e "Admin PHP" estão interligados.
+São seis pessoas. Quatro trabalham primeiro no Java da v0.1.0, incluindo Thymeleaf, e depois passam ao PHP. Duas desenvolvem o Android em paralelo. Os seis participam de todas as frentes em duplas, testes e revisões. O grupo alterna a responsabilidade por infraestrutura e CI.
 
-| Frente | Pessoas | Responsabilidade |
-| --- | ---: | --- |
-| Java e web | 4 | API, regras de negócio, segurança, banco, e-mail, cliente Thymeleaf e testes |
-| Mobile | 2 | Aplicativo, integração com a API e recursos de reprodução nas etapas correspondentes |
-| PHP | 2 | Painel administrativo, sessão e consumo autenticado da API |
-| Infraestrutura | 1 | Ambiente local, automação de verificações e preparação futura dos servidores |
+A sequência, os limites e os critérios por fase estão no [plano da v0.1.0](PLANO-v0.1.0.md).
 
 Cada tarefa deve ter uma pessoa responsável por conduzir o trabalho. Outros integrantes podem contribuir e revisar.
-
-A squad informa quem participa, mas não substitui a definição de um responsável principal.
 
 ## Fonte das tarefas
 
@@ -117,6 +105,17 @@ Enquanto houver trabalho necessário para o aceite, manter o PR como Draft. Quan
 
 Não registrar como realizado um teste que não foi executado.
 
+## Fechamento de um dia de desenvolvimento
+
+1. Publique a branch da tarefa com o número da Issue. Para uma alteração ainda sem commit, forneça o diff autorizado e a base no canal de trabalho. Alterações salvas apenas no computador ficam fora do fechamento.
+2. Confira o que mudou desde a última entrega, o autor, a Issue e o destino. Preserve os commits publicados. Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) nos novos commits e no título da PR. Separe mudanças independentes.
+3. Execute os testes aplicáveis e registre comando, resultado e pendências. Para a mesma branch e destino, atualize a PR existente. Havendo trabalho incompleto ou validação bloqueada, abra como Draft. Sem diferenças, dispense commit e PR.
+4. Compare o SHA da versão revisada com a ponta atual. Se mudar, confira o novo diff antes de aprovar. A equipe decide o merge. Nenhum fechamento diário autoriza integrar diretamente em `develop` ou `main`, publicar no Azure ou criar tag.
+
+Exemplo de registro que acompanha a entrega
+
+> #15 · feat/15-catalogo-paginado · implementei a paginação · teste de página vazia passou · falta testar 403.
+
 ## Revisão
 
 Outra pessoa confere o diff e as evidências relevantes antes do merge.
@@ -127,7 +126,11 @@ Na documentação inicial da API, registrar a concordância de representantes de
 
 O CODEOWNERS auxilia a solicitar revisões por área. Ele não substitui os critérios específicos de revisão da Issue.
 
-Os integrantes não devem marcar aprovação em nome de outra pessoa.
+Cada revisor lê o diff, testa o que for pertinente e usa **Files changed → Review changes → Approve → Submit review** na própria conta se concordar. Descreva na revisão o que conferiu. O autor da PR precisa de outro integrante para aprová-la. Em caso de problema, registre o ajuste necessário.
+
+O GitHub considera o envio de revisão uma [contribuição de perfil](https://docs.github.com/pt/account-and-profile/reference/profile-contributions-reference). Ler em silêncio ou citar um nome na descrição não envia a revisão. O mantenedor pode preencher a tabela de créditos da PR com o link da aprovação real e o SHA correspondente. Preserve a autoria dos commits. Use [Co-authored-by](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors) somente para trabalho realmente coescrito.
+
+Os times de revisão propostos seguem `main`. Verifique na organização se `java-php` e `mobile` estão visíveis e possuem acesso de escrita. As solicitações automáticas usam o [CODEOWNERS da branch de destino](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). Ao propor uma mudança de responsáveis, confira manualmente os revisores dessa PR.
 
 ## Aceite e fechamento
 

@@ -76,7 +76,11 @@ A fundação prevê:
 
 Player, streaming, upload de áudio, playlists, download, reprodução offline e publicação em servidor pertencem às etapas seguintes.
 
+O aceite da v0.1.0 é local. A equipe escolheu o [Azure para homologação](docs/GITHUB-VS-SERVIDOR.md). O domínio próprio é opcional.
+
 ## Execução local
+
+Comece pelo [passo a passo de ambiente e verificação](docs/ambiente/EXECUCAO_LOCAL.md) da Issue #7.
 
 ### Preparação
 
@@ -129,13 +133,7 @@ A página inicial fica em:
 http://127.0.0.1:8000
 ```
 
-| Squad | Integrantes | Responsabilidade |
-| --- | ---: | --- |
-| Backend Java | 4 | API, cliente web, dados, autenticação, e-mail, streaming, sincronização e testes. |
-| Mobile React Native | 2 | Interface, consumo da API, player, downloads e persistência local. |
-| Painel PHP | 4 | Sessão administrativa, telas, formulários e integração com os endpoints admin. |
-Obs: Os grupos "Backend Java" e "Painel PHP" Estão interligados.
-
+A configuração definitiva de rotas, autenticação com sessão e integração será concluída na Issue #18.
 
 ### Mobile
 
@@ -161,14 +159,7 @@ Para alterações somente documentais, conferir conteúdo, exemplos, caminhos e 
 
 ## Trabalho em equipe
 
-A distribuição planejada é:
-
-| Frente | Integrantes |
-| --- | ---: |
-| Java e web | 4 |
-| Mobile | 2 |
-| PHP | 2 |
-| Infraestrutura | 1 |
+Somos **seis pessoas**. Quatro priorizam todo o Java/Thymeleaf da v0.1.0 e depois passam para o PHP. Duas trabalham no Android em paralelo. Os seis participam das três frentes em duplas, testes e revisões. Veja a [distribuição por etapa e Issue](docs/PLANO-v0.1.0.md), incluindo o rodízio de infraestrutura e CI.
 
 Cada Issue deve ter um responsável principal e apoio definido. Alterações passam por branch própria e PR para `develop`.
 
@@ -191,7 +182,8 @@ Consulte o [fluxo da equipe](docs/FLUXO-DE-EQUIPE.md).
 - [Comunicação da API v0.1.0](docs/api/COMUNICACAO_API_v0.1.0.md)
 - [Decisões da equipe](docs/api/DECISOES_DA_EQUIPE.md)
 - [Fluxo da equipe](docs/FLUXO-DE-EQUIPE.md)
-- [GitHub e servidor](docs/GITHUB-VS-SERVIDOR.md)
-- [Arquitetura de referência](docs/arquitetura-streaming.pdf)
+- [Hospedagem, rede e publicação no Azure](docs/GITHUB-VS-SERVIDOR.md)
+- [Plano da v0.1.0 e arquitetura Azure](docs/PLANO-v0.1.0.md)
+- [Arquitetura histórica](docs/arquitetura-streaming.pdf) (referência de versões anteriores)
 
 As decisões ainda identificadas como propostas precisam ser revisadas pelas áreas envolvidas antes da implementação.

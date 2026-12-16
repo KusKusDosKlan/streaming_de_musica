@@ -335,6 +335,16 @@ nem revalidação periódica obrigatória de músicas já baixadas.
 
 </details>
 
+## Créditos de revisão
+
+<!-- Preencher somente após a aprovação efetiva, com uma linha por pessoa.
+Use a revisão do GitHub como evidência. A leitura sem envio de revisão não gera aprovação.
+Se o código mudar, indique o SHA revisado e aguarde nova conferência. -->
+
+| Conta que aprovou | SHA revisado | O que conferiu | Link da aprovação |
+| --- | --- | --- | --- |
+| | | | |
+
 ## Revisão e conclusão
 
 <!--

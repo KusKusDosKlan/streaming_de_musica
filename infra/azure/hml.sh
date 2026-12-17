@@ -9,7 +9,7 @@ net="vnet-streaming-hml"
 modo=${1:-verificar}
 falhar() { echo "$*" >&2; exit 1; }
 case "$modo" in verificar|prever|instalar|alertas|testar) ;; *) falhar "Use verificar, prever, instalar, alertas ou testar." ;; esac
-for cmd in az jq curl openssl; do command -v "$cmd" >/dev/null || falhar "Falta $cmd"; done
+for cmd in az jq curl; do command -v "$cmd" >/dev/null || falhar "Falta $cmd"; done
 conta=$(az account show -o json)
 sub=$(jq -er 'select(.state=="Enabled") | .id' <<<"$conta")
 azcli() { az "$@" --subscription "$sub" --only-show-errors; }
@@ -22,29 +22,24 @@ jq -e '
       (.addressPrefix==$faixa or any(.addressPrefixes[]?; .==$faixa)) and
       any(.delegations[]?; (.serviceName|ascii_downcase)==($servico|ascii_downcase)));
   .location=="brazilsouth" and
-  tem("snet-apps";"10.40.0.0/23";"Microsoft.App/environments") and
-  tem("snet-mysql";"10.40.2.0/24";"Microsoft.DBforMySQL/flexibleServers")
+  tem("snet-apps";"10.40.0.0/23";"Microsoft.App/environments")
 ' <<<"$vnet" >/dev/null || falhar "Rede diferente da prevista. Revise região, prefixos e delegações. Nada foi alterado."
-echo 'Rede e delegações conferidas.'
+echo 'Sub-rede das aplicações conferida. MySQL local e ponte fora do escopo deste teste.'
 inventario=$(azcli resource list -g "$rg" --query '[].{tipo:type,nome:name}' -o json)
 jq -r '.[] | [.tipo,.nome] | @tsv' <<<"$inventario"
 if [[ $modo == verificar ]]; then
-  azcli mysql flexible-server list-skus --location brazilsouth -o table
+  echo "Inventário Azure concluído. Confira o MySQL no PC dedicado."
   exit
 fi
 if [[ $modo == testar ]]; then
   api=$(azcli containerapp show -g "$rg" -n ca-streaming-api-hml -o json)
-  fqdn=$(jq -er '.properties.configuration.ingress | select(.external==true and .allowInsecure!=true) | .fqdn' <<<"$api")
+  fqdn=$(jq -er '.properties.configuration.ingress | select(.external==true and .allowInsecure==false) | .fqdn' <<<"$api")
   [[ $fqdn == *.azurecontainerapps.io ]] || falhar "Origem de teste inesperada."
-  azcli containerapp show -g "$rg" -n ca-streaming-admin-hml -o json | jq -e '.properties.configuration.ingress.external==false' >/dev/null
+  azcli containerapp show -g "$rg" -n ca-streaming-admin-hml -o json | jq -e '.properties.configuration.ingress | .external==false and .allowInsecure==false' >/dev/null
   codigo=$(curl --max-time 60 --retry 2 -sS -o /dev/null -w '%{http_code}' "https://$fqdn/")
   [[ $codigo == 200 ]] || falhar "Página de teste retornou HTTP $codigo."
   echo "HTTPS 200 em https://$fqdn/ e painel interno."
-  banco=$(jq -er '[.[] | select((.tipo|ascii_downcase)=="microsoft.dbformysql/flexibleservers")] | select(length==1) | .[0].nome' <<<"$inventario")
-  azcli mysql flexible-server show -g "$rg" -n "$banco" -o json |
-    jq -e '.state=="Ready" and (.network.delegatedSubnetResourceId|endswith("/subnets/snet-mysql")) and .network.publicNetworkAccess!="Enabled"' >/dev/null
-  azcli mysql flexible-server db show -g "$rg" --server-name "$banco" --database-name streaming_app --query name -o tsv
-  echo 'Verificação de recursos concluída. Login SQL, restauração, SMTP, site e APK dependem de testes separados.'
+  echo 'Somente a demonstração HTTPS e a configuração de ingresso foram verificadas. SQL local e integração Azure–Windows não foram testados.'
   exit
 fi
 tmp=$(mktemp -d)
@@ -68,14 +63,20 @@ if [[ $modo == alertas ]]; then
   azcli deployment group create -g "$rg" -n streaming-alertas -f alertas.bicep --parameters "@$tmp/config.json" -o none
   exit
 fi
-# A base é de instalação única. Evite sobrescrever infraestrutura parcial ou rotacionar senhas.
+# A base é de instalação única. Evite sobrescrever infraestrutura parcial.
 jq -e 'all(.[]; (.tipo|ascii_downcase) as $t | ($t|startswith("microsoft.network/")) or ($t|startswith("microsoft.consumption/")) or ($t|startswith("microsoft.insights/actiongroups"))) and all(.[]; (.tipo|ascii_downcase)!="microsoft.network/privatednszones")' <<<"$inventario" >/dev/null || falhar 'Há outros recursos no grupo. Confira a implantação anterior antes de continuar.'
-jq -e 'all(.subnets[] | select(.name=="snet-apps" or .name=="snet-mysql"); ((.ipConfigurations//[])|length)==0 and ((.serviceAssociationLinks//[])|length)==0)' <<<"$vnet" >/dev/null || falhar 'Uma sub-rede já está ocupada.'
-openssl rand -hex 24 | jq -Rs '{senhaAdmin:{value:("Az9!"+rtrimstr("\n"))}}' > "$tmp/config.json"
-args=(-g "$rg" -n streaming-inicial -f servicos.bicep --parameters "@$tmp/config.json" --mode Incremental)
+jq -e 'all(.subnets[] | select(.name=="snet-apps"); ((.ipConfigurations//[])|length)==0 and ((.serviceAssociationLinks//[])|length)==0)' <<<"$vnet" >/dev/null || falhar 'Uma sub-rede já está ocupada.'
+args=(-g "$rg" -n streaming-inicial -f servicos.bicep --mode Incremental)
 azcli deployment group what-if "${args[@]}" --no-pretty-print --result-format ResourceIdOnly -o json > "$tmp/plano.json"
 jq -r '.changes[] | [.changeType, .resourceId] | @tsv' "$tmp/plano.json"
-jq -e '(.changes|length)>0 and any(.changes[]; .changeType=="Create") and all(.changes[]; .changeType=="Create" or .changeType=="Ignore")' "$tmp/plano.json" >/dev/null || falhar 'Plano ambíguo ou com alterações em recursos existentes. Operação interrompida.'
+jq -e '
+  (.changes | type == "array") and any(.changes[]; .changeType=="Create") and
+  all(.changes[];
+    .changeType=="Ignore" or
+    (.changeType=="Create" and
+      (.resourceId | type=="string" and startswith("/subscriptions/")) and
+      (.resourceId | test("/providers/Microsoft[.](DBforMySQL|Relay)/|/privateDnsZones/|/vaults/[^/]+/secrets/"; "i") | not))
+  )' "$tmp/plano.json" >/dev/null || falhar 'Plano ambíguo ou com alterações em recursos existentes. Operação interrompida.'
 [[ $modo == instalar ]] || exit 0
 echo 'ATENÇÃO: cria serviços com custo recorrente, além de uma página pública HTTPS de teste.'
 confirmar

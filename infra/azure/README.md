@@ -1,34 +1,42 @@
-# Homologação do streaming em Brazil South
+# Homologação híbrida em Brazil South
 
-[Planejamento #46](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46) · [Publicação #47](https://github.com/KusKusDosKlan/streaming_de_musica/issues/47) · [Arquitetura](../../docs/GITHUB-VS-SERVIDOR.md) · [Estimativa](CUSTOS.md)
+[Arquitetura](../../docs/GITHUB-VS-SERVIDOR.md) · [MySQL no Windows](../windows/README.md) · [Custos](CUSTOS.md) · [Planejamento #46](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46)
 
-O instalador usa a rede existente do grupo `rg-streaming-hml`. Ele confere endereço e delegação das duas sub-redes antes de prosseguir. Não modifica a VNet e não concede papéis de acesso. Só a ação `instalar` provisiona os serviços cobrados. O comando `alertas` é independente.
+O MySQL 8.4 ficará no PC dedicado. A criação do Flexible Server foi recusada em Brazil South (`ProvisionNotSupportedForRegion`). Por enquanto há dois testes independentes. O Azure serve imagens de demonstração e o Spring pode ser testado no próprio PC após a instalação do MySQL Server. **Não há conexão entre a nuvem e esse banco.**
 
-## Primeira instalação
+## Ambiente já existente
 
-No [Azure Cloud Shell](https://shell.azure.com/) em Bash, use a cópia revisada desta branch, na raiz do repositório. Trabalhe em sessão particular com a conta do titular, sem gravação de terminal. Confira localmente se o nome e o identificador correspondem à assinatura escolhida. Não publique essa saída.
+Na raiz do projeto, use o Bash do Azure Cloud Shell com a assinatura correta. Não compartilhe a saída bruta. Para o grupo atual, use apenas as consultas abaixo.
 
 ```bash
-az account show --query '{nome:name,id:id}' -o table
 bash infra/azure/hml.sh verificar
-bash infra/azure/hml.sh prever
+bash infra/azure/hml.sh testar
 ```
 
-1. Conferir o saldo e a validade em Educação, as cotas de Container Apps, a disponibilidade de Standard_B1ms, os provedores registrados e o acesso para implantação no grupo e na rede. Verificar se as faixas são 10.40.0.0/23 e 10.40.2.0/24, com delegações para Microsoft.App/environments e Microsoft.DBforMySQL/flexibleServers.
-2. Conferir o custo total da assinatura, inclusive o grupo de infraestrutura gerenciado pelo Azure. Se o grupo do projeto ainda não tiver orçamento e o titular quiser criar um, executar `bash infra/azure/hml.sh alertas`. O valor solicitado é mensal na moeda de cobrança. A informação de contato fica no serviço de orçamentos. O aviso não suspende recursos e o orçamento do grupo não cobre outros grupos.
-3. Revisar a prévia com o titular. O instalador recusa alterações, exclusões e resultados ambíguos. Se a rede estiver ocupada ou houver outra instalação, verificar os recursos e o histórico. Não alterar as proteções para forçar nova execução.
-4. Após aprovação da despesa e do endereço público de demonstração, executar `bash infra/azure/hml.sh instalar`. A ação refaz a prévia, pede confirmação local da assinatura e executa testes. Para repetir somente os testes, usar `bash infra/azure/hml.sh testar`. A instalação inicial pode levar vários minutos. Uma falha parcial pode deixar recursos cobrados. Confira Implantações e Análise de custos antes de tentar corrigir.
-5. Registrar versão, data, responsável, validações e pendências na Issue, sem identificadores da conta, dados pessoais, segredos ou logs brutos. Após os testes, conferir o consumo real por serviço e a data de encerramento com o titular.
+- `verificar` lê o inventário e confere a região e a delegação de `snet-apps`. A sub-rede antiga `snet-mysql` pode continuar no lugar.
+- `testar` exige a página externa em HTTPS com resposta 200 e a configuração de ingresso interno do painel sem HTTP inseguro. Não testa o conteúdo da aplicação, o acesso de um administrador, SQL, restauração ou a ponte.
+- Se houve provisionamento parcial, confira o histórico de implantações, o inventário, o cofre e os custos com o titular. A retirada dos recursos do modelo não apaga DNS, segredos ou outros objetos que já existam. Não reutilize a senha administrativa antiga no PC. Não repita a instalação nem apague o grupo.
 
-## O que a instalação prepara
+## O que o modelo cria em uma primeira instalação
 
-- MySQL Flexible Server 8.0, B1ms, 32 GiB, backup de sete dias, DNS privado e base vazia `streaming_app`. A senha aleatória da conta de administração `hmlops` é gerada na sessão, transmitida como parâmetro seguro e armazenada no Key Vault antes da criação do banco. Os arquivos de parâmetros são temporários e privados. Não autorize leitura geral do cofre.
-- Blob Storage LRS com HTTPS, acesso anônimo e chave compartilhada desativados, contêineres `audio` e `capas`, versões e retenção de exclusões por sete dias. O endpoint exige autorização e continua acessível pela rede pública. O controle de identidade é diferente de um endpoint privado.
-- Registro Basic sem usuário administrador e duas identidades gerenciadas sem papéis concedidos. Container Apps em Consumption com zero a uma réplica por aplicativo. O endereço da API serve a página HTTPS de exemplo da Microsoft. A página do painel é interna. A imagem de teste usa um digest fixo e não recebe credenciais.
-- Log Analytics com retenção de 30 dias e meta de 0,1 GB por dia para logs de sistema. A coleta pode exceder a meta antes do corte. Os testes leem configuração, resposta HTTPS, estado do banco e presença da base.
+- Ambiente Container Apps em Consumption na VNet existente, com uma página externa e um painel interno de teste. Ambos usam a imagem de demonstração da Microsoft com digest fixo, zero a uma réplica e identidade gerenciada sem concessões automáticas.
+- Blob Storage LRS com HTTPS, acesso anônimo e chave compartilhada desativados, contêineres `audio` e `capas`, versões e retenção de exclusões por sete dias. O endpoint público exige autorização.
+- Registro Basic sem administrador, Key Vault com RBAC e Log Analytics com retenção de 30 dias. A meta de 0,1 GB por dia para logs de sistema pode ser excedida antes do corte.
 
-## Dependências para publicar a aplicação
+O Bicep não provisiona servidor de banco, DNS do MySQL, usuário, senha SQL, Relay ou VM. O script não instala programas no Windows. Não há deploy automático.
 
-O responsável por acesso precisa conceder leitura das imagens às identidades apropriadas e acesso restrito do Java às mídias. Antes de publicar, preparar usuário limitado de execução e usuário de migração na rede privada, validar o Flyway e o SMTP de teste, cadastrar segredos de aplicação e aprovar as imagens Java e PHP. Nunca usar a conta administrativa no Spring.
+## Validação antes de uma instalação nova
 
-Na troca da imagem Java, ajustar a porta interna para 8080, escuta em 0.0.0.0, origem pública HTTPS e variáveis do [perfil de produção](../../api-java-backend/src/main/resources/application-prod.yml). Testar health, autenticação, painel restrito, restauração em outro servidor e APK por outra rede. Não marcar as Issues #47–49 como entregues com a página de demonstração. Se for preciso desfazer uma versão, manter as revisões conhecidas e avaliar separadamente as mudanças no banco. Não apagar o grupo compartilhado.
+1. Fora do Azure, em Bash com jq, rode `bash infra/azure/test-hml.sh`. O teste simula Azure CLI e curl. Compile cada modelo com `az bicep build --file infra/azure/servicos.bicep --stdout > /dev/null` e repita com `alertas.bicep`. Confira também com ShellCheck.
+2. Somente numa instalação nova, valide permissões, saldo, custos e a VNet `vnet-streaming-hml` com `snet-apps` livre em `10.40.0.0/23` e delegada a `Microsoft.App/environments`. A ação `bash infra/azure/hml.sh prever` usa modo incremental e recusa modificações, exclusões e planos sem criações.
+3. Revise cada criação com o titular. Somente com autorização de custo e exposição da página, `bash infra/azure/hml.sh instalar` repete a prévia, solicita confirmação e cria os recursos. Se falhar, interrompa e confira o inventário. A ação opcional `alertas` cria um orçamento do grupo, separado do orçamento da assinatura. Não duplique alertas existentes.
+
+## Antes da demonstração integrada
+
+| Etapa | Evidência exigida |
+| --- | --- |
+| #47 · Aplicações | Imagens revisadas, permissões mínimas, API com acesso ao banco por ponte aprovada, Flyway validado, SMTP de teste, login, Blob privado, HTTP Range e WSS. PHP só consome a API. |
+| #48 · Recuperação | Cópia protegida fora do PC, restauração isolada, integridade das referências às mídias e tempo de recuperação medido. |
+| #49 · Acesso externo | Login e catálogo com APK via dados móveis e web em outra rede. Interromper e recuperar a ponte em teste controlado, verificar novas consultas sem duplicar operações. |
+
+Registre data, revisão, SHA, ambiente, responsável e resultado sem credenciais. O aceite da v0.6.0 exige o sistema integrado no Azure até 20/01/2027. A página de teste e o MySQL local isolado não atendem a esse critério.

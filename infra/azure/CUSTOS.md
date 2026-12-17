@@ -1,27 +1,22 @@
-# Estimativa de custo mensal do ambiente de homologação
+# Custos de homologação com MySQL local
 
-Brazil South · USD · cenário de 30 dias (720 horas) · 16/12/2026
+Brazil South · 17/12/2026 · referência de 30 dias
 
-O cenário com a franquia de MySQL disponível soma **US$ 31,50**. Com o banco a preço de lista, o total estimado é **US$ 63,69**. Confirmar franquias e saldo na assinatura escolhida antes da instalação. Valores simulados, sem leitura da fatura.
+O ambiente usa Container Apps e registro Basic. A tentativa de criar MySQL Flexible Server foi recusada. O modelo revisado não cria MySQL, VM, DNS de banco nem Relay no Azure. O PC dedicado usa MySQL Community Server. Os créditos das assinaturas individuais são separados.
 
-| Componente | Volume e tarifa considerados | USD em 30 dias |
-| --- | --- | ---: |
-| Balanceador Standard | 720 h × 0,025 e 20 GB × 0,005, até cinco regras | 18,10 |
-| Dois IPv4 públicos Standard | 2 × 720 h × 0,005 | 7,20 |
-| Registro de imagens Basic | 30 dias × 0,1666 | 5,00 |
-| DNS privado | Uma zona e 100 mil consultas | 0,54 |
-| Blob Hot LRS | 10 GB, 50 mil leituras e 5 mil escritas | 0,39 |
-| Container Apps | 90 h de Java, 30 h de PHP, 110 mil solicitações | 0,27 |
-| Key Vault | Mil operações simples | < 0,01 |
-| Logs e saída de internet | 1 GB de logs de análise e 20 GB de saída dentro das franquias | 0,00 |
-| MySQL B1ms | 720 h × 0,035 e 32 GB × 0,2185, sem excedente de backup | 0,00 ou 32,19 |
+| Componente | Como conferir |
+| --- | --- |
+| MySQL no PC | US$ 0 de banco no Azure. Energia, internet, manutenção e cópia externa dependem do laboratório. |
+| Ponte | US$ 0 de Relay enquanto não houver recurso. Se aprovada, calcular horas de conexão, volume de dados e tarifa regional antes de ativar. |
+| Aplicativos e rede | Conferir consumo de CPU, memória, requisições, balanceador, IPs e transferência de dados inclusive no grupo gerenciado. Escalar a zero não elimina todos esses custos. |
+| Outros serviços | Conferir registro Basic, Blob e versões, logs, cofre e eventual zona DNS remanescente. Confirmar franquias e validade na assinatura. |
 
-Os totais usam valores antes do arredondamento. Container Apps considera 189 mil vCPU-segundos e 378 mil GiB-segundos de uso ativo, sem tempo ocioso cobrado, com a franquia mensal disponível. O balanceador e os IPs podem continuar gerando custo quando as réplicas chegam a zero. Eles ficam no grupo gerenciado pelo Azure. O registro Basic foi orçado pelo valor integral. A oferta estudantil menciona um registro Standard e requer conferência da elegibilidade desse SKU.
+A estimativa de referência do levantamento anterior da equipe foi **US$ 9,62 por 30 dias** sem banco gerenciado e sem ponte, considerando as franquias então observadas. Não é medição atual nem teto. O inventário, as franquias e a fatura têm precedência. A estimativa antiga de uma instalação com MySQL gerenciado não se aplica a esta etapa.
 
-Para dois meses completos, prever aproximadamente US$ 63,00 ou US$ 127,38, respectivamente. Recalcular pelos dias efetivos, mudanças de mês e franquias restantes. Não somar créditos de outras assinaturas. A previsão não inclui tributos, SMTP pago, domínio próprio, cópias extras, restauração temporária, builds, operações adicionais, variação de tráfego ou cotas consumidas por outros projetos.
+## Acompanhamento
 
-## Fontes
+1. J1 e J4 conferem com o titular o consumo e a previsão em **Cost Management → Análise de custos**, por assinatura, agrupados por serviço. Comparar o mês corrente e os últimos 30 dias. Registrar só agregados, sem dados pessoais ou de cobrança.
+2. Conferir se os alertas existentes cobrem a assinatura e os grupos gerenciados. O orçamento envia avisos e não corta o consumo. Não criar outro orçamento para substituir o da assinatura.
+3. Comparar a previsão com o crédito até 03/02/2027 antes de aprovar a ponte. Após os testes, encerrar conexões ociosas e conferir a medição. O titular decide sobre desligamento após preservar dados e validar a recuperação.
 
-- [API oficial de preços de varejo](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices) com valores de consumo em USD, região brazilsouth e medidores globais de DNS e balanceador.
-- [Rede personalizada do Container Apps e recursos gerenciados](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#managed-resources).
-- [Franquias do Azure for Students](https://azure.microsoft.com/pt-br/free/students/), [Container Apps](https://azure.microsoft.com/pt-br/pricing/details/container-apps/), [Monitor](https://azure.microsoft.com/pt-br/pricing/details/monitor/) e [largura de banda](https://azure.microsoft.com/pt-br/pricing/details/bandwidth/).
+[Calculadora](https://azure.microsoft.com/pt-br/pricing/calculator/) · [Container Apps](https://azure.microsoft.com/pt-br/pricing/details/container-apps/) · [Rede gerenciada](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#managed-resources) · [Relay](https://azure.microsoft.com/pt-br/pricing/details/service-bus/) · [Orçamentos](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets)

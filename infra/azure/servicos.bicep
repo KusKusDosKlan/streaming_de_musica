@@ -1,8 +1,5 @@
 // Instalação inicial de homologação. Há custos mesmo sem tráfego.
-@secure()
-@minLength(24)
-param senhaAdmin string
-
+// O MySQL fica no PC Windows. A ponte depende de integração futura.
 var local = 'brazilsouth'
 var sufixo = uniqueString(resourceGroup().id)
 var tags = {
@@ -26,72 +23,6 @@ resource cofre 'Microsoft.KeyVault/vaults@2023-07-01' = {
     enableRbacAuthorization: true
     enableSoftDelete: true
     softDeleteRetentionInDays: 14
-  }
-}
-
-// Nenhum aplicativo recebe a senha administrativa.
-resource admin 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
-  parent: cofre
-  name: 'mysql-hml-admin'
-  properties: {
-    value: senhaAdmin
-  }
-}
-resource zona 'Microsoft.Network/privateDnsZones@2020-06-01' = {
-  name: 'stm${sufixo}.private.mysql.database.azure.com'
-  location: 'global'
-  tags: tags
-}
-resource link 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
-  parent: zona
-  name: 'link-streaming'
-  location: 'global'
-  properties: {
-    registrationEnabled: false
-    virtualNetwork: {
-      id: rede.id
-    }
-  }
-}
-
-resource mysql 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
-  name: 'mysql-stm-${sufixo}'
-  location: local
-  tags: tags
-  sku: {
-    name: 'Standard_B1ms'
-    tier: 'Burstable'
-  }
-  properties: {
-    createMode: 'Default'
-    version: '8.0.21'
-    administratorLogin: 'hmlops'
-    administratorLoginPassword: senhaAdmin
-    storage: {
-      storageSizeGB: 32
-      autoGrow: 'Disabled'
-    }
-    backup: {
-      backupRetentionDays: 7
-      geoRedundantBackup: 'Disabled'
-    }
-    highAvailability: {
-      mode: 'Disabled'
-    }
-    network: {
-      delegatedSubnetResourceId: resourceId('Microsoft.Network/virtualNetworks/subnets', rede.name, 'snet-mysql')
-      privateDnsZoneResourceId: zona.id
-    }
-  }
-  dependsOn: [link, admin]
-}
-
-resource base 'Microsoft.DBforMySQL/flexibleServers/databases@2023-12-30' = {
-  parent: mysql
-  name: 'streaming_app'
-  properties: {
-    charset: 'utf8mb4'
-    collation: 'utf8mb4_unicode_ci'
   }
 }
 
@@ -213,7 +144,6 @@ resource testes 'Microsoft.App/containerApps@2024-03-01' = [for app in apps: {
 }]
 
 output urlTeste string = 'https://${testes[0].properties.configuration.ingress.fqdn}'
-output hostMysql string = mysql.properties.fullyQualifiedDomainName
 output registroImagens string = registro.properties.loginServer
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {

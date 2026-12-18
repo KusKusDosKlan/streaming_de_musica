@@ -1,48 +1,24 @@
-# Documentação da API
+# Como o celular, o site e o painel usam o Java
 
-Este índice reúne as referências utilizadas por Java, PHP e mobile para integrar os módulos do projeto.
+Quando alguém abre o catálogo pelo celular, o aplicativo pede uma página de músicas ao Java. O Java verifica se a pessoa pode ver a lista, consulta o banco MySQL e devolve a resposta. O conjunto de operações que o Java oferece aos outros programas é a **API**.
 
-O nome do arquivo foi mantido por continuidade. Seu conteúdo trata da comunicação técnica da API, sem exigência de contrato comercial ou ferramenta de testes de contrato.
+O painel PHP usa a mesma API. O site é montado pelo próprio Java com Thymeleaf e pode chamar as mesmas regras diretamente. A senha do banco fica fora do aplicativo e do painel.
 
-## Referências principais
+## Como ler um pedido
 
-| Documento | Conteúdo |
-| --- | --- |
-| [Comunicação da API v0.1.0](COMUNICACAO_API_v0.1.0.md) | Métodos, rotas, autenticação, parâmetros, DTOs, requests, responses e erros |
-| [Decisões da equipe](DECISOES_DA_EQUIPE.md) | Políticas de conta, tokens, permissões e integração |
-| [Escopo do projeto](../ESCOPO_DO_PROJETO.md) | Limites da fundação e recursos das próximas etapas |
-| [Fluxo da equipe](../FLUXO-DE-EQUIPE.md) | Revisão, integração e acompanhamento das tarefas |
+Em `GET /api/v1/tracks/1`, a palavra `GET` significa consultar. `/api/v1` indica a versão da API, `tracks` representa as faixas e `1` identifica a faixa desejada. Chamamos o caminho de **rota**. A ação e a rota juntas identificam uma operação.
 
-## Base de comunicação
+O programa recebe um código de resultado. Por exemplo, `200` indica sucesso, `401` pede identificação válida e `403` indica falta de permissão. Os dados podem chegar organizados em campos, como título e artista. Esse formato se chama **JSON**.
 
-O prefixo REST planejado é `/api/v1`.
+## Onde conferir os detalhes
 
-A API Java centraliza as regras de negócio e o acesso ao banco. PHP e mobile consomem os endpoints; o cliente web Thymeleaf também pode reutilizar os serviços Java dentro da aplicação.
+- [Pedidos e respostas da v0.1.0](COMUNICACAO_API_v0.1.0.md) mostra quais campos enviar e o que esperar em cada caso.
+- [Regras da equipe](DECISOES_DA_EQUIPE.md) explica quem pode fazer cada operação e por quanto tempo um acesso vale.
+- [Escopo](../ESCOPO_DO_PROJETO.md) separa contas e catálogo das etapas de reprodução e publicação.
+- [Revisão no GitHub](../FLUXO-DE-EQUIPE.md) explica como propor uma mudança.
 
-Requests e responses devem seguir os campos, tipos, códigos HTTP e permissões definidos na documentação.
+A tarefa #6 definiu o comportamento esperado. Só os testes da tarefa correspondente confirmam o que já funciona.
 
-## Estado da documentação
+## Quando um campo mudar
 
-A referência inicial foi adicionada pela Issue #6.
-
-Os documentos descrevem o comportamento esperado. Sua existência não comprova que os endpoints foram implementados ou testados.
-
-Decisões identificadas como propostas ou pendentes precisam ter seu aceite registrado pelos representantes das áreas.
-
-## Como manter
-
-Ao alterar uma rota, campo, regra ou resposta:
-
-1. Atualizar o documento de comunicação.
-2. Atualizar as decisões afetadas.
-3. Informar os consumidores no PR.
-4. Ajustar os testes pertinentes.
-5. Registrar incompatibilidades e a ordem necessária de integração.
-
-Evitar duplicar exemplos completos em vários arquivos. Este índice aponta para a referência principal, reduzindo divergências.
-
-## Escopo da fundação
-
-A v0.1.0 contempla contas, autenticação, autorização, metadados do catálogo e administração inicial.
-
-Reprodução de áudio, uploads, playlists, downloads, offline e publicação em servidor pertencem às etapas seguintes.
+Atualize o exemplo principal e a regra correspondente. Avise na proposta de alteração quais telas usam aquele campo, o que deixa de funcionar e em que ordem as partes precisam ser atualizadas. Ajuste os testes e peça a quem trabalha nas telas afetadas que confira a mudança. Registre a decisão antes de usar uma proposta como regra.

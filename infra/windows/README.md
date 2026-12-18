@@ -1,4 +1,4 @@
-# MySQL no PC dedicado do Senac
+# Laboratório local opcional no Windows
 
 O Workbench é o cliente gráfico. Instale o [MySQL Community Server 8.4 LTS](https://dev.mysql.com/downloads/mysql/8.4.html) no Windows de 64 bits com o cliente de linha de comando. Use dados fictícios. A conta de desenvolvimento terá permissões de migração na base local. Não a reutilize na homologação.
 
@@ -40,4 +40,4 @@ Após confirmar `INICIAR`, a ação configura variáveis no processo, executa o 
 
 J3 prepara uma cópia por **Server → Data Export** do Workbench com conta autorizada, fora do repositório. Proteja a cópia e mantenha outra em destino separado do PC. J1 e M1 validam via **Data Import** em outra instância isolada. Confira o destino e os comandos de seleção de base antes de importar. Compare contagens, chaves, histórico Flyway e uma faixa fictícia. Cronometre a recuperação e registre a data da última cópia válida. Definam com o titular frequência, retenção e responsável pelo ensaio. O backup de mídias exige verificação separada.
 
-A [ponte futura](../../docs/GITHUB-VS-SERVIDOR.md#3-rede-e-banco-no-pc-dedicado) não é iniciada por nenhuma dessas ações. Enquanto estiver ausente, somente processos no PC podem usar esse MySQL.
+O banco deste guia atende apenas o PC. A [homologação no Azure](../azure/README.md) usa outra instância na VM Linux.

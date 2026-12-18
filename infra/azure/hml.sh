@@ -24,11 +24,11 @@ jq -e '
   .location=="brazilsouth" and
   tem("snet-apps";"10.40.0.0/23";"Microsoft.App/environments")
 ' <<<"$vnet" >/dev/null || falhar "Rede diferente da prevista. Revise região, prefixos e delegações. Nada foi alterado."
-echo 'Sub-rede das aplicações conferida. MySQL local e ponte fora do escopo deste teste.'
+echo 'Sub-rede das aplicações conferida. A VM e o SQL têm verificação separada.'
 inventario=$(azcli resource list -g "$rg" --query '[].{tipo:type,nome:name}' -o json)
 jq -r '.[] | [.tipo,.nome] | @tsv' <<<"$inventario"
 if [[ $modo == verificar ]]; then
-  echo "Inventário Azure concluído. Confira o MySQL no PC dedicado."
+  echo "Inventário Azure concluído. Confira a VM de banco conforme TURNOS.md."
   exit
 fi
 if [[ $modo == testar ]]; then
@@ -39,7 +39,7 @@ if [[ $modo == testar ]]; then
   codigo=$(curl --max-time 60 --retry 2 -sS -o /dev/null -w '%{http_code}' "https://$fqdn/")
   [[ $codigo == 200 ]] || falhar "Página de teste retornou HTTP $codigo."
   echo "HTTPS 200 em https://$fqdn/ e painel interno."
-  echo 'Somente a demonstração HTTPS e a configuração de ingresso foram verificadas. SQL local e integração Azure–Windows não foram testados.'
+  echo 'Somente a demonstração HTTPS e a configuração de ingresso foram verificadas. O acesso da API ao MySQL privado e a recuperação não foram testados.'
   exit
 fi
 tmp=$(mktemp -d)

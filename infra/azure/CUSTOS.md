@@ -1,22 +1,27 @@
-# Custos de homologação com MySQL local
+# Custos de homologação do streaming
 
-Brazil South · 17/12/2026 · referência de 30 dias
+Brazil South · 18/12/2026 · dólares americanos · horizonte de 30 dias
 
-O ambiente usa Container Apps e registro Basic. A tentativa de criar MySQL Flexible Server foi recusada. O modelo revisado não cria MySQL, VM, DNS de banco nem Relay no Azure. O PC dedicado usa MySQL Community Server. Os créditos das assinaturas individuais são separados.
+A cotação do portal para Linux Standard_D2as_v4 é de US$ 111,69 por 730 horas, equivalente a US$ 0,153/h. O cálculo usa todos os minutos antes do arredondamento. A cobrança da computação pode continuar até a desalocação. Os créditos estudantis pertencem a assinaturas distintas.
 
-| Componente | Como conferir |
-| --- | --- |
-| MySQL no PC | US$ 0 de banco no Azure. Energia, internet, manutenção e cópia externa dependem do laboratório. |
-| Ponte | US$ 0 de Relay enquanto não houver recurso. Se aprovada, calcular horas de conexão, volume de dados e tarifa regional antes de ativar. |
-| Aplicativos e rede | Conferir consumo de CPU, memória, requisições, balanceador, IPs e transferência de dados inclusive no grupo gerenciado. Escalar a zero não elimina todos esses custos. |
-| Outros serviços | Conferir registro Basic, Blob e versões, logs, cofre e eventual zona DNS remanescente. Confirmar franquias e validade na assinatura. |
+| Uso em um mês | Horas | Computação da VM | Com a base anterior¹ |
+| --- | ---: | ---: | ---: |
+| 60 horas | 60h00 | US$ 9,18 | US$ 18,80 |
+| 20 aulas | 61h40 | US$ 9,44 | US$ 19,06 |
+| 10 aulas e 10 tardes completas | 84h10 | US$ 12,88 | US$ 22,50 |
+| 20 tardes completas | 106h40 | US$ 16,32 | US$ 25,94 |
+| 20 dias com os dois turnos sem o intervalo | 168h20 | US$ 25,76 | US$ 35,38 |
+| 30 dias sem desalocar | 720h00 | US$ 110,16 | US$ 119,78 |
 
-A estimativa de referência do levantamento anterior da equipe foi **US$ 9,62 por 30 dias** sem banco gerenciado e sem ponte, considerando as franquias então observadas. Não é medição atual nem teto. O inventário, as franquias e a fatura têm precedência. A estimativa antiga de uma instalação com MySQL gerenciado não se aplica a esta etapa.
+¹ Referência histórica de US$ 9,62 para os demais serviços por 30 dias. É uma hipótese para planejamento. Ainda podem incidir disco, automação, transferência, backup, impostos e uso além das franquias. Não somar a referência aos valores medidos dos mesmos serviços.
 
-## Acompanhamento
+Uma aula das 18h40 às 21h45 custa cerca de US$ 0,47. Uma tarde das 12h40 às 18h custa US$ 0,82. Se o pedido chegar às 15h, restam três horas e a estimativa é US$ 0,46. Vinte tardes excedem a referência de US$ 15 para a VM. Manter a máquina ligada por 30 dias supera os US$ 100 de um crédito estudantil.
 
-1. J1 e J4 conferem com o titular o consumo e a previsão em **Cost Management → Análise de custos**, por assinatura, agrupados por serviço. Comparar o mês corrente e os últimos 30 dias. Registrar só agregados, sem dados pessoais ou de cobrança.
-2. Conferir se os alertas existentes cobrem a assinatura e os grupos gerenciados. O orçamento envia avisos e não corta o consumo. Não criar outro orçamento para substituir o da assinatura.
-3. Comparar a previsão com o crédito até 03/02/2027 antes de aprovar a ponte. Após os testes, encerrar conexões ociosas e conferir a medição. O titular decide sobre desligamento após preservar dados e validar a recuperação.
+## Conferência de despesas
 
-[Calculadora](https://azure.microsoft.com/pt-br/pricing/calculator/) · [Container Apps](https://azure.microsoft.com/pt-br/pricing/details/container-apps/) · [Rede gerenciada](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks#managed-resources) · [Relay](https://azure.microsoft.com/pt-br/pricing/details/service-bus/) · [Orçamentos](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+- A assinatura exibiu franquia P6. Conferir a medição do SSD Premium LRS de 64 GiB e sua vigência. As horas grátis da série B não se aplicam à D. A VM não tem IP público próprio. O IP do balanceador é um recurso separado.
+- No Logic Apps Consumption, reservar até US$ 1/mês como estimativa para os turnos previstos, sem garantia de teto. Verificar execuções, ações e histórico.
+- Conferir Container Apps, balanceador, ACR Basic, Blob, versões, logs, cofre, DNS residual e tráfego. O disco permanece mesmo com a CPU desalocada.
+- Em **Cost Management → Análise de custos**, comparar o mês atual e os últimos 30 dias por serviço e recurso, incluindo o grupo gerenciado dos aplicativos. O orçamento avisa e não interrompe o consumo. Registrar apenas totais. Após a apresentação, preservar os dados e decidir com o titular quando encerrar os recursos.
+
+[Estados de cobrança](https://learn.microsoft.com/pt-br/azure/virtual-machines/states-billing) · [Discos](https://azure.microsoft.com/pt-br/pricing/details/managed-disks/) · [Logic Apps](https://azure.microsoft.com/pt-br/pricing/details/logic-apps/) · [Calculadora](https://azure.microsoft.com/pt-br/pricing/calculator/) · [Turnos](TURNOS.md)

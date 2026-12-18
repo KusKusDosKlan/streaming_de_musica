@@ -1,8 +1,8 @@
-# Homologação híbrida em Brazil South
+# Homologação em Brazil South
 
 [Arquitetura](../../docs/GITHUB-VS-SERVIDOR.md) · [MySQL no Windows](../windows/README.md) · [Custos](CUSTOS.md) · [Planejamento #46](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46)
 
-O MySQL 8.4 ficará no PC dedicado. A criação do Flexible Server foi recusada em Brazil South (`ProvisionNotSupportedForRegion`). Por enquanto há dois testes independentes. O Azure serve imagens de demonstração e o Spring pode ser testado no próprio PC após a instalação do MySQL Server. **Não há conexão entre a nuvem e esse banco.**
+A [VM e os turnos](TURNOS.md) estão separados do modelo inicial de aplicativos. O MySQL 8.4 usa Podman sem privilégios na D2as v4 em Brazil South. A recusa do Flexible Server motivou esta opção. O Windows serve ao laboratório local. Não há dependência do Relay.
 
 ## Ambiente já existente
 
@@ -14,7 +14,7 @@ bash infra/azure/hml.sh testar
 ```
 
 - `verificar` lê o inventário e confere a região e a delegação de `snet-apps`. A sub-rede antiga `snet-mysql` pode continuar no lugar.
-- `testar` exige a página externa em HTTPS com resposta 200 e a configuração de ingresso interno do painel sem HTTP inseguro. Não testa o conteúdo da aplicação, o acesso de um administrador, SQL, restauração ou a ponte.
+- `testar` exige a página externa em HTTPS com resposta 200 e a configuração de ingresso interno do painel sem HTTP inseguro. Não testa o conteúdo da aplicação, o acesso de um administrador, SQL, restauração ou comunicação pela rede privada.
 - Se houve provisionamento parcial, confira o histórico de implantações, o inventário, o cofre e os custos com o titular. A retirada dos recursos do modelo não apaga DNS, segredos ou outros objetos que já existam. Não reutilize a senha administrativa antiga no PC. Não repita a instalação nem apague o grupo.
 
 ## O que o modelo cria em uma primeira instalação
@@ -35,8 +35,8 @@ O Bicep não provisiona servidor de banco, DNS do MySQL, usuário, senha SQL, Re
 
 | Etapa | Evidência exigida |
 | --- | --- |
-| #47 · Aplicações | Imagens revisadas, permissões mínimas, API com acesso ao banco por ponte aprovada, Flyway validado, SMTP de teste, login, Blob privado, HTTP Range e WSS. PHP só consome a API. |
-| #48 · Recuperação | Cópia protegida fora do PC, restauração isolada, integridade das referências às mídias e tempo de recuperação medido. |
-| #49 · Acesso externo | Login e catálogo com APK via dados móveis e web em outra rede. Interromper e recuperar a ponte em teste controlado, verificar novas consultas sem duplicar operações. |
+| #47 · Aplicações | Imagens revisadas, permissões mínimas, API com acesso ao banco por rede privada com TLS, Flyway validado, SMTP de teste, login, Blob privado, HTTP Range e WSS. PHP só consome a API. |
+| #48 · Recuperação | Cópia protegida fora da VM, restauração isolada, integridade das referências às mídias e tempo de recuperação medido. |
+| #49 · Acesso externo | Login e catálogo com APK via dados móveis e web em outra rede. Desalocar e iniciar a VM em teste controlado e verificar novas consultas sem duplicar operações. |
 
-Registre data, revisão, SHA, ambiente, responsável e resultado sem credenciais. O aceite da v0.6.0 exige o sistema integrado no Azure até 20/01/2027. A página de teste e o MySQL local isolado não atendem a esse critério.
+Registre data, revisão, SHA, ambiente, responsável e resultado sem credenciais. O aceite da v0.6.0 exige o sistema integrado no Azure até 20/01/2027. A página de teste e o teste SQL dentro da VM não atendem a esse critério.

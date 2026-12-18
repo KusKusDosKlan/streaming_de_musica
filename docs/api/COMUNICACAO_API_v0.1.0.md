@@ -1,37 +1,22 @@
-# Comunicação da API — v0.1.0 escolar
+# Como usar a API da primeira versão
 
-**Issue de documentação:** I01 — #6.
-
-**Estado:** documentação do comportamento planejado. A implementação e a validação serão realizadas nas Issues indicadas em cada endpoint.
-
-Todos os dados, senhas e tokens apresentados nos exemplos são fictícios.
+A **API** é a parte do Java que atende aos pedidos de outros programas. A tarefa #6 descreve como ela deve funcionar. Confira a tarefa indicada em cada operação para saber se já houve implementação e teste. Todos os exemplos usam dados fictícios.
 
 ## Como ler este documento
 
-**Request** é a solicitação enviada à API. Ela pode conter:
+Imagine que o celular precisa mostrar uma faixa. Ele faz um **pedido** (request) e o Java devolve uma **resposta** (response). A regra que organiza essa troca é o HTTP.
 
-- Método HTTP.
-- Endereço da rota.
-- Headers.
-- Parâmetros de caminho.
-- Parâmetros de consulta.
-- Corpo da requisição.
+| Parte do pedido | O que significa |
+| --- | --- |
+| Método | A ação desejada. `GET` consulta, `POST` envia dados para executar uma ação, `PUT` substitui e `DELETE` remove. |
+| Rota | O caminho do recurso. Em `GET /api/v1/tracks/1`, o número 1 identifica a faixa. O método junto com a rota identifica a operação, chamada endpoint. |
+| Parâmetros | Valores que você informa. Em `/tracks/{id}`, substitua `{id}` pelo número da faixa. Em `/tracks?page=0&size=20`, peça a primeira página com até 20 resultados. |
+| Cabeçalhos (headers) | Informações extras, como o formato dos dados e o comprovante de acesso, chamado token. |
+| Corpo (body) | Os dados que acompanham o pedido ou a resposta. O formato JSON organiza os dados em campos e valores. Alguns pedidos e respostas não precisam de corpo. |
 
-**Response** é a resposta da API. Ela contém:
+A resposta traz um código de resultado, chamado **status**. Por exemplo, `200` indica sucesso. Os exemplos abaixo mostram também os cabeçalhos, os campos permitidos em cada conjunto de dados (DTO) e como tratar erros.
 
-- Status HTTP.
-- Headers.
-- Corpo, quando aplicável.
-
-Exemplo:
-
-- `GET /api/v1/tracks/1` consulta a faixa de identificador `1`.
-- Em `/tracks/{id}`, `{id}` representa um parâmetro de caminho.
-- Em `/tracks?page=0&size=20`, `page` e `size` são parâmetros de consulta.
-
-A documentação descreve o resultado esperado. A existência de um exemplo não comprova que o endpoint já está implementado.
-
-## Endereço e headers
+## Endereço e cabeçalhos
 
 ### Base local
 
@@ -41,11 +26,11 @@ http://localhost:8080/api/v1
 
 Esse endereço serve para chamadas realizadas no próprio computador que executa a API.
 
-Em outro computador, emulador ou celular, configure um endereço que consiga alcançar o backend. No celular, `localhost` aponta para o próprio dispositivo.
+Em outro computador, emulador ou celular, use um endereço que consiga alcançar o computador onde o Java está rodando. No celular, `localhost` aponta para o próprio dispositivo.
 
 ### Requisições JSON
 
-POST e PUT com corpo JSON utilizam:
+Ao enviar dados em JSON com POST ou PUT, informe o formato enviado e o formato aceito nos dois cabeçalhos abaixo.
 
 ```http
 Content-Type: application/json

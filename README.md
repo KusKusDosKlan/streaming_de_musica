@@ -1,189 +1,72 @@
-# Sistema de Streaming de Música
+# Streaming de música
 
-Projeto acadêmico de uma plataforma de música com catálogo compartilhado, reprodução online e aplicativo com suporte futuro a músicas baixadas para uso offline.
+A ideia é que uma pessoa encontre o mesmo álbum pelo celular e pelo site. Um administrador cadastra o álbum pelo painel. O programa em Java confere se ele tem permissão e salva os dados no banco. Assim, o celular e o site consultam um único catálogo.
 
-A solução reúne uma API e um cliente web em Java Spring Boot, um painel administrativo em PHP e um aplicativo em React Native. O backend Java centraliza as regras de negócio, a autenticação, a autorização e o acesso ao MySQL.
+**O que já dá para conferir?** O projeto tem uma estrutura inicial, guias de instalação e um banco privado para testes no Azure. A página de demonstração do Azure ainda não consulta esse banco. A primeira versão, v0.1.0, só estará pronta depois que a equipe testar as contas e o catálogo nos três canais.
 
-> **Estado atual:** estrutura inicial dos módulos e documentação da fundação. Os principais fluxos ainda precisam ser implementados e testados. A versão funcional v0.1.0 ainda não foi concluída.
+## Por onde começar
 
-## Objetivo
-
-Desenvolver um sistema integrado em que:
-
-- O administrador organiza o catálogo por meio do painel PHP.
-- O usuário consulta e reproduz músicas pela web ou pelo aplicativo.
-- O aplicativo permite, em uma etapa posterior, reproduzir arquivos previamente baixados sem conexão.
-- A equipe consegue executar e validar o projeto localmente antes da publicação em servidor.
-
-O escopo escolar não inclui planos pagos, cobrança, DRM ou validade temporal obrigatória para reprodução offline.
-
-## Arquitetura
-
-| Componente | Responsabilidade |
+| Quero… | Abra este guia |
 | --- | --- |
-| API Java | Disponibilizar endpoints REST e aplicar regras de conta, catálogo e administração |
-| Web Thymeleaf | Apresentar as páginas do usuário, utilizando sessão e os serviços Java |
-| Painel PHP | Oferecer a interface administrativa e consumir a API por HTTP |
-| App React Native | Apresentar o catálogo e integrar os fluxos mobile |
-| MySQL | Armazenar contas, metadados e relacionamentos |
-| Armazenamento de áudio | Guardar os arquivos de música, com acesso controlado pelo backend nas versões de reprodução |
+| Saber o que entra em cada versão | [Entregas e prazos](docs/ESCOPO_DO_PROJETO.md) |
+| Dividir o trabalho entre as seis pessoas | [Plano da primeira versão](docs/PLANO-v0.1.0.md) |
+| Rodar o projeto no computador | [Instalação e primeiro teste](docs/ambiente/EXECUCAO_LOCAL.md) |
+| Entender como o celular pede uma música ao Java | [Comunicação entre as partes](docs/api/api-contratos.md) |
+| Usar o banco da escola na nuvem | [Servidor](docs/GITHUB-VS-SERVIDOR.md) · [Horários](infra/azure/TURNOS.md) · [Custos](infra/azure/CUSTOS.md) |
+| Enviar uma alteração e pedir revisão | [Passo a passo no GitHub](docs/FLUXO-DE-EQUIPE.md) |
 
-O painel PHP não acessa diretamente o MySQL. As operações administrativas passam pela API Java.
+## Como as peças trabalham juntas
 
-A API REST e o cliente web compartilham a camada de serviços. Assim, as regras de negócio permanecem centralizadas.
+A **API** é o conjunto de pedidos que um programa aceita de outro. Por exemplo, o celular pede a lista de faixas ao Java. O Java verifica o acesso, consulta o banco e devolve os títulos e artistas. A equipe chama esses dados que descrevem a música de **metadados**. O som fica em um arquivo separado.
 
-## Tecnologias
+| Parte | O que faz | Onde procurar |
+| --- | --- | --- |
+| Java | Confere contas e permissões, aplica as regras e consulta o banco | `api-java-backend/` |
+| Site | O Java monta as páginas do navegador com a ferramenta Thymeleaf | `api-java-backend/src/main/resources/templates/` |
+| Painel em PHP | O administrador pede alterações à API. O painel nunca recebe a senha do banco | `admin-panel-php/` |
+| Aplicativo Android | Mostra as respostas da API. A equipe escreve as telas em React Native com TypeScript | `mobile-app-reactnative/` |
+| MySQL | Guarda contas, artistas, álbuns e relações entre eles | [Instalação para testes locais](infra/windows/README.md) |
+| Azure | Hospeda o ambiente de teste da equipe. O plano prevê arquivos de áudio e capas em armazenamento privado | `infra/azure/` |
 
-| Área | Base do projeto |
-| --- | --- |
-| Backend | Java 17, Spring Boot 3.5.16 e Maven |
-| Web | Spring MVC e Thymeleaf |
-| Persistência | Spring Data JPA, MySQL 8.x e Flyway |
-| Segurança | Spring Security |
-| E-mail | JavaMailSender e SMTP de teste |
-| Administração | PHP e Composer |
-| Mobile | React Native, React e TypeScript |
+No Java, quem recebe o pedido é o **controller**. O **service** decide o que é permitido. O **repository** lê ou grava dados. O **DTO** define os campos que podem entrar ou sair. Por exemplo, uma resposta com o nome de uma conta deve omitir a senha e qualquer dado usado para validá-la.
 
-As versões declaradas nos manifests devem orientar a preparação do ambiente. Alterações de versão precisam ser combinadas e validadas pela equipe.
+## Primeira versão
 
-## Organização do repositório
+Quatro integrantes terminam o Java e o site, com testes, antes de começar o painel PHP. Os outros dois preparam o Android em paralelo, usando respostas de exemplo até que a API esteja disponível. Todos revisam, testam e participam da preparação do servidor.
 
-| Caminho | Conteúdo |
-| --- | --- |
-| `api-java-backend/` | API REST, cliente web, serviços, persistência e testes Java |
-| `admin-panel-php/` | Painel administrativo e cliente HTTP da API |
-| `mobile-app-reactnative/` | Aplicativo e organização inicial dos recursos mobile |
-| `docs/` | Escopo, comunicação da API e orientações da equipe |
-| `.github/` | Templates e regras de colaboração |
+Na primeira demonstração local, o usuário deverá conseguir criar a conta, confirmar o e-mail, entrar, recuperar a senha, consultar o catálogo por páginas e sair. O administrador deverá conseguir fazer as primeiras operações de cadastro. A reprodução de música começa na etapa seguinte. A [tarefa de conferência final da fundação](https://github.com/KusKusDosKlan/streaming_de_musica/issues/21) reúne as provas de que tudo funcionou.
 
-No Java, os controllers recebem as requisições, os services aplicam as regras e os repositories acessam os dados. Os DTOs definem os campos de entrada e saída da API.
+## Primeiro teste no computador
 
-## Primeira versão: v0.1.0 — Fundação
+Siga o [guia de instalação](docs/ambiente/EXECUCAO_LOCAL.md) antes dos comandos. Ele explica como preparar Java 17, Maven, MySQL e a caixa de e-mail de teste. O projeto usa Spring Boot 3.5.16 para iniciar o Java. Confira as versões nos arquivos de cada parte do projeto.
 
-A fundação prevê:
-
-- Configuração dos ambientes locais.
-- Banco versionado com Flyway.
-- Cadastro, confirmação de e-mail e recuperação de senha.
-- Login, renovação de acesso e logout.
-- Permissões USER e ADMIN.
-- Consulta paginada de metadados do catálogo.
-- Administração inicial de artistas e álbuns.
-- Integração básica com web, painel PHP e Android.
-- Testes e documentação para reproduzir a execução.
-
-**Esta versão ainda não exige tocar músicas.**
-
-Player, streaming, upload de áudio, playlists, download, reprodução offline e publicação em servidor pertencem às etapas seguintes.
-
-O aceite da v0.1.0 é local. A equipe escolheu o [Azure para homologação](docs/GITHUB-VS-SERVIDOR.md). O domínio próprio é opcional.
-
-## Execução local
-
-Comece pelo [passo a passo de ambiente e verificação](docs/ambiente/EXECUCAO_LOCAL.md) da Issue #7.
-
-### Preparação
-
-Para começar, configure:
-
-- JDK 17 e Maven, instalado no sistema ou disponibilizado pela IDE.
-- MySQL local.
-- PHP e Composer para o painel.
-- Ambiente Node/Android compatível para a preparação mobile.
-- SMTP de teste para validar mensagens sem utilizar destinatários reais.
-
-Utilize as variáveis descritas nos exemplos dos módulos. Não coloque senhas, tokens ou configurações privadas no Git.
-
-Os arquivos `.env.example` são referências de configuração. Sua existência não significa que cada módulo carregue arquivos `.env` automaticamente.
-
-### Java
-
-Na pasta `api-java-backend`, configure as variáveis de banco e os serviços necessários. Depois execute:
+1. Com o banco e a caixa de e-mail disponíveis, abra um terminal na pasta `api-java-backend`. Rode um comando por vez. Pare se o primeiro falhar.
 
 ```sh
+mvn clean verify
 mvn spring-boot:run
 ```
 
-O endereço local padrão é:
-
-```text
-http://localhost:8080
-```
-
-O health-check está em:
-
-```text
-http://localhost:8080/actuator/health
-```
-
-A configuração inicial de segurança libera o health-check e bloqueia as demais rotas. Os endpoints documentados precisam ser implementados antes de serem utilizados pelos clientes.
-
-### PHP
-
-Na pasta `admin-panel-php`:
+2. Abra [a verificação do Java](http://localhost:8080/actuator/health). Procure `UP`. Isso indica que as verificações configuradas passaram. A configuração inicial bloqueia as demais páginas. Ainda é preciso testar o cadastro, o acesso e o catálogo.
+3. Em outro terminal, na pasta `admin-panel-php`, instale as bibliotecas com o Composer e inicie o servidor de teste.
 
 ```sh
 composer install
 php -S 127.0.0.1:8000 -t public
 ```
 
-A página inicial fica em:
+4. Abra [o painel local](http://127.0.0.1:8000). A página inicial confirma que o PHP está respondendo. A integração do painel pertence à tarefa #18.
+5. Para Android, use o VS Code para editar e as ferramentas do Android para executar. A estrutura inicial ainda precisa dos arquivos nativos da #17. Consulte as opções de conexão no guia de instalação.
 
-```text
-http://127.0.0.1:8000
-```
+## Como cuidar do projeto
 
-A configuração definitiva de rotas, autenticação com sessão e integração será concluída na Issue #18.
+- Use contas fictícias. Guarde senhas, chaves, cópias do banco e configurações pessoais fora do GitHub. Arquivos `.env.example` mostram o formato esperado. Cada programa precisa receber os valores pelo método que ele suporta.
+- Rode `mvn test` na pasta do Java para repetir os testes. O teste inicial é limitado. Use uma base separada se um teste alterar dados.
+- Para alterar as tabelas, crie uma nova instrução de atualização do banco com o Flyway. Preserve a primeira, chamada V1.
+- Envie o trabalho para revisão em `develop`, onde a equipe reúne as mudanças. A versão principal, `main`, recebe as entregas aprovadas. Só identifiquem uma versão completa após a conferência conjunta.
 
-### Mobile
+## Documentação para consulta
 
-A estrutura atual ainda precisa da integração do projeto nativo Android. A existência dos diretórios e scripts não comprova que o aplicativo já inicia.
-
-A preparação e a validação do app fazem parte da Issue #17.
-
-No emulador Android padrão, o endereço do computador hospedeiro normalmente utiliza `10.0.2.2`. Em aparelho físico, utilize um endereço do computador acessível pela rede local.
-
-## Testes
-
-Na pasta `api-java-backend`:
-
-```sh
-mvn test
-```
-
-O teste inicial existente é mínimo e não comprova os fluxos de conta, segurança ou catálogo.
-
-As funcionalidades devem receber testes de regras de negócio, respostas HTTP e persistência conforme seu escopo. Testes com banco precisam utilizar uma base separada da utilizada no desenvolvimento.
-
-Para alterações somente documentais, conferir conteúdo, exemplos, caminhos e apresentação no GitHub.
-
-## Trabalho em equipe
-
-Somos **seis pessoas**. Quatro priorizam todo o Java/Thymeleaf da v0.1.0 e depois passam para o PHP. Duas trabalham no Android em paralelo. Os seis participam das três frentes em duplas, testes e revisões. Veja a [distribuição por etapa e Issue](docs/PLANO-v0.1.0.md), incluindo o rodízio de infraestrutura e CI.
-
-Cada Issue deve ter um responsável principal e apoio definido. Alterações passam por branch própria e PR para `develop`.
-
-A branch `main` recebe integrações aprovadas. A versão v0.1.0 será identificada por tag somente após a validação integrada da fundação.
-
-Consulte o [fluxo da equipe](docs/FLUXO-DE-EQUIPE.md).
-
-## Cuidados com dados e configuração
-
-- Não versionar senhas, tokens, backups ou dados pessoais.
-- Utilizar dados fictícios nos testes e nas evidências.
-- Não expor hashes, caminhos físicos de armazenamento ou informações internas nas respostas públicas.
-- Criar novas migrations para alterações do banco; não reescrever migrations compartilhadas ou aplicadas.
-- Não versionar dependências instaladas, caches ou saídas de build.
-
-## Documentação
-
-- [Escopo do projeto](docs/ESCOPO_DO_PROJETO.md)
-- [Índice da documentação da API](docs/api/api-contratos.md)
-- [Comunicação da API v0.1.0](docs/api/COMUNICACAO_API_v0.1.0.md)
-- [Decisões da equipe](docs/api/DECISOES_DA_EQUIPE.md)
-- [Fluxo da equipe](docs/FLUXO-DE-EQUIPE.md)
-- [Hospedagem, rede e publicação no Azure](docs/GITHUB-VS-SERVIDOR.md)
-- [Plano da v0.1.0 e arquitetura Azure](docs/PLANO-v0.1.0.md)
-- [Arquitetura histórica](docs/arquitetura-streaming.pdf) (referência de versões anteriores)
-
-As decisões ainda identificadas como propostas precisam ser revisadas pelas áreas envolvidas antes da implementação.
+- [Campos e respostas da API](docs/api/COMUNICACAO_API_v0.1.0.md)
+- [Regras de acesso e prazos](docs/api/DECISOES_DA_EQUIPE.md)
+- [Arquitetura antiga](docs/arquitetura-streaming.pdf) para consulta histórica. Para tomar decisões, usem o plano atual e as tarefas da versão.

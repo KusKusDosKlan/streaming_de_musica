@@ -1,6 +1,22 @@
 # Fluxo de trabalho da equipe
 
-Este documento define como distribuir tarefas, trabalhar com Git, revisar alterações e acompanhar a entrega do projeto.
+Imagine que você vai dividir a lista de músicas em páginas. Primeiro abra a tarefa #15 e confira o resultado esperado. Separe suas alterações, peça a outra pessoa para testar e registre o que funcionou. Só encerre a tarefa quando todos os critérios estiverem atendidos.
+
+## Como ler os nomes do GitHub
+
+| Nome na tela | O que significa para a equipe |
+| --- | --- |
+| Issue | Tarefa com uma lista do que precisa funcionar. |
+| Assignees e Reviewers | Os primeiros são responsáveis pela entrega. Os outros são convidados a revisar. Ser responsável não conta como aprovação. |
+| Labels, Milestone e Project | As etiquetas descrevem o assunto. A etapa reúne as tarefas de uma versão e seu prazo. O quadro mostra o andamento. |
+| Branch | Linha de trabalho separada para modificar arquivos sem afetar a versão principal. |
+| Commit e SHA | Um registro das mudanças e o código que identifica essa revisão. O código permite conferir se duas pessoas testaram a mesma versão. |
+| Diff | Comparação que mostra as linhas adicionadas e removidas. |
+| Pull request (PR) | Pedido para a equipe revisar e integrar as mudanças. Uma PR em rascunho aparece como Draft. |
+| Merge e tag | O primeiro junta as mudanças. A segunda dá um nome a uma revisão específica, como v0.1.0. |
+| CI e checks | Testes que rodam automaticamente e seus resultados. |
+
+## Quem participa
 
 São seis pessoas. Quatro trabalham primeiro no Java da v0.1.0, incluindo Thymeleaf, e depois passam ao PHP. Duas desenvolvem o Android em paralelo. Os seis participam de todas as frentes em duplas, testes e revisões. O grupo alterna a responsabilidade por infraestrutura e CI.
 
@@ -12,7 +28,7 @@ Cada tarefa deve ter uma pessoa responsável por conduzir o trabalho. Outros int
 
 As Issues registram o objetivo, o escopo, os critérios de aceite, as dependências e a validação esperada.
 
-Antes de começar:
+Antes de começar, siga estes passos.
 
 1. Conferir se a tarefa já existe.
 2. Ler seus critérios e documentos relacionados.
@@ -46,7 +62,7 @@ Usar o filtro `is:issue` na visão principal evita misturar tarefas e PRs na con
 | `feat/<numero>-<assunto>` | Funcionalidade |
 | `fix/<numero>-<assunto>` | Correção |
 
-Exemplos:
+Veja três nomes de linhas de trabalho.
 
 - `docs/6-ajustes-documentacao`
 - `feat/15-catalogo-paginado`
@@ -56,7 +72,7 @@ Uma Issue pode ter mais de um PR quando a entrega precisar ser dividida.
 
 ## Início de uma tarefa
 
-Com o diretório de trabalho sem alterações pendentes:
+Na pasta do projeto, o primeiro comando mostra se existe trabalho pendente. Se existir, pare e guarde suas alterações. Os próximos comandos atualizam a base e abrem uma linha de trabalho para a tarefa #15.
 
 ```sh
 git status
@@ -76,7 +92,7 @@ Se houver alterações locais, resolva sua situação antes de trocar de tarefa.
 - Atualizar a documentação quando alterar rotas, campos, regras ou configuração.
 - Combinar previamente alterações em arquivos compartilhados, como SecurityConfig e migrations.
 
-Exemplo de commit:
+Troque o caminho abaixo pelo caminho real do seu arquivo. Os comandos selecionam a mudança, registram o que você fez e enviam a linha de trabalho ao GitHub.
 
 ```sh
 git add caminho/do/arquivo
@@ -86,11 +102,11 @@ git push -u origin feat/15-catalogo-paginado
 
 Usar tipos como `feat`, `fix`, `docs`, `test`, `refactor`, `ci` e `chore` conforme a alteração.
 
-Não usar force-push em branch compartilhada sem alinhamento.
+Preserve o trabalho dos colegas. Evite o envio forçado que substitui o histórico compartilhado.
 
 ## Pull requests
 
-O PR da tarefa deve ter `develop` como destino e conter:
+Escolha `develop` como destino da PR da tarefa. Preencha os itens abaixo.
 
 - Objetivo e resultado da alteração.
 - Referência à Issue real.
@@ -99,7 +115,7 @@ O PR da tarefa deve ter `develop` como destino e conter:
 - Passos de validação e resultados observados.
 - Dependências e impactos em outras equipes.
 
-Preencher o template conforme a alteração e remover blocos técnicos que não se aplicam.
+Preencher o formulário conforme a alteração e remover blocos técnicos que não se aplicam.
 
 Enquanto houver trabalho necessário para o aceite, manter o PR como Draft. Quando estiver pronto, solicitar revisão e mover a Issue para In review.
 
@@ -120,11 +136,11 @@ Exemplo de registro que acompanha a entrega
 
 Outra pessoa confere o diff e as evidências relevantes antes do merge.
 
-Quando a alteração modificar a comunicação entre módulos, os consumidores afetados também precisam conferir os formatos e efeitos.
+Se a API mudar uma resposta, quem usa essa resposta no painel e no aplicativo também deve testá-la.
 
 Na documentação inicial da API, registrar a concordância de representantes de PHP e mobile.
 
-O CODEOWNERS auxilia a solicitar revisões por área. Ele não substitui os critérios específicos de revisão da Issue.
+O arquivo CODEOWNERS indica quem cuida de cada pasta e ajuda a solicitar revisões por área. Ele não substitui os critérios específicos de revisão da Issue.
 
 Cada revisor lê o diff, testa o que for pertinente e usa **Files changed → Review changes → Approve → Submit review** na própria conta se concordar. Descreva na revisão o que conferiu. O autor da PR precisa de outro integrante para aprová-la. Em caso de problema, registre o ajuste necessário.
 
@@ -138,7 +154,7 @@ Marcar cada critério somente após verificar sua condição completa.
 
 Documentação pronta não comprova endpoint funcionando. Teste unitário não comprova integração com banco ou cliente.
 
-Depois da revisão e do merge em develop:
+Depois que outra pessoa revisar e a mudança entrar em `develop`, siga estes passos.
 
 1. Conferir os critérios restantes.
 2. Registrar o link do PR e o resultado da validação na Issue.
@@ -157,7 +173,7 @@ Não criar uma versão numerada para cada Issue.
 
 Na v0.1.0, a fundação será considerada pronta após a validação integrada prevista na Issue #21.
 
-Depois do aceite:
+Após a conferência final, a equipe pode seguir esta ordem.
 
 - Integrar a entrega aprovada em main.
 - Identificar o commit com a tag v0.1.0.

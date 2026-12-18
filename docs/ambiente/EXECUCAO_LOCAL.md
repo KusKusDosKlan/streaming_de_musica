@@ -15,7 +15,9 @@ Registre versões e SO usados na Issue. O repositório declara React Native 0.87
 
 ## 2. Banco e SMTP de desenvolvimento
 
-Na primeira janela, escolha uma senha forte e exclusiva de desenvolvimento. Ela será solicitada sem eco. O exemplo usa porta local 3307 para evitar conflito com MySQL já instalado. A porta 3306 é interna ao contêiner. Não publique nenhuma destas portas na internet. A senha do usuário de teste fica no ambiente local do contêiner. Use uma máquina de desenvolvimento de confiança.
+**PC dedicado do Senac.** Siga o [roteiro do Windows](../../infra/windows/README.md) para MySQL nativo na porta 3306 com TLS obrigatório. Nesse PC, use apenas o comando do Mailpit abaixo se precisar de SMTP local via Docker. Para iniciar o Java, use a ação `Iniciar` do roteiro. Pule o bloco JDBC da seção 3, que usa a porta do contêiner e desativa SSL.
+
+**Alternativa isolada via Docker.** Na primeira janela, escolha uma senha forte e exclusiva de desenvolvimento. Ela será solicitada sem eco. O exemplo usa porta local 3307 para evitar conflito com MySQL já instalado. A porta 3306 é interna ao contêiner. Não publique nenhuma destas portas na internet. A senha do usuário de teste fica no ambiente local do contêiner. Use uma máquina de desenvolvimento de confiança.
 
 ```powershell
 $env:MYSQL_PASSWORD = (Get-Credential -UserName streaming_dev -Message "Banco local").GetNetworkCredential().Password

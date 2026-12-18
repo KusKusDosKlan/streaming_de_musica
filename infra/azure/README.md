@@ -1,42 +1,55 @@
-# Homologação em Brazil South
+# Como conferir o servidor no Azure
 
-[Arquitetura](../../docs/GITHUB-VS-SERVIDOR.md) · [MySQL no Windows](../windows/README.md) · [Custos](CUSTOS.md) · [Planejamento #46](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46)
+O Azure é o serviço da Microsoft onde a equipe testa o projeto pela internet. Chamamos essa etapa de **homologação**. Escolhemos a região Brazil South para manter os programas e o banco na mesma região.
 
-A [VM e os turnos](TURNOS.md) estão separados do modelo inicial de aplicativos. O MySQL 8.4 usa Podman sem privilégios na D2as v4 em Brazil South. A recusa do Flexible Server motivou esta opção. O Windows serve ao laboratório local. Não há dependência do Relay.
+| O que você precisa fazer? | Por onde começar |
+| --- | --- |
+| Ligar o banco para uma aula | [Escolha o turno e confira a execução](TURNOS.md) |
+| Ver quanto ainda pode gastar | [Compare os horários e confira o consumo](CUSTOS.md) |
+| Entender onde cada programa funciona | [Veja o caminho de um pedido](../../docs/GITHUB-VS-SERVIDOR.md) |
+| Estudar em casa com o Azure desligado | [Use o banco no Windows](../windows/README.md) |
 
-## Ambiente já existente
+O MySQL 8.4 fica em um computador alugado no Azure, chamado **máquina virtual (VM)**. O Podman mantém o banco em um ambiente separado, sem precisar de uma conta administradora do computador. O modelo da máquina é D2as v4. Usamos essa solução porque a opção de banco administrado pela Microsoft não estava disponível na assinatura nessa região. O computador do laboratório pode ficar desligado.
 
-Na raiz do projeto, use o Bash do Azure Cloud Shell com a assinatura correta. Não compartilhe a saída bruta. Para o grupo atual, use apenas as consultas abaixo.
+## Conferir o ambiente existente sem reinstalar
+
+No portal, confirme a assinatura da equipe. Abra o terminal do Azure (Cloud Shell), escolha Bash e entre na pasta principal do projeto. O terminal precisa ter uma cópia dos arquivos. Execute um comando por vez. Não compartilhe a saída completa.
 
 ```bash
 bash infra/azure/hml.sh verificar
 bash infra/azure/hml.sh testar
 ```
 
-- `verificar` lê o inventário e confere a região e a delegação de `snet-apps`. A sub-rede antiga `snet-mysql` pode continuar no lugar.
-- `testar` exige a página externa em HTTPS com resposta 200 e a configuração de ingresso interno do painel sem HTTP inseguro. Não testa o conteúdo da aplicação, o acesso de um administrador, SQL, restauração ou comunicação pela rede privada.
-- Se houve provisionamento parcial, confira o histórico de implantações, o inventário, o cofre e os custos com o titular. A retirada dos recursos do modelo não apaga DNS, segredos ou outros objetos que já existam. Não reutilize a senha administrativa antiga no PC. Não repita a instalação nem apague o grupo.
+- `verificar` lista o que já existe e confere se a parte da rede chamada `snet-apps` foi reservada para os aplicativos na região correta. Pode manter a antiga `snet-mysql`.
+- `testar` espera que a página de demonstração responda com sucesso (código 200) por uma conexão protegida (HTTPS). Também confere se o painel tem acesso interno e exige conexão segura. Ainda é preciso entrar com uma conta e fazer uma consulta real ao banco.
+- Se algo falhar, pare. Com o titular da conta, confira o histórico de instalação, a lista de serviços, o cofre de senhas e os gastos. Retirar um item do modelo não apaga recursos existentes. Não reinstale, não exclua o grupo e não reutilize a senha administrativa no computador local.
 
-## O que o modelo cria em uma primeira instalação
+## Só para quem vai preparar um ambiente novo
 
-- Ambiente Container Apps em Consumption na VNet existente, com uma página externa e um painel interno de teste. Ambos usam a imagem de demonstração da Microsoft com digest fixo, zero a uma réplica e identidade gerenciada sem concessões automáticas.
-- Blob Storage LRS com HTTPS, acesso anônimo e chave compartilhada desativados, contêineres `audio` e `capas`, versões e retenção de exclusões por sete dias. O endpoint público exige autorização.
-- Registro Basic sem administrador, Key Vault com RBAC e Log Analytics com retenção de 30 dias. A meta de 0,1 GB por dia para logs de sistema pode ser excedida antes do corte.
+O **Bicep** é um arquivo de instruções que descreve quais serviços o Azure deve criar. O modelo desta pasta prepara os seguintes serviços.
 
-O Bicep não provisiona servidor de banco, DNS do MySQL, usuário, senha SQL, Relay ou VM. O script não instala programas no Windows. Não há deploy automático.
-
-## Validação antes de uma instalação nova
-
-1. Fora do Azure, em Bash com jq, rode `bash infra/azure/test-hml.sh`. O teste simula Azure CLI e curl. Compile cada modelo com `az bicep build --file infra/azure/servicos.bicep --stdout > /dev/null` e repita com `alertas.bicep`. Confira também com ShellCheck.
-2. Somente numa instalação nova, valide permissões, saldo, custos e a VNet `vnet-streaming-hml` com `snet-apps` livre em `10.40.0.0/23` e delegada a `Microsoft.App/environments`. A ação `bash infra/azure/hml.sh prever` usa modo incremental e recusa modificações, exclusões e planos sem criações.
-3. Revise cada criação com o titular. Somente com autorização de custo e exposição da página, `bash infra/azure/hml.sh instalar` repete a prévia, solicita confirmação e cria os recursos. Se falhar, interrompa e confira o inventário. A ação opcional `alertas` cria um orçamento do grupo, separado do orçamento da assinatura. Não duplique alertas existentes.
-
-## Antes da demonstração integrada
-
-| Etapa | Evidência exigida |
+| Serviço | Para que serve e como está configurado no modelo |
 | --- | --- |
-| #47 · Aplicações | Imagens revisadas, permissões mínimas, API com acesso ao banco por rede privada com TLS, Flyway validado, SMTP de teste, login, Blob privado, HTTP Range e WSS. PHP só consome a API. |
-| #48 · Recuperação | Cópia protegida fora da VM, restauração isolada, integridade das referências às mídias e tempo de recuperação medido. |
-| #49 · Acesso externo | Login e catálogo com APK via dados móveis e web em outra rede. Desalocar e iniciar a VM em teste controlado e verificar novas consultas sem duplicar operações. |
+| Container Apps | Executa uma página pública de exemplo e um painel interno na rede existente. Usa o plano por consumo, com zero ou uma cópia de cada programa. A versão da demonstração da Microsoft fica fixa. Cada programa tem identidade própria e começa sem permissões extras. |
+| Blob Storage | Guarda arquivos em `audio` e `capas`. Usa cópias locais redundantes (LRS), conexão protegida, histórico de versões e recuperação de itens apagados por sete dias. Exige autorização e bloqueia acesso anônimo e por chave compartilhada. |
+| Registro de imagens | Guarda os pacotes dos programas no plano Basic, com o usuário administrador desativado. |
+| Key Vault | Guarda segredos. Cada função recebe apenas as permissões necessárias. |
+| Log Analytics | Guarda registros de funcionamento por 30 dias. A meta diária de 0,1 GB para os registros pode ser ultrapassada antes do corte. |
 
-Registre data, revisão, SHA, ambiente, responsável e resultado sem credenciais. O aceite da v0.6.0 exige o sistema integrado no Azure até 20/01/2027. A página de teste e o teste SQL dentro da VM não atendem a esse critério.
+A VM, o banco, suas contas, seu endereço privado e os turnos foram preparados à parte. O modelo não os recria. Enviar estes arquivos ao GitHub não instala programas no Windows nem publica o sistema no Azure.
+
+### Antes de executar uma instalação nova
+
+1. Fora do Azure, use Bash com jq, ferramenta que lê dados estruturados. Rode `bash infra/azure/test-hml.sh` para simular as respostas sem gastar créditos. Verifique os comandos com ShellCheck. Confira se o modelo pode ser traduzido pelo Azure com `az bicep build --file infra/azure/servicos.bicep --stdout > /dev/null`. Repita com `alertas.bicep`.
+2. Confira permissões, saldo e custos. A rede `vnet-streaming-hml` precisa ter `snet-apps` livre na faixa `10.40.0.0/23`, reservada para `Microsoft.App/environments`. Para uma instalação nova, `bash infra/azure/hml.sh prever` mostra o plano. O programa recusa mudanças ou exclusões de recursos existentes e planos sem criações.
+3. **A próxima ação pode gerar cobrança.** Com autorização do titular para criar os serviços e expor a página de teste, `bash infra/azure/hml.sh instalar` repete a previsão e pede confirmação. Em caso de falha, confira o que já foi criado antes de prosseguir. A opção `alertas` cria um orçamento para o grupo. Confira primeiro se já há alertas na assinatura.
+
+## Quando a etapa estará concluída?
+
+A [tarefa #46](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46) organiza o plano. Até **20/01/2027**, a equipe deve comprovar o funcionamento do sistema integrado.
+
+- **#47** — Publicar as versões revisadas. Testar login, consulta ao banco por conexão protegida, envio de e-mail, acesso às músicas, avanço na faixa e conversa em tempo real. O PHP usa somente a API Java.
+- **#48** — Guardar uma cópia protegida fora da VM. Restaurá-la em ambiente separado, conferir se cada faixa aponta para o arquivo certo e medir quanto tempo levou.
+- **#49** — Instalar o aplicativo no Android e testar com dados móveis. Abrir o site em outra rede. Em um teste combinado, parar e iniciar a VM. Confirmar que as consultas voltam a funcionar sem repetir gravações.
+
+Registre data, ambiente, responsável, resultado e o código da versão testada no GitHub (SHA). Oculte senhas e dados pessoais.

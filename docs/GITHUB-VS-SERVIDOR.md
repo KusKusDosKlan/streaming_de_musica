@@ -1,10 +1,10 @@
 # Homologação no Azure
 
-**Decisão.** A equipe fará o aceite local da [v0.1.0](PLANO-v0.1.0.md) e usará Azure para demonstrar pela internet a versão aprovada. Este roteiro descreve uma implantação proposta. Não existe evidência de publicação nestas instruções.
+O aceite local da [v0.1.0](PLANO-v0.1.0.md) antecede a publicação das aplicações. A infraestrutura de banco e os fluxos de homologação estão no Azure. A integração da API ainda precisa ser comprovada.
 
-O Azure oferece um endereço HTTPS acessível de outra rede e serviços gerenciados. A equipe evita manter um Windows Server disponível continuamente, configurar acesso externo na escola ou instalar Java, PHP e MySQL na mesma máquina. Em troca, precisa controlar custos, permissões, rede, atualizações das imagens e recuperação de dados. Para quem tem verba limitada, desenvolver e testar localmente reduz o tempo de uso da nuvem.
+A homologação usa MySQL 8.4 na VM Linux em Brazil South. O [laboratório no Windows](../infra/windows/README.md) continua opcional. O Azure independe do PC. Consulte o [guia de infraestrutura](../infra/azure/README.md) e os [turnos](../infra/azure/TURNOS.md).
 
-## 1. Caminho dos pedidos
+## 1. Caminho previsto para a homologação
 
 ```mermaid
 flowchart TD
@@ -12,52 +12,53 @@ flowchart TD
     APP[Android] -->|HTTPS| JAVA
     ADM[Administrador] -->|HTTPS restrito| PHP[Container Apps · PHP]
     PHP -->|API com token individual| JAVA
-    JAVA -->|TLS privado| DB[(MySQL Flexible Server)]
+    JAVA -.->|MySQL privado com TLS| DB[(MySQL 8.4 na VM)]
+    FLUXO[Logic Apps] -->|Iniciar ou desalocar| VM[VM Linux]
+    VM --- DB
     JAVA --> SMTP[SMTP de homologação]
     JAVA -. versão futura .-> BLOB[Blob privado]
 ```
 
-O projeto e o histórico ficam no GitHub. O Azure Container Registry (ACR) armazena imagens aprovadas. O Azure Container Apps (ACA) executa cada serviço em um contêiner Linux separado. O APK roda no Android. O domínio padrão do Java já permite acessar site e API. O site usa páginas do Thymeleaf e o Android usa o prefixo `/api/v1`.
+As linhas pontilhadas destacam integrações pendentes. A página de teste não consulta o banco. Os fluxos operam a energia da VM, sem acessar o MySQL.
+
+O projeto e o histórico ficam no GitHub. O Azure Container Registry (ACR) armazena imagens aprovadas. O Azure Container Apps (ACA) executa cada serviço em um contêiner Linux separado. O APK roda no Android. Após o deploy, o domínio do aplicativo Java atenderá site e API. O site usa páginas do Thymeleaf e o Android usa o prefixo `/api/v1`.
 
 | Item | Onde fica | Quem utiliza |
 | --- | --- | --- |
 | Fontes, migrations, manifests, locks e modelos sanitizados | Repositório | Equipe e CI |
 | JAR + Java 17 e imagem PHP com dependências Composer | ACR, identificados pelo SHA e pelo digest da imagem | ACA obtém as imagens usando identidade gerenciada |
 | Chaves, senhas e configuração privada | Key Vault com referências no ACA ou segredos do próprio ACA | Cada aplicação recebe apenas os valores necessários |
-| Contas e metadados | Azure Database for MySQL Flexible Server | Java e rotina autorizada de migração |
+| Contas e metadados | MySQL 8.4 na VM Linux | Java e rotina autorizada de migração |
 | Logs operacionais e alertas | Azure Monitor e destino de logs escolhido | Responsáveis com acesso limitado |
-| Backup e dados restaurados | Serviço de banco e servidor de restauração isolado | Titular e suplente autorizados |
+| Backup e dados restaurados | Cópia protegida fora da VM e instância de restauração isolada | Titular e suplente autorizados |
 | Faixas e capas privadas | Blob Storage privado em versão posterior | Java autoriza o acesso. O Git e o disco temporário do contêiner não guardam a biblioteca. |
 
 ## 2. Antes de contratar serviços
 
-1. Confirmar assinatura, crédito disponível, responsável pela cobrança, teto mensal em reais, região com todos os serviços e data de desligamento. Sem verba aprovada, manter [o laboratório local](ambiente/EXECUCAO_LOCAL.md).
-2. Na [calculadora do Azure](https://azure.microsoft.com/pt-br/pricing/calculator/), simular horas de uso de CPU e memória das duas aplicações, MySQL, disco e backup adicional, ACR, logs, DNS, Key Vault e saída de dados. Comparar uma janela de demonstração com um mês inteiro. O banco e o registro podem continuar gerando custos com a aplicação parada.
-3. No portal, criar um grupo de recursos isolado, por exemplo `rg-streaming-hml`. Usar etiquetas de ambiente, responsável e data de revisão. Em **Cost Management → Budgets**, criar alertas, por exemplo em 50%, 80% e 100%. O alerta não interrompe gastos. Definir quem encerra os recursos com autorização após preservar o que for necessário.
+1. Confirmar assinatura, crédito disponível, responsável pela cobrança, teto mensal em reais, região dos aplicativos e data de desligamento. Sem verba aprovada, manter [o laboratório local](ambiente/EXECUCAO_LOCAL.md).
+2. Na [calculadora do Azure](https://azure.microsoft.com/pt-br/pricing/calculator/), simular horas de uso de CPU e memória das duas aplicações, ACR, logs, eventual DNS residual, Key Vault, backup, horas da VM, disco e fluxos e saída de dados. Comparar uma janela de demonstração com um mês inteiro. O registro e a infraestrutura de rede podem gerar custos mesmo com os aplicativos parados.
+3. Preservar o grupo existente `rg-streaming-hml`. Usar etiquetas de ambiente, responsável e data de revisão. Em **Cost Management → Budgets**, conferir alertas existentes antes de acrescentar limites em 50%, 75%, 90% e 100%. O alerta não interrompe gastos. Definir quem encerra os recursos com autorização após preservar o que for necessário.
 4. Começar com uma réplica por aplicação durante a demonstração se as sessões de navegador ainda forem locais. Como hipótese de teste, reservar 0,5 vCPU e 1 GiB para Java e 0,25 vCPU e 0,5 GiB para PHP em perfil Consumption compatível. Medir inicialização, memória, latência e erros com a concorrência esperada. Uma reinicialização ainda pode encerrar sessões. Antes de escalar horizontalmente, implementar e testar sessões compartilhadas ou outra estratégia adequada.
 
-## 3. Rede e banco pelo portal
+## 3. Rede e banco na VM Linux
 
-Crie a rede antes do ambiente ACA e do servidor MySQL. Exemplo de endereçamento privado para homologação, sujeito a validação de sobreposição com outras redes.
-
-| Destino | Configuração proposta |
+| Componente | Configuração |
 | --- | --- |
-| VNet | `10.40.0.0/16` na mesma região dos recursos |
-| Ambiente ACA | Sub-rede dedicada `10.40.0.0/23` com delegação `Microsoft.App/environments` para ambiente de perfis de carga de trabalho. Use ambiente externo com integração à VNet. |
-| MySQL | Sub-rede separada `10.40.2.0/24` delegada a `Microsoft.DBforMySQL/flexibleServers`. Escolher acesso privado por integração à VNet e zona DNS privada vinculada à VNet. |
-| Java | Ingress HTTP externo, HTTPS obrigatório na porta pública 443, destino interno 8080. O processo deve escutar em `0.0.0.0`. |
-| PHP | Ingress externo HTTPS restrito aos IPs públicos autorizados da escola/equipe para teste. Porta interna conforme o servidor web, por exemplo 80 para Apache. Se a equipe tiver rede privada de acesso, avaliar ingress interno. |
-| E-mail | Saída para o provedor de teste aprovado, por exemplo TCP 587 com autenticação e STARTTLS obrigatório. Não expor o Mailpit à internet. |
+| Ambiente ACA | VNet existente em Brazil South, sub-rede `snet-apps` em `10.40.0.0/23` com delegação `Microsoft.App/environments`. Preservar a sub-rede antiga do banco sem usá-la. |
+| Java | HTTPS externo 443. Na troca da imagem de teste pela API, ajustar destino interno para 8080 e escuta do Spring para `0.0.0.0`. |
+| PHP | Manter ingresso interno. Antes da demonstração, validar um caminho administrativo autorizado até o painel. PHP consome a API e não recebe credenciais SQL. |
+| MySQL | Podman sem privilégios administrativos na VM. A interface só admite TCP 3306 da sub-rede de aplicativos. Sem porta SQL pública. |
+| E-mail | Provedor de teste aprovado, por exemplo TCP 587 com autenticação e STARTTLS obrigatório. Manter Mailpit local. |
 
-1. Em **Virtual networks**, criar a VNet e as duas sub-redes. Em **Container Apps environments**, criar o ambiente com a sub-rede ACA. Preservar o tráfego de saída e DNS exigidos pela plataforma.
-2. Em **Azure Database for MySQL flexible servers**, escolher versão 8.x compatível com as migrations. Selecionar a sub-rede dedicada, DNS privado e TLS. Não liberar 3306 à internet. Conferir a resolução do FQDN do servidor a partir da VNet. Não usar o IP no JDBC.
-3. Por conexão administrativa autorizada dentro da rede, criar `streaming_app` em utf8mb4, uma identidade de execução limitada ao esquema e uma para Flyway com permissões de alteração necessárias. Exigir acesso individual da administração. Nunca conectar como administrador no app.
-4. Para acesso do Java ao banco, permitir TCP 3306 na rota privada necessária e restringir origens de acordo com a topologia. Aplicações no mesmo ambiente ACA compartilham a sub-rede. Uma regra por sub-rede sozinha não isola PHP de Java. O PHP fica sem credencial, sem referência aos segredos do banco e sem cliente SQL. Se for exigido bloqueio de rede por aplicação, separar ambientes/sub-redes e testar as regras.
-5. Definir retenção de backup, perda máxima de dados aceitável e prazo de recuperação. Restaurar por ponto no tempo em outro servidor, verificar as tabelas e ensaiar a troca de conexão antes de depender desse backup.
+### Integração pendente da API
+
+1. Validar resolução DNS privada, certificado com nome correspondente e cadeia de confiança no Java. O TLS obrigatório no servidor não prova a validação de identidade no cliente.
+2. A conta de execução recebe só leitura e escrita de dados. Entregar segredos à API por referência protegida. Usar identidade separada para migrations. O painel e o APK nunca recebem a senha do banco.
+3. Validar Flyway sem alterar V1. Testar leitura, gravação de registro fictício e recuperação do pool de conexões após uma nova partida. Fazer backup protegido fora da VM e medir restauração em destino isolado antes da demonstração.
 
 ## 4. Preparar e publicar a imagem Java
 
-A estação de build ou o CI precisa de Git, Docker para build local ou Azure CLI com ACR Tasks, e ambiente de teste. No Azure, o runtime já faz parte da imagem. Não há instalação manual de Maven, JDK, XAMPP, IIS, Android Studio ou MySQL dentro de uma VM.
+A estação de build ou o CI precisa de Git, Docker para build local ou Azure CLI com ACR Tasks, e ambiente de teste. No Azure, o runtime já faz parte da imagem. A VM executa o banco em um contêiner separado. As ferramentas de desenvolvimento ficam nas estações da equipe.
 
 Exemplo de `api-java-backend/Dockerfile` para uma futura PR de empacotamento. Antes deste build, rode `mvn clean verify` em ambiente isolado e confira os resultados. O empacotamento abaixo evita repetir a execução dos testes no registro. Revise as imagens-base e fixe os digests aprovados antes de publicar.
 
@@ -111,7 +112,7 @@ Em **Container Apps → Secrets**, adicione referências aos segredos. Se usar K
 | --- | --- |
 | `SPRING_PROFILES_ACTIVE` | `prod` para validar as configurações externas em uma base exclusiva de homologação |
 | `SERVER_ADDRESS` e `SERVER_PORT` | `0.0.0.0` e `8080`. Sobrescrever o loopback de `application-prod.yml` só no contêiner. |
-| `DB_URL` | `jdbc:mysql://<fqdn-do-servidor>:3306/streaming_app?sslMode=VERIFY_IDENTITY&serverTimezone=UTC`. Confirmar a cadeia de confiança do certificado no Java. |
+| `DB_URL` | Após validar o certificado. Modelo `jdbc:mysql://<dns-privado-validado>:3306/streaming?sslMode=VERIFY_IDENTITY&serverTimezone=UTC`. Configurar a CA de confiança no Java. |
 | `DB_USERNAME`, `DB_PASSWORD` | Conta limitada da aplicação e senha por referência. O perfil atual usa essas credenciais também para Flyway se nada for alterado. |
 | `SPRING_FLYWAY_ENABLED` | `false` **somente quando** a etapa de migração separada tiver sido executada e conferida. Manter validação do Hibernate. |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP de homologação autorizado, porta do provedor e conta restrita. Vincular a senha a segredo. No perfil prod a autenticação e o STARTTLS estão habilitados. Confirmar exigência de STARTTLS e validação do certificado no cliente. |
@@ -119,7 +120,7 @@ Em **Container Apps → Secrets**, adicione referências aos segredos. Se usar K
 | `JWT_SECRET` | Segredo exclusivo deste ambiente com tamanho e formato validados pela biblioteca usada em #11. |
 | `STORAGE_AUDIO_DIR` | `/tmp/streaming-audio` apenas para satisfazer a configuração atual. Não gravar mídia persistente nesse caminho. |
 
-**Migração recomendada.** Preparar um job de implantação com acesso à VNet e Flyway compatível com MySQL. Entregar ao job as migrations versionadas do mesmo SHA e as credenciais de migração separadas. Rodar `validate`, `migrate` e conferir `flyway_schema_history`. Se falhar, interromper a publicação. Em seguida iniciar o Java com Flyway desativado e credencial de execução. O job ainda precisa ser implementado. Localmente o projeto continua com Flyway na inicialização. Não retirar a permissão de migração sem preparar uma dessas estratégias.
+**Migração recomendada.** Preparar uma rotina autorizada de Flyway dentro da rede privada do Azure, com acesso à base de homologação. Entregar à rotina as migrations versionadas do mesmo SHA e as credenciais de migração separadas. Rodar `validate`, `migrate` e conferir `flyway_schema_history`. Se falhar, interromper a publicação. Em seguida iniciar o Java com Flyway desativado e credencial de execução. O procedimento ainda precisa ser implementado. Localmente o projeto continua com Flyway na inicialização. Não retirar a permissão de migração sem preparar uma dessas estratégias.
 
 **Saúde e tráfego.** Configure a porta de destino, uma sonda de inicialização com tolerância ao tempo de partida e uma sonda de vida TCP na porta 8080. Para prontidão, confira se `/actuator/health` representa as dependências certas. O estado agregado pode incluir SMTP. Evite reinicializar a aplicação por uma indisponibilidade de e-mail. Separe grupos de saúde quando necessário e exponha somente respostas sem detalhes internos.
 
@@ -142,6 +143,5 @@ Durante a primeira implantação obtenha a URL HTTPS gerada pelo ACA e confirme 
 ## Referências oficiais
 
 - [Ambientes e sub-redes](https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks) · [Ingress](https://learn.microsoft.com/en-us/azure/container-apps/ingress-how-to) · [Restrições por IP](https://learn.microsoft.com/en-us/azure/container-apps/ip-restrictions)
-- [MySQL em rede privada](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking-vnet) · [TLS](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-connect-tls-ssl) · [Backup e restauração](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-backup-restore)
 - [Build no ACR](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-quickstart-task-cli) · [Identidade para leitura de imagens](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) · [Segredos](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets)
 - [Sondas](https://learn.microsoft.com/en-us/azure/container-apps/health-probes) · [Revisões](https://learn.microsoft.com/en-us/azure/container-apps/revisions-manage) · [Domínio e certificado](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates) · [Orçamentos](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)

@@ -68,3 +68,8 @@ backups/
 # Pacotes de build gerados
 *.jar
 !**/gradle/wrapper/gradle-wrapper.jar
+
+# Ferramentas locais
+.watermarks-remover/
+watermarks-remover/
+.agents/

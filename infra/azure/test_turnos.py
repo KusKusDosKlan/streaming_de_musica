@@ -44,6 +44,19 @@ class Turnos(unittest.TestCase):
         self.eventos[1]["resourceId"] = "outra"
         self.assertFalse(self.avaliar())
 
+    def test_horarios_de_18_de_dezembro_com_ensaio_anterior(self):
+        # Horários do portal transcritos em UTC. Mantém o alerta para ações extras.
+        for evento, horario in zip(self.eventos, [
+            "18T19:51:18", "18T21:00:13", "18T21:40:56", "19T00:45:14",
+        ]):
+            evento["eventTimestamp"] = "2026-12-" + horario + "Z"
+        self.assertTrue(self.avaliar())
+        self.eventos.extend([
+            dict(self.eventos[0], eventTimestamp="2026-12-18T17:17:53Z"),
+            dict(self.eventos[1], eventTimestamp="2026-12-18T17:20:38Z"),
+        ])
+        self.assertFalse(self.avaliar())
+
     def test_evento_extra(self):
         self.eventos.append(self.eventos[-1])
         self.assertFalse(self.avaliar())

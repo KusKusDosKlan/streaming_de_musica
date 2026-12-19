@@ -56,3 +56,18 @@ O programa apenas consulta o histórico e o estado atual. Procura duas partidas 
 Mesmo com horários compatíveis, abra o histórico de **cada fluxo** e confira quem iniciou e encerrou a VM. A proteção diária também pode ter desligado a máquina. Anote a data, os quatro horários em Brasília, o resultado de cada fluxo e o estado atual. Registre à parte a consulta ao banco. Não copie o histórico bruto.
 
 Para testar a lógica sem conta ou conexão, rode `python3 infra/azure/test_turnos.py`. Os horários desse teste são fictícios.
+
+## Resultado conferido no portal em 19/12/2026
+
+O histórico de atividades da VM registrou estas operações em 18/12, no horário de Brasília. São horários em que o Azure confirmou o sucesso de cada operação.
+
+| Turno | Partida | Desalocação | Origem indicada pelo Azure |
+| --- | --- | --- | --- |
+| Tarde | 16h51min18 | 18h00min13 | `servidor-tarde-hml` |
+| Aula | 18h40min56 | 21h45min14 | `servidor-aula-normal-hml` |
+
+Os dois fluxos terminaram com sucesso. A VM estava desalocada na consulta de 19/12. A proteção diária estava configurada para 21h45. Na interface da VM, a regra 100 liberava a porta 3306 para a rede dos aplicativos e a 110 bloqueava as demais entradas. O portal não indicava IP público na interface principal.
+
+**Por que o conferidor pode pedir revisão nesse dia?** Antes do teste completo houve outra partida às 14h17min53 e uma parada manual com desalocação às 14h20min38. O programa sinaliza ações extras de propósito. Compare a origem e a hora de cada operação no portal antes de aceitar o resultado. Não descarte eventos para forçar um resultado positivo.
+
+Esses horários medem o funcionamento da máquina. A equipe ainda precisa medir quando o MySQL começa a responder e conferir a reconexão da aplicação.

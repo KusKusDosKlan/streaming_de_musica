@@ -42,3 +42,17 @@ Os números de vCPUs indicam quantos processadores virtuais a máquina tem. GiB 
 - Na primeira partida, o Podman tentou reutilizar informações temporárias da execução anterior. Agora o computador recria a pasta temporária ao ligar e mantém os dados do banco. Após desalocação, o fluxo da tarde iniciou a VM e a validação separada confirmou versão 8.4, `SELECT 1`, TLS obrigatório, restrição da conta da API, cron e escuta privada na porta 3306.
 - O fluxo da aula entrou em espera. Ambas as execuções de teste foram canceladas de propósito. A parada pelo portal terminou em **Parada (desalocada)**. Ainda é preciso observar o ciclo automático completo de cada turno, incluindo a ação de desalocação.
 - A página HTTPS é de demonstração. O Java ainda precisa localizar o banco pelo nome, verificar o certificado, receber a senha pelo cofre e aplicar as mudanças nas tabelas. Testar reconexão, restauração de uma cópia em ambiente separado e acesso por outra rede. Simular 50 entradas simultâneas com contas fictícias. Medir erros, uso de processador, memória, conexões e o tempo em que 95% dos pedidos terminam (p95).
+
+## Conferir um dia em que os dois turnos foram pedidos
+
+No terminal Bash do Azure, confira primeiro a assinatura da equipe. Com Python 3.11 ou mais recente e o programa de linha de comando do Azure (Azure CLI), execute na raiz do projeto após as 22h de Brasília. Troque a data pelo dia do teste.
+
+```bash
+python3 infra/azure/conferir_turnos.py 2026-12-18
+```
+
+O programa apenas consulta o histórico e o estado atual. Procura duas partidas e duas desalocações bem-sucedidas. Considera até 15 minutos para a conclusão das ações agendadas e aceita um pedido da tarde a partir de 12h40. Essa margem serve para a conferência. Se faltar um evento, sobrar uma ação ou a VM estiver ligada agora, confira no portal. Um dia com apenas um turno exige conferência manual.
+
+Mesmo com horários compatíveis, abra o histórico de **cada fluxo** e confira quem iniciou e encerrou a VM. A proteção diária também pode ter desligado a máquina. Anote a data, os quatro horários em Brasília, o resultado de cada fluxo e o estado atual. Registre à parte a consulta ao banco. Não copie o histórico bruto.
+
+Para testar a lógica sem conta ou conexão, rode `python3 infra/azure/test_turnos.py`. Os horários desse teste são fictícios.

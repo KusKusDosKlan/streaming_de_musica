@@ -69,7 +69,7 @@ backups/
 *.jar
 !**/gradle/wrapper/gradle-wrapper.jar
 
-# Ferramentas de IA / Skills locais (Codex)
+# Ferramentas locais
 .watermarks-remover/
 watermarks-remover/
 .agents/

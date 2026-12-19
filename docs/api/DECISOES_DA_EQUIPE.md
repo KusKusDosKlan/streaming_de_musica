@@ -1,10 +1,17 @@
-# Decisões da fundação — v0.1.0
+# Quem pode fazer o quê na primeira versão
 
-**Issue principal:** #6 — Documentar comunicação da API e decisões da fundação.
+A equipe registrou as decisões da tarefa #6. Cada regra precisa de um teste na tarefa que a implementa. Os [exemplos de pedidos e respostas](COMUNICACAO_API_v0.1.0.md) mostram como o painel e o aplicativo se comunicam com o Java pela API.
 
-**Situação:** decisões documentadas e revisão das áreas registrada. A implementação e a validação dos comportamentos serão realizadas nas respectivas Issues.
+## Por que há dois códigos de acesso?
 
-Este documento registra as regras compartilhadas pelo backend Java, painel PHP, cliente web e aplicativo mobile. Os exemplos de requests, responses e erros estão em [Comunicação da API](COMUNICACAO_API_v0.1.0.md).
+Imagine que você entrou às 14h. O primeiro código, chamado **access token**, identifica sua conta por dez minutos. O segundo, chamado **refresh token**, permite pedir um novo acesso sem digitar a senha a cada dez minutos. Cada código de renovação vale 24 horas a partir da emissão e só pode ser usado uma vez.
+
+Se você sair às 14h03, o programa apaga os códigos e o servidor cancela a renovação. Uma cópia do primeiro código ainda pode valer até as 14h10. Sair não começa outro período de dez minutos.
+
+- **Autenticação** identifica a pessoa. **Autorização** confere o que ela pode fazer. USER é a pessoa que usa o catálogo. ADMIN é quem administra o conteúdo.
+- **JWT** é o formato assinado do primeiro código. **Hash** é um resumo usado para conferir um valor sem guardar o original. **BCrypt** faz essa proteção para senhas.
+- **Sessão** guarda o estado de quem entrou. Um **cookie** é um dado que o navegador guarda e devolve ao servidor para reconhecer a sessão.
+- **CSRF** é uma tentativa de usar a sessão de outra pessoa para enviar uma ação indevida. **CORS** controla quais páginas de outros endereços podem ler respostas no navegador.
 
 ## Decisões compartilhadas
 

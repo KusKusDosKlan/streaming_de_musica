@@ -6,6 +6,7 @@ O Azure é o serviço da Microsoft onde a equipe testa o projeto pela internet. 
 | --- | --- |
 | Ligar o banco para uma aula | [Escolha o turno e confira a execução](TURNOS.md) |
 | Ver quanto ainda pode gastar | [Compare os horários e confira o consumo](CUSTOS.md) |
+| Ensaiar a recuperação do banco e das músicas | [Teste sem alterar o servidor](RECUPERACAO.md) |
 | Entender onde cada programa funciona | [Veja o caminho de um pedido](../../docs/GITHUB-VS-SERVIDOR.md) |
 | Estudar em casa com o Azure desligado | [Use o banco no Windows](../windows/README.md) |
 

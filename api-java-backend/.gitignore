@@ -4,3 +4,5 @@
 /logs/
 *.log
 *.jar
+/.watermarks-remover/
+/.agents/

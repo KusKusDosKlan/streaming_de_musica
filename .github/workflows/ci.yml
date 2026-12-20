@@ -1,0 +1,149 @@
+name: CI do streaming
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-streaming-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java:
+    name: Java e MySQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api-java-backend
+    env:
+      DB_USERNAME: ci
+      DB_PASSWORD: teste_descartavel
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: streaming_ci
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: teste_descartavel
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configurar a URL do banco temporário e conferir o Maven
+        env:
+          MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          echo "DB_URL=jdbc:mysql://127.0.0.1:$MYSQL_PORT/streaming_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" >> "$GITHUB_ENV"
+          mvn --version
+      - name: Verificar o projeto Maven
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Iniciar a API com Flyway e aguardar o estado UP
+        env:
+          SERVER_PORT: '18080'
+        run: |
+          java -jar target/*.jar > "$RUNNER_TEMP/api.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for tentativa in {1..60}; do
+            kill -0 "$pid" 2>/dev/null || break
+            if curl -fs --max-time 3 "http://127.0.0.1:$SERVER_PORT/actuator/health" |
+              jq -e '.status == "UP"' >/dev/null; then
+              echo "API em execução. Estado UP."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::A API não atingiu o estado UP. Confira a inicialização e as migrações."
+          grep -E 'APPLICATION FAILED|Exception:|^Caused by:' "$RUNNER_TEMP/api.log" | tail -n 12 || true
+          exit 1
+
+  php:
+    name: PHP e Composer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: admin-panel-php
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validar e instalar dependências
+        run: |
+          php --version
+          composer --version
+          composer validate --no-check-publish
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Conferir a sintaxe do painel
+        shell: bash
+        run: find app config public -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
+  mobile:
+    name: Mobile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: mobile-app-reactnative
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Conferir o manifesto e a preparação da tarefa 17
+        id: preparo
+        run: |
+          node -e "if (!require('./package.json').scripts?.typecheck) throw Error('Script typecheck ausente')"
+          if [[ -f package-lock.json ]]; then
+            echo "pronto=true" >> "$GITHUB_OUTPUT"
+          elif [[ -f android/gradlew ]]; then
+            echo "::error::Projeto Android presente sem package-lock.json. Confira o gerenciador definido na tarefa 17."
+            exit 1
+          else
+            echo "::notice::Sem lock npm e sem projeto Android. Apenas manifesto verificado."
+            echo "Mobile parcial (#17). TypeScript e testes não executados por falta de package-lock.json." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Instalar as versões do lock e conferir os tipos
+        if: steps.preparo.outputs.pronto == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+      - name: Executar os testes disponíveis
+        if: steps.preparo.outputs.pronto == 'true'
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
+            npm test
+          else
+            echo "::notice::Não há script test no package.json."
+            echo "Análise de tipos concluída. Testes mobile ausentes." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  docs:
+    name: Documentação
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Conferir links locais, sumário e formatação
+        run: python3 .github/scripts/verificar_docs.py

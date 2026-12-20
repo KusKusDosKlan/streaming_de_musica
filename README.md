@@ -123,7 +123,7 @@ O [starter do Spring Boot para WebSocket](https://docs.spring.io/spring-boot/3.5
 | --- | --- |
 | Ambiente local | Git, Maven 3.9.x recomendado, Mailpit para SMTP de teste e Docker opcional para MySQL e Mailpit. Veja o [guia de execução](docs/ambiente/EXECUCAO_LOCAL.md). |
 | Android | Node.js, npm, Android Studio, Android SDK e Gradle. As versões compatíveis serão validadas na [preparação do projeto nativo](https://github.com/KusKusDosKlan/streaming_de_musica/issues/17). |
-| Integração contínua | A [automação dos testes](https://github.com/KusKusDosKlan/streaming_de_musica/issues/20) deve verificar o build Java, as dependências e a sintaxe PHP e os tipos do TypeScript. |
+| Integração contínua | O [GitHub Actions](docs/CI.md) verifica a API com MySQL temporário, o painel PHP, o manifesto mobile e a documentação. A análise de tipos depende do `package-lock.json` da [preparação Android](https://github.com/KusKusDosKlan/streaming_de_musica/issues/17). |
 | Homologação no Azure | Container Apps, Container Registry, Blob Storage, Key Vault, rede virtual e Log Analytics no [modelo Bicep](infra/azure/servicos.bicep). O [MySQL 8.4](infra/azure/README.md) roda em uma VM Linux com Podman. |
 | Operação | Azure Monitor, Logic Apps para os [turnos da VM](infra/azure/TURNOS.md), Azure CLI, Bash e Python para verificações e [ensaios de recuperação](infra/azure/RECUPERACAO.md). |
 

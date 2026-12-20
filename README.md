@@ -18,7 +18,7 @@ A próxima entrega é validar contas e catálogo em ambiente local. A reproduç�
 | [![](docs/icones/estado.svg) Estado atual](#estado-atual) | [![](docs/icones/execucao.svg) Como executar o projeto](#como-executar-o-projeto) |
 | [![](docs/icones/versoes.svg) Principais funcionalidades e versões](#principais-funcionalidades-e-versões) | [![](docs/icones/ambiente.svg) Variáveis de ambiente](#variáveis-de-ambiente) |
 | [![](docs/icones/arquitetura.svg) Arquitetura do sistema](#arquitetura-do-sistema) | [![](docs/icones/testes.svg) Testes e validação](#testes-e-validação) |
-| [![](docs/icones/tecnologias.svg) Tecnologias utilizadas](#tecnologias-utilizadas) | [![](docs/icones/contribuir.svg) Como contribuir](#como-contribuir) |
+| [![](docs/icones/tecnologias.svg) Tecnologias utilizadas](#tecnologias-utilizadas) |  |
 
 ## Sobre o projeto
 
@@ -211,14 +211,5 @@ Configure as variáveis no terminal ou na IDE que inicia cada processo. O Spring
 | [Aceite da v0.1.0](https://github.com/KusKusDosKlan/streaming_de_musica/issues/21) | Criar e confirmar uma conta, entrar na web e no Android, consultar o mesmo catálogo e verificar permissões no painel. |
 | [Recuperação](infra/azure/RECUPERACAO.md) | Restaurar em ambiente isolado, comparar os dados e testar o áudio sem sobrescrever a base ativa. |
 | [Ensaio final](https://github.com/KusKusDosKlan/streaming_de_musica/issues/54) | Testar APK e navegador em redes diferentes, com duas contas, incluindo reprodução offline, reconexão e Jam. |
-
-## Como contribuir
-
-Quatro integrantes trabalham em Java e Thymeleaf e passam ao PHP após o aceite dessa etapa. Dois desenvolvem o Android em paralelo. Todos participam dos testes e da revisão.
-
-1. Escolha uma issue e crie uma branch a partir de `develop` atualizada.
-2. Faça a alteração e os testes correspondentes. Para mudar o banco, crie uma nova migração Flyway e preserve a V1.
-3. Atualize os contratos, a arquitetura e o README quando a mudança afetar o uso do sistema.
-4. Use Conventional Commits e abra uma PR para `develop` com a issue, os passos de teste, o resultado e as pendências. A equipe faz a revisão e o merge. A `main` recebe as entregas aprovadas.
 
 [Plano da v0.1.0](docs/PLANO-v0.1.0.md) · [Fluxo da equipe](docs/FLUXO-DE-EQUIPE.md) · [Voltar ao sumário](#sumário)

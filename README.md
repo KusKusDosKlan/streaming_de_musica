@@ -92,14 +92,40 @@ Na Jam, o WebSocket seguro (WSS) sincroniza fila, posição e comandos. Cada apa
 
 ## Tecnologias utilizadas
 
-| Componente | Tecnologias e referência |
+### Aplicações e dependências declaradas
+
+Os arquivos de cada módulo indicam as dependências atuais. O [estado atual](#estado-atual) mostra quais fluxos já foram testados.
+
+| Componente | Tecnologias | Referência |
+| --- | --- | --- |
+| API Java | Java 17, Spring Boot 3.5.16, Spring MVC, Spring Security, Bean Validation, Spring Mail e Actuator | [pom.xml](api-java-backend/pom.xml) |
+| Site | Thymeleaf, HTML, CSS e JavaScript | [Página inicial](api-java-backend/src/main/resources/templates/index.html) |
+| Persistência | MySQL 8.x, MySQL Connector/J, Spring Data JPA com Hibernate e Flyway | [Migração inicial](api-java-backend/src/main/resources/db/migration/V1__create_tables.sql) |
+| Painel administrativo | PHP 8.2+, Composer 2 e Guzzle para chamadas HTTP | [composer.json](admin-panel-php/composer.json) |
+| Android | React Native 0.87.0, React 19.2.0, TypeScript e Axios. A compatibilidade nativa ainda precisa ser validada. | [package.json](mobile-app-reactnative/package.json) |
+| Testes Java | Spring Boot Test, JUnit Jupiter e Spring Security Test | [Teste inicial](api-java-backend/src/test/java/com/IEGP3/streamingApp/StreamingAppApplicationTests.java) |
+
+### Recursos planejados
+
+| Recurso | Tecnologia e finalidade |
 | --- | --- |
-| API e site | Java 17, Spring Boot 3.5.16, Spring Security, Thymeleaf, Spring Data JPA, Actuator e Spring Mail · [pom.xml](api-java-backend/pom.xml) |
-| Dados | MySQL 8.x e Flyway · [migração inicial](api-java-backend/src/main/resources/db/migration/V1__create_tables.sql) |
-| Administração | PHP 8.2+, Composer 2 e Guzzle · [composer.json](admin-panel-php/composer.json) |
-| Android | React Native 0.87.0, React 19.2.0, TypeScript e Axios · [versões declaradas](mobile-app-reactnative/package.json), ainda sujeitas à validação nativa |
-| Desenvolvimento | Maven 3.9.x recomendado, Mailpit e Docker opcional para banco e e-mail local · [guia de ambiente](docs/ambiente/EXECUCAO_LOCAL.md) |
-| Homologação | Azure Container Apps, MySQL 8.4 em VM Linux e Blob Storage · [modelo e operação](infra/azure/README.md) |
+| Contas · v0.1.0 | Sessão e proteção CSRF na web, BCrypt para senhas e JWT de acesso para a API REST com JSON. O token de renovação será opaco. Consulte as [decisões de segurança](docs/api/DECISOES_DA_EQUIPE.md). |
+| Áudio · v0.2.0 | A API usará [HTTP Range](https://github.com/KusKusDosKlan/streaming_de_musica/issues/30) para entregar trechos da faixa por HTTPS. Isso permite avançar na música sem baixar o arquivo inteiro. |
+| Chat e Jam · v0.5.0 | **Spring WebSocket** é a proposta para implementar WebSocket seguro (WSS) no servidor Java. O [chat](https://github.com/KusKusDosKlan/streaming_de_musica/issues/43) enviará mensagens e referências a músicas e playlists. A [Jam](https://github.com/KusKusDosKlan/streaming_de_musica/issues/45) sincronizará fila, posição e comandos. Cada aparelho buscará o áudio por HTTPS. |
+
+O [starter do Spring Boot para WebSocket](https://docs.spring.io/spring-boot/3.5/reference/using/build-systems.html) (`spring-boot-starter-websocket`) ainda não consta no `pom.xml`. Antes da integração, a equipe precisa definir os eventos, a autenticação da conexão e o comportamento após uma queda de rede.
+
+**Escolhas em aberto** — a biblioteca de [JWT](https://github.com/KusKusDosKlan/streaming_de_musica/issues/11) e, no Android, o [player nativo](mobile-app-reactnative/src/services/audioPlayer.ts), a [persistência offline](mobile-app-reactnative/src/database/localSchema.ts) e o [armazenamento seguro de tokens](mobile-app-reactnative/README.md).
+
+### Desenvolvimento e infraestrutura
+
+| Área | Ferramentas e serviços |
+| --- | --- |
+| Ambiente local | Git, Maven 3.9.x recomendado, Mailpit para SMTP de teste e Docker opcional para MySQL e Mailpit. Veja o [guia de execução](docs/ambiente/EXECUCAO_LOCAL.md). |
+| Android | Node.js, npm, Android Studio, Android SDK e Gradle. As versões compatíveis serão validadas na [preparação do projeto nativo](https://github.com/KusKusDosKlan/streaming_de_musica/issues/17). |
+| Integração contínua | A [automação dos testes](https://github.com/KusKusDosKlan/streaming_de_musica/issues/20) deve verificar o build Java, as dependências e a sintaxe PHP e os tipos do TypeScript. |
+| Homologação no Azure | Container Apps, Container Registry, Blob Storage, Key Vault, rede virtual e Log Analytics no [modelo Bicep](infra/azure/servicos.bicep). O [MySQL 8.4](infra/azure/README.md) roda em uma VM Linux com Podman. |
+| Operação | Azure Monitor, Logic Apps para os [turnos da VM](infra/azure/TURNOS.md), Azure CLI, Bash e Python para verificações e [ensaios de recuperação](infra/azure/RECUPERACAO.md). |
 
 ## Principais endpoints da API
 

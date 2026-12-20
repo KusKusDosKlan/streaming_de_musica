@@ -98,7 +98,7 @@ Os arquivos de cada módulo indicam as dependências atuais. O [estado atual](#e
 
 | Componente | Tecnologias | Referência |
 | --- | --- | --- |
-| API Java | Java 17, Spring Boot 3.5.16, Spring MVC, Spring Security, Bean Validation, Spring Mail e Actuator | [pom.xml](api-java-backend/pom.xml) |
+| API Java | Java 17, Spring Boot 3.5.16, Spring MVC, Spring Security, Spring WebSocket, Bean Validation, Spring Mail e Actuator | [pom.xml](api-java-backend/pom.xml) |
 | Site | Thymeleaf, HTML, CSS e JavaScript | [Página inicial](api-java-backend/src/main/resources/templates/index.html) |
 | Persistência | MySQL 8.x, MySQL Connector/J, Spring Data JPA com Hibernate e Flyway | [Migração inicial](api-java-backend/src/main/resources/db/migration/V1__create_tables.sql) |
 | Painel administrativo | PHP 8.2+, Composer 2 e Guzzle para chamadas HTTP | [composer.json](admin-panel-php/composer.json) |

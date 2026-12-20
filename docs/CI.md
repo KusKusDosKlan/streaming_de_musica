@@ -21,7 +21,7 @@ Uma PR aberta antes da criação do workflow precisa incorporar a mudança na su
 | Mobile | Valida o script de tipos. Com `package-lock.json`, roda `npm ci`, `npm run typecheck` e, se existir o script, `npm test`. | Leia o resumo. Um job verde pode cobrir apenas o manifesto. Não gera APK nem executa o emulador. |
 | Documentação | O [script Python](../.github/scripts/verificar_docs.py) lê o README e este guia. | Verifica caminhos relativos, âncoras simples no próprio documento, títulos e fechamento de blocos de código. Não consulta sites externos nem valida todas as formas de Markdown. |
 
-O MySQL 8.4 roda em um contêiner exclusivo do job Java. O GitHub escolhe uma porta livre e a etapa de configuração escreve a URL em `GITHUB_ENV` para os passos seguintes. A aplicação usa esse endereço, o banco vazio `streaming_ci` e um usuário de teste. Ao iniciar, o Spring executa as migrações Flyway configuradas no projeto. O contêiner é descartado no fim do job. Nunca use credenciais de produção aqui.
+O job Java inicia dois contêineres descartáveis. O Mailpit recebe conexões de e-mail de teste sem enviar mensagens para fora. O MySQL 8.4 fornece um banco isolado. O GitHub escolhe uma porta livre por serviço e a etapa de configuração escreve a URL do banco e os dados de conexão SMTP em `GITHUB_ENV` para os passos seguintes. A aplicação usa esse endereço, o banco vazio `streaming_ci` e um usuário de teste. Ao iniciar, o Spring executa as migrações Flyway configuradas no projeto. A CI exige que a aplicação, o banco e o SMTP respondam com estado `UP`. Isso confirma a conexão ao SMTP, sem testar a entrega de uma mensagem. Nunca use credenciais de produção aqui.
 
 O painel usa PHP 8.2 ou superior e Composer 2 disponíveis na imagem Ubuntu. Sem `composer.lock`, o Composer resolve as versões permitidas a cada instalação. Quando a equipe versionar o lock, o mesmo comando usará as versões registradas.
 
@@ -72,7 +72,7 @@ python3 .github/scripts/verificar_docs.py
 (cd mobile-app-reactnative && npm ci && npm run typecheck && npm test --if-present)
 ```
 
-Para conferir a inicialização Java local, siga as instruções do guia para iniciar a API com banco de teste e consultar a saúde na porta local configurada. O comando Maven sozinho não executa a consulta HTTP adicional da CI.
+Para conferir a inicialização Java local, siga as instruções do guia para iniciar a API com banco de teste e Mailpit e consultar a saúde na porta local configurada. O comando Maven sozinho não executa a consulta HTTP adicional da CI.
 
 Para praticar a [validação da tarefa 20](https://github.com/KusKusDosKlan/streaming_de_musica/issues/20) em uma branch descartável, adicione um link para um arquivo inexistente ao fim do README. Rode o script Python e observe o erro. Publique a alteração só na branch de teste, abra uma PR em rascunho e guarde o link da execução com falha. Remova a linha, repita o teste e faça um novo commit. Registre também a execução corrigida. Não integre a falha à branch de destino.
 

@@ -24,6 +24,10 @@ jobs:
       DB_USERNAME: ci
       DB_PASSWORD: teste_descartavel
     services:
+      mailpit:
+        image: axllent/mailpit:v1.27.4
+        ports:
+          - 1025/tcp
       mysql:
         image: mysql:8.4
         env:
@@ -44,10 +48,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Configurar a URL do banco temporário e conferir o Maven
+      - name: Configurar o banco e o SMTP de teste e conferir o Maven
         env:
+          SMTP_PORT: ${{ job.services.mailpit.ports[1025] }}
           MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
         run: |
+          echo "MAIL_HOST=127.0.0.1" >> "$GITHUB_ENV"
+          echo "MAIL_PORT=$SMTP_PORT" >> "$GITHUB_ENV"
           echo "DB_URL=jdbc:mysql://127.0.0.1:$MYSQL_PORT/streaming_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" >> "$GITHUB_ENV"
           mvn --version
       - name: Verificar o projeto Maven
@@ -55,20 +62,22 @@ jobs:
       - name: Iniciar a API com Flyway e aguardar o estado UP
         env:
           SERVER_PORT: '18080'
+          MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS: always
         run: |
           java -jar target/*.jar > "$RUNNER_TEMP/api.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for tentativa in {1..60}; do
             kill -0 "$pid" 2>/dev/null || break
-            if curl -fs --max-time 3 "http://127.0.0.1:$SERVER_PORT/actuator/health" |
-              jq -e '.status == "UP"' >/dev/null; then
-              echo "API em execução. Estado UP."
+            if curl -s --max-time 3 "http://127.0.0.1:$SERVER_PORT/actuator/health" -o "$RUNNER_TEMP/health.json" &&
+              jq -e '.status == "UP" and .components.db.status == "UP" and .components.mail.status == "UP"' "$RUNNER_TEMP/health.json" >/dev/null; then
+              echo "API, MySQL e SMTP em estado UP."
               exit 0
             fi
             sleep 2
           done
           echo "::error::A API não atingiu o estado UP. Confira a inicialização e as migrações."
+          jq '{status, db: .components.db.status, mail: .components.mail.status}' "$RUNNER_TEMP/health.json" || true
           grep -E 'APPLICATION FAILED|Exception:|^Caused by:' "$RUNNER_TEMP/api.log" | tail -n 12 || true
           exit 1
 

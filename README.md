@@ -239,5 +239,3 @@ Configure as variáveis no terminal ou na IDE que inicia cada processo. O Spring
 | [Ensaio final](https://github.com/KusKusDosKlan/streaming_de_musica/issues/54) | Testar APK e navegador em redes diferentes, com duas contas, incluindo reprodução offline, reconexão e Jam. |
 
 [Plano da v0.1.0](docs/PLANO-v0.1.0.md) · [Fluxo da equipe](docs/FLUXO-DE-EQUIPE.md) · [Voltar ao sumário](#sumário)
-
-[Prova temporária da CI](docs/nao-existe-ci.md)

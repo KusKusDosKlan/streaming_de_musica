@@ -111,9 +111,9 @@ Os arquivos de cada módulo indicam as dependências atuais. O [estado atual](#e
 | --- | --- |
 | Contas · v0.1.0 | Sessão e proteção CSRF na web, BCrypt para senhas e JWT de acesso para a API REST com JSON. O token de renovação será opaco. Consulte as [decisões de segurança](docs/api/DECISOES_DA_EQUIPE.md). |
 | Áudio · v0.2.0 | A API usará [HTTP Range](https://github.com/KusKusDosKlan/streaming_de_musica/issues/30) para entregar trechos da faixa por HTTPS. Isso permite avançar na música sem baixar o arquivo inteiro. |
-| Chat e Jam · v0.5.0 | **Spring WebSocket** é a proposta para implementar WebSocket seguro (WSS) no servidor Java. O [chat](https://github.com/KusKusDosKlan/streaming_de_musica/issues/43) enviará mensagens e referências a músicas e playlists. A [Jam](https://github.com/KusKusDosKlan/streaming_de_musica/issues/45) sincronizará fila, posição e comandos. Cada aparelho buscará o áudio por HTTPS. |
+| Chat e Jam · v0.5.0 | O servidor Java usará **Spring WebSocket** para enviar e receber eventos por WebSocket seguro (WSS). O [chat](https://github.com/KusKusDosKlan/streaming_de_musica/issues/43) enviará mensagens e referências a músicas e playlists. A [Jam](https://github.com/KusKusDosKlan/streaming_de_musica/issues/45) sincronizará fila, posição e comandos. Cada aparelho buscará o áudio por HTTPS. |
 
-O [starter do Spring Boot para WebSocket](https://docs.spring.io/spring-boot/3.5/reference/using/build-systems.html) (`spring-boot-starter-websocket`) ainda não consta no `pom.xml`. Antes da integração, a equipe precisa definir os eventos, a autenticação da conexão e o comportamento após uma queda de rede.
+A API declara o [starter do Spring Boot para WebSocket](https://docs.spring.io/spring-boot/3.5/reference/messaging/websockets.html) (`spring-boot-starter-websocket`) no [pom.xml](api-java-backend/pom.xml). A implementação dos canais de chat e Jam ainda depende da definição dos eventos, da autenticação da conexão e do comportamento após uma queda de rede.
 
 **Escolhas em aberto** — a biblioteca de [JWT](https://github.com/KusKusDosKlan/streaming_de_musica/issues/11) e, no Android, o [player nativo](mobile-app-reactnative/src/services/audioPlayer.ts), a [persistência offline](mobile-app-reactnative/src/database/localSchema.ts) e o [armazenamento seguro de tokens](mobile-app-reactnative/README.md).
 

@@ -6,6 +6,8 @@ Uma cópia só ajuda se a equipe conseguir usá-la para recuperar o que perdeu. 
 
 Na raiz do projeto, use Python 3.11 ou mais recente e rode `python3 infra/azure/test_recuperacao.py`. Os testes geram um segundo de som e uma amostra de comandos de banco. Conferem os arquivos recuperados e recusam problemas como áudio cortado e destino já existente. A consulta ao banco é simulada.
 
+Se o áudio de teste estiver vazio ou cortado, o ensaio para antes de criar a pasta de destino. Isso vale mesmo se o arquivo já estava danificado quando foi feito o registro de integridade. Corrija a amostra e repita o teste. Se a pasta já existir, preserve os arquivos e escolha uma pasta nova. O ensaio também confere o áudio depois de copiá-lo.
+
 ## 2. Ensaiar com MySQL 8.4 em um computador local
 
 Use uma máquina de testes com Podman ou Docker **local**, sem ligação com servidor remoto. Um contêiner é um ambiente separado para executar um programa. O ensaio cria um contêiner por vez, sem acesso à rede e sem compartilhar pastas com o computador. Separe memória livre para o MySQL e até 1 GB de dados temporários.

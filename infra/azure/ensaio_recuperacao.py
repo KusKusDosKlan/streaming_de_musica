@@ -60,6 +60,8 @@ def resumo(pasta):
 def recuperar(copia, destino, original):
     if resumo(copia) != original or not (copia / "banco.sql").stat().st_size:
         raise ValueError("Cópia danificada ou vazia")
+    # O resumo pode ter sido gerado depois que o áudio foi cortado.
+    conferir_audio(copia / "faixa.wav")
     destino.mkdir()
     for nome in ARQUIVOS:
         shutil.copyfile(copia / nome, destino / nome)

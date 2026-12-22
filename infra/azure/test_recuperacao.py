@@ -2,6 +2,7 @@
 import io
 import tempfile
 import unittest
+import wave
 from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -54,6 +55,27 @@ class Recuperacao(unittest.TestCase):
         self.audio.write_bytes(self.audio.read_bytes()[:-10])
         self.original = r.resumo(self.copia)
         self.assertRaises(ValueError, self.restaurar)
+        self.assertFalse(self.destino.exists())
+
+    def test_nova_tentativa_apos_corrigir_audio(self):
+        self.audio.write_bytes(b"")
+        self.original = r.resumo(self.copia)
+        with self.assertRaises((EOFError, wave.Error, ValueError)):
+            self.restaurar()
+        self.assertFalse(self.destino.exists())
+
+        r.gerar_audio(self.audio)
+        self.original = r.resumo(self.copia)
+        self.restaurar()
+        self.assertEqual(r.resumo(self.destino), self.original)
+
+    def test_preserva_faixa_de_recuperacao_anterior(self):
+        self.destino.mkdir()
+        anterior = self.destino / "faixa.wav"
+        anterior.write_bytes(b"anterior")
+        self.assertRaises(FileExistsError, self.restaurar)
+        self.assertEqual(anterior.read_bytes(), b"anterior")
+        self.assertFalse((self.destino / "banco.sql").exists())
 
     def test_referencia_incorreta_no_destino_simulado(self):
         origem = Mock(return_value=r.ESPERADO)

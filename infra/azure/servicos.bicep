@@ -1,5 +1,5 @@
 // Instalação inicial de homologação. Há custos mesmo sem tráfego.
-// O MySQL fica no PC Windows. A ponte depende de integração futura.
+// O MySQL 8.4 roda em uma VM Linux privada, preparada fora deste modelo.
 var local = 'brazilsouth'
 var sufixo = uniqueString(resourceGroup().id)
 var tags = {

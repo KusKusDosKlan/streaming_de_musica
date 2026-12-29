@@ -2,8 +2,8 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title th:text="${screen=='cadastro'?'Criar conta | Vinil':screen=='login'?'Entrar | Vinil':'Minha conta | Vinil'}">Vinil</title>
-  <link rel="icon" href="/art/vinil.svg"><link rel="stylesheet" href="/css/app.css">
+  <title th:text="${screen=='cadastro'?'Criar conta':screen=='login'?'Entrar':'Minha conta'}">Minha conta</title>
+  <link rel="icon" href="/art/disco.svg"><link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/conta.css">
   <script defer src="/js/auth.js"></script>
 </head>
@@ -11,7 +11,7 @@
 <main class="gate" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
   <section class="press" aria-label="Capa do disco">
     <img class="poster" th:src="${signup?'/art/lado-b.webp':'/art/lado-a.webp'}" alt="" fetchpriority="high">
-    <a href="/" class="brand"><img src="/art/vinil.svg" alt="">Vinil</a>
+    <a href="/" class="brand"><img src="/art/disco.svg" alt="Início"></a>
     <div class="sleeve">
       <div class="side">
         <svg width="48" height="24" aria-hidden="true" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -97,8 +97,7 @@
   <span class="curtain" aria-hidden="true"></span>
   <span class="curtain" aria-hidden="true"></span>
   <span class="lockup" aria-hidden="true">
-    <span class="disc"><img src="/art/vinil.svg" alt=""></span>
-    <span class="signature">Vinil</span>
+    <span class="disc"><img src="/art/disco.svg" alt=""></span>
   </span>
   <span class="skip">Pular abertura</span>
 </button>

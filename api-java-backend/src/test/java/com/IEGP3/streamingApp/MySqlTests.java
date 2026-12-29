@@ -62,7 +62,7 @@ class MySqlTests {
   void anonymousVisitorsCanLoadBothCoversAndTheOpening() throws Exception {
     for (String path :
         List.of(
-            "/art/vinil.svg",
+            "/art/disco.svg",
             "/art/lado-a.webp",
             "/art/lado-b.webp",
             "/css/conta.css",

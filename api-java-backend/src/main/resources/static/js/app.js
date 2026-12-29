@@ -88,7 +88,7 @@ function route() {
         (i + tracks.length - (collection % tracks.length)) % tracks.length;
   }
   if (active === "conversas") refresh().catch(report);
-  document.title = titles[active] + " | Vinil";
+  document.title = titles[active];
   window.scrollTo(0, 0);
 }
 function filter() {

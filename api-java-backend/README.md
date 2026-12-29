@@ -1,4 +1,4 @@
-# Vinil · Java, MySQL e Thymeleaf
+# Streaming · Java, MySQL e Thymeleaf
 
 Esta branch traz a base Java da v0.1.0 e uma demonstração da experiência web. O mesmo Spring Boot atende as páginas com sessão e os clientes REST com JWT. O painel PHP e o Android usam a API. Nenhum cliente precisa da senha do MySQL.
 

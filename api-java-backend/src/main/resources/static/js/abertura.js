@@ -4,7 +4,7 @@
   const replay = document.getElementById("replay");
   const gate = document.querySelector("main");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const key = "vinil:abertura:2";
+  const key = "disco:abertura:3";
   let timeout;
   let previous;
 

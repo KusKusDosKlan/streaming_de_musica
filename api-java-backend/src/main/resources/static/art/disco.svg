@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <title>Disco com uma faixa em cobre e vinho</title>
+  <defs>
+    <linearGradient id="aro" x1="18" y1="26" x2="172" y2="159" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffcf9e"/>
+      <stop offset=".48" stop-color="#c87044"/>
+      <stop offset="1" stop-color="#ffad79"/>
+    </linearGradient>
+    <linearGradient id="sulcos" x1="50" y1="18" x2="75" y2="167" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b15b3a"/>
+      <stop offset=".4" stop-color="#f8af77"/>
+      <stop offset="1" stop-color="#6d3231"/>
+    </linearGradient>
+    <linearGradient id="faixa" x1="0" y1="6" x2="0" y2="187" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e58d5e"/>
+      <stop offset=".38" stop-color="#ffce90"/>
+      <stop offset=".55" stop-color="#f79761"/>
+      <stop offset=".7" stop-color="#db3954"/>
+      <stop offset="1" stop-color="#9b143a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="96" cy="96" r="92" fill="#140f13" stroke="url(#aro)" stroke-width="4"/>
+  <path d="M103 15a81 81 0 0 0 0 162M97 27a69 69 0 0 0 0 138M91 39a57.2 57.2 0 0 0 0 114M85 52a45.4 45.4 0 0 0 0 88"
+        stroke="url(#sulcos)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="96" cy="96" r="29.5" fill="#951b3e"/>
+  <circle cx="96" cy="96" r="5.3" fill="#ffe7bd"/>
+  <path d="M99 6C131 17 156 49 128 77C104 101 100 110 119 130C138 150 118 175 81 186C117 185 145 168 145 145C145 125 111 118 117 104C124 89 162 87 162 56C162 30 134 9 99 6Z" fill="url(#faixa)"/>
+</svg>

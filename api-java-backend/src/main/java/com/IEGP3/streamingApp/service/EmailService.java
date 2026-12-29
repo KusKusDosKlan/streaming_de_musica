@@ -13,7 +13,7 @@ public class EmailService {
   public EmailService(
       JavaMailSender sender,
       @Value("${app.public-base-url}") String base,
-      @Value("${MAIL_FROM:conta@vinil.test}") String from) {
+      @Value("${MAIL_FROM:conta@streaming.test}") String from) {
     this.sender = sender;
     this.base = base.replaceAll("/+$", "");
     this.from = from;
@@ -23,7 +23,7 @@ public class EmailService {
     var message = new SimpleMailMessage();
     message.setFrom(from);
     message.setTo(email);
-    message.setSubject(reset ? "Vinil | Redefina sua senha" : "Vinil | Confirme seu e-mail");
+    message.setSubject(reset ? "Redefina sua senha" : "Confirme seu e-mail");
     String path = reset ? "/redefinir-senha" : "/confirmar-email";
     message.setText(
         "Abra o link e confirme a operação em até "

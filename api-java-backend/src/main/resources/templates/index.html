@@ -1,16 +1,120 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Streaming de Música</title>
-  <link rel="stylesheet" href="/css/app.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vinil | Início</title><link rel="icon" href="/art/logo.png">
+  <meta name="csrf" th:content="${_csrf.token}">
+  <link rel="stylesheet" href="/css/icons.css"><link rel="stylesheet" href="/css/app.css">
+  <script defer src="/js/app.js"></script>
 </head>
-<body>
-  <main class="container">
-    <h1>Sistema de Streaming de Música</h1>
-    <p>Estrutura inicial do cliente web. O player será implementado pela equipe.</p>
-  </main>
-  <script src="/js/app.js"></script>
-</body>
-</html>
+<body class="studio" th:attr="data-me=${listener.id},data-name=${listener.name}">
+<aside>
+  <a class="brand" href="#inicio"><img src="/art/logo.png" alt="">Vinil</a>
+  <nav aria-label="Principal">
+    <a href="#inicio"><i class="i-house"></i>Início</a>
+    <a href="#biblioteca"><i class="i-library-big"></i>Biblioteca</a>
+    <a href="#conversas"><i class="i-message-circle"></i>Conversas</a>
+    <a href="#vitrola"><i class="i-disc-3"></i>Vitrola</a>
+  </nav>
+  <div class="shelf">
+    <h3>Suas playlists</h3>
+    <button data-set="0"><img src="/art/art4.jpg" alt="">À meia-luz</button>
+    <button data-set="1"><img src="/art/art8.jpg" alt="">A dois</button>
+    <button data-set="2"><img src="/art/art6.jpg" alt="">Na estrada</button>
+    <button data-set="3"><img src="/art/art5.jpg" alt="">Manhã calma</button>
+  </div>
+  <a class="me" href="#perfil"><span class="avatar"></span>Meu perfil</a>
+</aside>
+<main class="content">
+  <header><h1 id="greeting" th:text="|Olá, ${listener.name}|"></h1><a class="me" href="#perfil" aria-label="Meu perfil"><span th:text="${listener.name}"></span><span class="avatar"></span></a></header>
+  <section id="inicio">
+    <div class="feature">
+      <div><h2>À meia-luz</h2><p>Jazz, soul e MPB para ouvir a dois.</p>
+        <div class="row"><button class="primary" id="listen"><i class="i-play"></i>Ouvir agora</button><button class="secondary" data-set="0"><i class="i-list-music"></i>Ver faixas</button></div>
+      </div>
+      <div class="album"><span class="record"><img src="/art/art4.jpg" alt=""></span><img alt="Capa com flor vermelha" src="/art/art4.jpg"><strong>À meia-luz</strong></div>
+    </div>
+    <h2>Para ouvir agora</h2><div id="quick"></div>
+    <h2>Para o seu momento</h2><div id="covers"></div>
+  </section>
+  <section id="biblioteca" hidden>
+    <h2 id="list-title">Todas as faixas</h2>
+    <div class="row"><input type="search" id="filter" aria-label="Filtrar esta página" placeholder="Filtrar por música ou artista"><button class="secondary" id="starred">Curtidas</button></div>
+    <div id="tracks">
+      <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${previews[track.id]}">
+        <button class="track"><img alt="" src="/art/art0.jpg"><span><b th:text="${track.title}"></b><small th:text="${track.artist.name}"></small></span></button>
+        <button class="like" aria-label="Curtir"><i class="i-heart"></i></button>
+      </article>
+    </div>
+    <p class="muted" id="empty" th:hidden="${!catalog.items.isEmpty()}">Nenhuma faixa encontrada.</p>
+    <div class="row">
+      <a th:if="${catalog.page>0}" th:href="|/catalogo?page=${catalog.page - 1}#biblioteca|">Anterior</a>
+      <a th:if="${catalog.page+1<catalog.totalPages}" th:href="|/catalogo?page=${catalog.page + 1}#biblioteca|">Próxima</a>
+    </div>
+  </section>
+  <section id="vitrola" hidden>
+    <div class="deck">
+      <div class="plinth">
+        <div class="record"><img id="label" src="/art/art4.jpg" alt=""></div>
+        <svg class="arm" viewBox="0 0 100 330" aria-hidden="true">
+          <defs><linearGradient id="metal"><stop stop-color="#6f4a39"/><stop offset=".34" stop-color="#ffe4b6"/><stop offset=".7" stop-color="#bf805e"/><stop offset="1" stop-color="#44271f"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="44" fill="#180f11" stroke="url(#metal)" stroke-width="4"/>
+          <g class="needle" fill="url(#metal)">
+            <rect x="34" y="4" width="32" height="55" rx="5"/>
+            <circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="12" fill="#251819"/>
+            <path d="M44 68H56V217Q56 230 49 245L26 287 15 281 39 236Q44 227 44 217Z"/>
+            <path d="M10 271L42 287 22 324 0 315Z" stroke="#341c15" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
+        <p id="preview-note" class="muted"></p>
+        <label for="local" class="secondary">Abrir áudio do computador<input type="file" accept="audio/*" id="local" class="visually-hidden"></label>
+        <p class="muted">O arquivo toca apenas neste navegador.</p>
+      </div>
+    </div>
+  </section>
+  <section id="perfil" hidden>
+    <div class="profile"><div class="avatar"></div><p th:text="|${handle!=null?'@'+handle+' / ':''}ID #${listener.id}|"></p>
+      <form id="edit"><label>Foto de perfil<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label>
+        <label>Nome de exibição<input name="name" required minlength="2" maxlength="120" th:value="${listener.name}"></label>
+        <label>Biografia<textarea name="bio" maxlength="400" rows="3" th:text="${bio}"></textarea></label>
+        <button class="primary">Salvar alterações</button>
+      </form>
+      <form method="post" th:action="@{/logout}"><button class="secondary"><i class="i-log-out"></i>Sair da conta</button></form>
+    </div>
+  </section>
+  <section id="conversas" hidden>
+    <div class="chat">
+      <div>
+        <form id="add"><label for="query">Adicionar contato</label><div class="row"><input id="query" placeholder="ID, @usuário ou nome" maxlength="120" required><button class="primary" aria-label="Adicionar"><i class="i-plus"></i></button></div></form>
+        <p class="muted" th:text="|Seu ID é #${listener.id}|"></p>
+        <h3>Contatos</h3><div id="contacts"></div>
+        <details><summary>Novo grupo</summary><form id="group"><input name="title" maxlength="80" placeholder="Nome do grupo" aria-label="Nome do grupo" required><div id="members"></div><button class="secondary">Criar grupo</button></form></details>
+        <h3>Conversas</h3><div id="rooms"></div>
+      </div>
+      <div class="thread"><h2 id="room-name">Escolha uma conversa</h2>
+        <div id="jam" th:if="${@environment.matchesProfiles('demo')}" hidden>
+          <div class="row"><button type="button" id="invite">Convidar para Jam</button><select id="pick" aria-label="Faixa para a fila"></select><button type="button" id="enqueue">Adicionar à fila</button><button type="button" id="advance">Avançar</button></div>
+          <small id="queue"></small>
+        </div>
+        <div id="history" role="log"></div>
+        <form id="send" hidden>
+          <div class="row"><input id="body" maxlength="1500" placeholder="Escreva uma mensagem" aria-label="Mensagem"><button class="primary" aria-label="Enviar"><i class="i-send"></i></button></div>
+          <div class="row"><button type="button" id="share">Compartilhar faixa</button><button type="button" id="share-list">Enviar playlist</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <audio id="audio" preload="metadata"></audio>
+  <a href="#vitrola" id="current"><img alt="" src="/art/art0.jpg"><span><b>Escolha uma faixa</b><small></small></span></a>
+  <div class="controls">
+    <div class="row"><button id="prev" aria-label="Anterior"><i class="i-skip-back"></i></button><button class="primary" id="toggle" aria-label="Reproduzir"><i class="i-play"></i></button><button id="next" aria-label="Próxima"><i class="i-skip-forward"></i></button></div>
+    <div class="seek"><time>0:00</time><input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posição"><time>0:00</time></div>
+  </div>
+  <a class="secondary" href="#vitrola"><i class="i-disc-3"></i>Ver vitrola</a>
+</footer>
+<div id="toast" role="status" hidden></div>
+</body></html>

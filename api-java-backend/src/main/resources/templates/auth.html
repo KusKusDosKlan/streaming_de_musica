@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vinil | Sua conta</title>
+  <link rel="icon" href="/art/logo.png"><link rel="stylesheet" href="/css/app.css">
+  <script defer src="/js/auth.js"></script>
+</head>
+<body class="access">
+<main class="gate" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
+  <section class="press">
+    <a href="/" class="brand"><img src="/art/logo.png" alt="">Vinil</a>
+    <div class="sleeve"><h1 th:text="${signup?'Seu primeiro lado.':'O som da noite.'}">O som da noite.</h1>
+      <p th:text="${signup?'Monte sua coleção e encontre quem ouve com você.':'Baixe a luz. Escolha um disco. Aperte o play.'}"></p></div>
+  </section>
+  <section class="account">
+    <div class="fields">
+      <a th:unless="${login}" href="/login" class="back">Voltar ao login</a>
+      <h2 th:switch="${screen}">
+        <span th:case="'login'">Boas-vindas</span><span th:case="'cadastro'">Criar conta</span>
+        <span th:case="'confirmar-email'">Confirme seu e-mail</span>
+        <span th:case="'recuperar'">Recuperar acesso</span><span th:case="*">Nova senha</span>
+      </h2>
+      <p class="muted" th:if="${login}">Entre para ouvir sua seleção.</p>
+      <p class="muted" th:if="${verify}">Ative sua conta para começar a ouvir.</p>
+      <p class="muted" th:if="${screen=='recuperar'}">Enviaremos um link para criar sua nova senha.</p>
+      <div role="alert" class="notice" th:if="${problem}" th:text="${problem}"></div>
+      <div role="alert" class="notice" th:if="${param.erro!=null}">Confira o e-mail e a senha e confirme sua conta. Após várias tentativas, aguarde um minuto.</div>
+      <div role="status" class="notice" th:if="${param.confirme!=null or param.enviado!=null}">
+        <span th:text="${param.confirme!=null?'Enviamos o link de confirmação.':'Se a conta existir, você receberá um link.'}"></span>
+        <a th:if="${@environment.matchesProfiles('demo')}" href="http://localhost:8025" target="_blank" rel="noreferrer">Abrir Mailpit</a>
+      </div>
+      <p role="status" class="notice" th:if="${param.confirmado!=null}">E-mail confirmado. Entre na sua conta.</p>
+      <p role="status" class="notice" th:if="${param.redefinida!=null}">Senha alterada. Entre novamente.</p>
+      <p role="status" class="notice" th:if="${param.expirou!=null}">Sua sessão expirou. Entre novamente.</p>
+      <form method="post" th:action="@{/{form}(form=${screen})}">
+        <label th:if="${signup}">Nome de exibição<input required name="name" autocomplete="name" placeholder="Como você quer aparecer?" minlength="2" maxlength="120" th:value="${param.name}"></label>
+        <label th:if="${signup}">Nome de usuário<input required name="handle" autocomplete="username" placeholder="seu.usuario" pattern="[a-zA-Z][a-zA-Z0-9_.]{2,29}" title="Comece com letra e use 3 a 30 letras sem acento, números, pontos ou _" th:value="${param.handle}"></label>
+        <label th:unless="${verify or reset}">E-mail<input required type="email" th:name="${login?'username':'email'}" th:value="${param.email}" autocomplete="email" placeholder="voce@exemplo.com" maxlength="160"></label>
+        <input th:if="${verify or reset}" type="hidden" name="token" th:value="${param.token}">
+        <div th:if="${signup or login or reset}" class="secret">
+          <label for="password">Senha</label>
+          <div><input id="password" type="password" required name="password" minlength="8" maxlength="64" th:autocomplete="${login?'current-password':'new-password'}" th:placeholder="${login?'Sua senha':'8 a 64 caracteres'}">
+            <button type="button" id="reveal" aria-controls="password">Mostrar</button></div>
+        </div>
+        <a th:if="${login}" href="/recuperar" class="forgot">Esqueci a senha</a>
+        <button class="primary" th:text="${login?'Entrar':signup?'Criar minha conta':verify?'Confirmar e-mail':reset?'Salvar senha':'Enviar link'}"></button>
+      </form>
+      <p th:if="${login}" class="switch">Primeira vez aqui? <a href="/cadastro">Criar conta</a></p>
+      <p th:if="${signup}" class="switch">Já tem uma conta? <a href="/login">Entrar</a></p>
+    </div>
+  </section>
+</main>
+<button id="intro" hidden aria-label="Pular introdução">
+  <span class="intro-record"><span class="record"><img src="/art/art4.jpg" alt=""></span></span>
+  <span class="logotype">Vinil</span><span class="skip">Pular introdução</span>
+</button>
+</body></html>

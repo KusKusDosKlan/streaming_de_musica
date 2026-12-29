@@ -1,0 +1,196 @@
+package com.IEGP3.streamingApp;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.*;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.*;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@SpringBootTest
+@AutoConfigureMockMvc(print = MockMvcPrint.NONE)
+@EnabledIfEnvironmentVariable(named = "DB_URL", matches = "jdbc:mysql://[^/]+/streaming_ci([?].*)?")
+class MySqlTests {
+  @Autowired MockMvc mvc;
+  @Autowired ObjectMapper json;
+  @Autowired JdbcTemplate db;
+  @MockitoBean JavaMailSenderImpl mail;
+  private final String email = "listener-" + UUID.randomUUID() + "@example.test";
+  private final String password = UUID.randomUUID().toString();
+  private final Map<String, String> credentials = Map.of("email", email, "password", password);
+  private static final String ADMIN = "/api/v1/admin/", TRACKS = "/api/v1/tracks";
+
+  private JsonNode request(MockHttpServletRequestBuilder req, Object payload, int code)
+      throws Exception {
+    if (payload != null)
+      req.contentType("application/json").content(json.writeValueAsBytes(payload));
+    String response =
+        mvc.perform(req)
+            .andExpect(status().is(code))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return json.readTree(response);
+  }
+
+  private JsonNode auth(String path, Object body, int code) throws Exception {
+    return request(post("/api/v1/auth/" + path), body, code);
+  }
+
+  private String link() {
+    var msg = ArgumentCaptor.forClass(SimpleMailMessage.class);
+    verify(mail).send(msg.capture());
+    clearInvocations(mail);
+    return msg.getValue().getText().split("token=")[1].split("\\s")[0];
+  }
+
+  private long signup() throws Exception {
+    var form = Map.of("email", email, "name", "Teste", "password", password);
+    var user = auth("register", form, 201);
+    assertEquals("USER", user.path("role").asText());
+    assertFalse(user.has("passwordHash"));
+    auth("register", form, 409);
+    auth("login", credentials, 403);
+    var confirmation = Map.of("token", link());
+    auth("verify-email", confirmation, 204);
+    auth("verify-email", confirmation, 400);
+    return user.get("id").asLong();
+  }
+
+  private String access(JsonNode login) {
+    assertEquals(600, login.path("expiresIn").asInt());
+    return "Bearer " + login.get("accessToken").asText();
+  }
+
+  private Map<String, String> refresh(JsonNode login) {
+    return Map.of("refreshToken", login.get("refreshToken").asText());
+  }
+
+  @Test
+  void sessionRotationAndAuthorization() throws Exception {
+    signup();
+    auth("login", Map.of("email", email, "password", "wrong"), 401);
+    var login = auth("login", credentials, 200);
+    String bearer = access(login);
+    request(get(TRACKS), null, 401);
+    request(get(TRACKS).header("Authorization", bearer + "extra"), null, 401);
+    request(get(ADMIN + "artists").header("Authorization", bearer), null, 403);
+    request(get(TRACKS + "?size=51").header("Authorization", bearer), null, 400);
+    request(get(TRACKS + "?page=1000").header("Authorization", bearer), null, 200);
+    var next = auth("refresh", refresh(login), 200);
+    auth("refresh", refresh(login), 401);
+    auth("logout", refresh(next), 204);
+    auth("refresh", refresh(next), 401);
+  }
+
+  @Test
+  void resetEndsSessionsAndRevokesRefreshTokens() throws Exception {
+    signup();
+    var login = auth("login", credentials, 200);
+    var session =
+        (MockHttpSession)
+            mvc.perform(
+                    post("/login")
+                        .with(csrf())
+                        .param("username", email)
+                        .param("password", password))
+                .andExpect(redirectedUrl("/catalogo"))
+                .andReturn()
+                .getRequest()
+                .getSession(false);
+    mvc.perform(get("/catalogo").session(session)).andExpect(status().isOk());
+    mvc.perform(post("/social/contatos").session(session)).andExpect(status().isForbidden());
+    mvc.perform(get("/social/salas/999999").session(session)).andExpect(status().isForbidden());
+    var known = Map.of("email", email);
+    var unknown = auth("forgot-password", Map.of("email", "missing-" + email), 200);
+    assertEquals(unknown, auth("forgot-password", known, 200));
+    String first = link();
+    auth("forgot-password", known, 200);
+    String replacement = UUID.randomUUID().toString();
+    auth("reset-password", Map.of("token", first, "newPassword", replacement), 400);
+    var reset = Map.of("token", link(), "newPassword", replacement);
+    auth("reset-password", reset, 204);
+    auth("reset-password", reset, 400);
+    auth("refresh", refresh(login), 401);
+    auth("login", credentials, 401);
+    auth("login", Map.of("email", email, "password", replacement), 200);
+    mvc.perform(get("/catalogo").session(session)).andExpect(redirectedUrl("/login?expirou"));
+  }
+
+  @Test
+  void catalogLifecycleAndDependencies() throws Exception {
+    long id = signup();
+    db.update("UPDATE users SET role_id=(SELECT id FROM roles WHERE name='ADMIN') WHERE id=?", id);
+    String bearer = access(auth("login", credentials, 200));
+    String artists = ADMIN + "artists", albums = ADMIN + "albums";
+    var artist = Map.of("name", "Lia");
+    long aid =
+        request(post(artists).header("Authorization", bearer), artist, 201).get("id").asLong();
+    String a = artists + "/" + aid;
+    var album = Map.of("title", "Primeiro disco", "artistId", aid);
+    long bid = request(post(albums).header("Authorization", bearer), album, 201).get("id").asLong();
+    String b = albums + "/" + bid;
+    for (String path :
+        List.of(artists, albums, a, b, "/api/v1/artists/" + aid, "/api/v1/albums/" + bid))
+      request(get(path).header("Authorization", bearer), null, 200);
+    request(put(a).header("Authorization", bearer), Map.of("name", "Lua"), 200);
+    request(put(b).header("Authorization", bearer), Map.of("title", "Novo", "artistId", aid), 200);
+    request(delete(a).header("Authorization", bearer), null, 409);
+    db.update(
+        "INSERT INTO tracks(title,artist_id,album_id,duration_seconds,file_path) VALUES"
+            + " ('Ensaio',?,?,120,'private/sample')",
+        aid,
+        bid);
+    long track = db.queryForObject("SELECT id FROM tracks WHERE album_id=?", Long.class, bid);
+    var song = request(get(TRACKS + "/" + track).header("Authorization", bearer), null, 200);
+    assertEquals("Lua", song.at("/artist/name").asText());
+    assertEquals("Novo", song.at("/album/title").asText());
+    assertFalse(song.has("filePath"));
+    assertFalse(song.toString().contains("private/sample"));
+    request(delete(b).header("Authorization", bearer), null, 409);
+    db.update("DELETE FROM tracks WHERE id=?", track);
+    request(delete(b).header("Authorization", bearer), null, 204);
+    request(delete(a).header("Authorization", bearer), null, 204);
+    request(get(a).header("Authorization", bearer), null, 404);
+  }
+
+  @Test
+  void expiredLinksAndRefreshAreRejected() throws Exception {
+    long id = signup();
+    var login = auth("login", credentials, 200);
+    db.update(
+        "UPDATE refresh_tokens SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE user_id=?", id);
+    auth("refresh", refresh(login), 401);
+    auth("forgot-password", Map.of("email", email), 200);
+    db.update(
+        "UPDATE verification_tokens SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE user_id=?",
+        id);
+    auth("reset-password", Map.of("token", link(), "newPassword", password), 400);
+  }
+
+  @Test
+  void publicSignupRejectsRoleAndWeakPassword() throws Exception {
+    auth(
+        "register",
+        Map.of("email", email, "name", "Teste", "password", password, "role", "ADMIN"),
+        400);
+    auth("register", Map.of("email", email, "name", "Teste", "password", "curta"), 400);
+    auth("register", Map.of("email", email, "name", "Teste", "password", "á".repeat(37)), 400);
+    verifyNoInteractions(mail);
+  }
+}

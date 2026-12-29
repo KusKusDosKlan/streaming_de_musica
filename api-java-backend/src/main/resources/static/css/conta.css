@@ -446,6 +446,7 @@
     align-items: center;
   }
   .stage {
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
     margin: 0;
   }
@@ -672,38 +673,41 @@
   }
 }
 
-/* A navegação continua sendo GET normal. O navegador move o painel inteiro
-   entre os dois documentos sem copiar campos, senhas ou tokens CSRF. */
-@view-transition {
-  navigation: auto;
-}
+/* Só a troca explícita entre as duas faces anima o painel. */
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
-  .gate:has(.switch) .account {
-    view-transition-name: form-face;
+  .turning {
+    --origin: -100%;
+    --previous: var(--copper-sleeve);
   }
-  .gate:has(.switch) .sleeve {
-    view-transition-name: record-face;
+  .turning.signup {
+    --origin: 100%;
+    --previous: var(--wine-sleeve);
   }
-  ::view-transition-group(record-face),
-  ::view-transition-group(form-face) {
-    animation-duration: 680ms;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.19, 1);
+  .turning .sleeve {
+    animation: slide-face 680ms var(--ease);
   }
-  ::view-transition-group(record-face) {
-    z-index: 2;
+  .turning .sleeve::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--previous);
+    animation: reveal-face 660ms ease-in-out reverse both;
   }
-  ::view-transition-old(record-face),
-  ::view-transition-new(record-face),
-  ::view-transition-old(form-face),
-  ::view-transition-new(form-face) {
-    animation-duration: 680ms;
-    animation-timing-function: ease-in-out;
+  .turning .invitation,
+  .turning .fields {
+    animation: reveal-face 380ms 280ms ease-out backwards;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+@keyframes slide-face {
+  from {
+    transform: translateX(var(--origin));
+  }
+}
+@keyframes reveal-face {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

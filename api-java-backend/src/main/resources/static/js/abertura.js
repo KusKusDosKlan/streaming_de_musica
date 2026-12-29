@@ -5,6 +5,29 @@
   const gate = document.querySelector("main");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const key = "disco:abertura:3";
+  // A troca é um GET normal. Só guardamos o caminho da próxima tela na aba.
+  const turn = "disco:troca";
+  try {
+    const target = sessionStorage.getItem(turn);
+    sessionStorage.removeItem(turn);
+    if (target === location.pathname && !location.search) {
+      gate.classList.add("turning");
+    }
+    if (gate.querySelector(".switch")) {
+      gate.querySelector(".flip").addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        try {
+          sessionStorage.setItem(turn, event.currentTarget.pathname);
+        } catch {
+          // A aba pode ter atingido o limite de armazenamento.
+        }
+      });
+    }
+  } catch {
+    // Com armazenamento desativado, a navegação continua sem o efeito.
+  }
+
   let timeout;
   let previous;
 

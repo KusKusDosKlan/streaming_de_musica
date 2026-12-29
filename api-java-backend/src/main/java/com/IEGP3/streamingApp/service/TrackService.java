@@ -87,4 +87,20 @@ public class TrackService {
   public AlbumView album(long id) {
     return new AlbumView(getAlbum(id));
   }
+
+  @Transactional
+  public ArtistView saveArtist(Long id, ArtistInput data) {
+    Artist artist = id == null ? new Artist() : getArtist(id);
+    artist.setName(data.name().strip());
+    artist.setPhotoUrl(data.photoUrl());
+    artist.setBio(data.bio());
+    return new ArtistView(artists.save(artist));
+  }
+
+  @Transactional
+  public void deleteArtist(long id) {
+    Artist artist = getArtist(id);
+    if (tracks.existsByArtistId(id) || albums.existsByArtistId(id)) throw Problem.dependencies();
+    artists.delete(artist);
+  }
 }

@@ -36,7 +36,7 @@ O Java concentra as permissões e as regras do catálogo. O site usa essas regra
 
 ## Estado atual
 
-A tabela resume o que a equipe registrou em `develop` e nos testes de homologação até **19/12/2026**.
+A tabela resume o que a equipe registrou em `develop` e nos testes de homologação até **22/12/2026**.
 
 | Frente | O que já existe | Próxima validação |
 | --- | --- | --- |
@@ -44,9 +44,10 @@ A tabela resume o que a equipe registrou em `develop` e nos testes de homologaç
 | Painel | Página inicial estática, dependências e configuração do cliente HTTP. | [Implementar login individual e integração com a API](https://github.com/KusKusDosKlan/streaming_de_musica/issues/18) após o aceite do Java. |
 | Android | Telas e cliente HTTP iniciais em TypeScript. | [Gerar o projeto nativo e testar login e catálogo](https://github.com/KusKusDosKlan/streaming_de_musica/issues/17). Ainda não há APK executável a partir dessa estrutura. |
 | Azure | Banco de homologação, página de demonstração com HTTPS e [registros dos turnos da VM](https://github.com/KusKusDosKlan/streaming_de_musica/issues/46). | [Publicar as aplicações](https://github.com/KusKusDosKlan/streaming_de_musica/issues/47), confirmar a reconexão ao banco e [testar em redes distintas](https://github.com/KusKusDosKlan/streaming_de_musica/issues/49). |
-| Recuperação | [Ensaio isolado com MySQL 8.4](https://github.com/KusKusDosKlan/streaming_de_musica/issues/48) restaurou dados fictícios e conferiu áudio sintético em 9,24 s. | Validar cópia externa protegida, reprodução pelo aplicativo e tempo de reversão da versão. |
+| Integração contínua | [PR #75](https://github.com/KusKusDosKlan/streaming_de_musica/pull/75) integrada. No SHA [88b745a](https://github.com/KusKusDosKlan/streaming_de_musica/commit/88b745a8c9514334c2d2ab56ae4387b7591116ea), [CI](https://github.com/KusKusDosKlan/streaming_de_musica/actions/runs/50658704977) aprovou build Java, conexão MySQL e SMTP, sintaxe PHP e documentação. Mobile: somente manifesto. | A [CI de d95040c](https://github.com/KusKusDosKlan/streaming_de_musica/actions/runs/51183212239) já inclui a [dependência WebSocket](https://github.com/KusKusDosKlan/streaming_de_musica/pull/73). Concluir a preparação Android e conferir os checks obrigatórios na [#20](https://github.com/KusKusDosKlan/streaming_de_musica/issues/20). |
+| Recuperação | [Ensaio isolado com MySQL 8.4](https://github.com/KusKusDosKlan/streaming_de_musica/issues/48) restaurou dados fictícios e conferiu áudio sintético em 9,24 s em 19/12. A [PR #76](https://github.com/KusKusDosKlan/streaming_de_musica/pull/76) integrou a validação do áudio antes de criar o destino. | Validar cópia externa protegida, reprodução pelo aplicativo e tempo de reversão da versão. |
 
-> Na última verificação, o endereço público do Azure exibia a página padrão da Microsoft. A publicação da aplicação e a reprodução de músicas continuam pendentes.
+> Na [verificação de 19/12](https://github.com/KusKusDosKlan/streaming_de_musica/issues/47), o endereço público do Azure exibia a página padrão da Microsoft. A publicação da aplicação e a reprodução de músicas continuam pendentes.
 
 ## Principais funcionalidades e versões
 
@@ -72,7 +73,7 @@ O diagrama mostra a arquitetura definida para a homologação no **Azure**. As i
 flowchart TD
     Web["Navegador"] -->|HTTPS| MVC["Site Thymeleaf"]
     Android["App Android"] -->|HTTPS| API["API REST"]
-    Admin["Administrador"] --> PHP["Painel PHP interno"]
+    Admin["Administrador"] -.->|Acesso a validar| PHP["Painel PHP interno"]
     PHP -->|HTTPS| API
     Web <-->|WSS| WS["Chat e Jam"]
     Android <-->|WSS| WS
@@ -88,7 +89,9 @@ flowchart TD
 
 Na Jam, o WebSocket seguro (WSS) sincroniza fila, posição e comandos. Cada aparelho solicita os trechos de áudio por HTTPS com `Range`. O painel e o Android não recebem credenciais do MySQL.
 
-[Arquitetura e fluxos de dados](docs/ARQUITETURA.md) · [Operação no Azure](infra/azure/README.md) · [Turnos da VM](infra/azure/TURNOS.md) · [Custos](infra/azure/CUSTOS.md)
+**Servidor em Brazil South.** Os dois aplicativos do Azure Container Apps ainda precisam receber as imagens do projeto. O Java deve atender o site e o Android por HTTPS. O painel PHP fica interno e precisa de um caminho autorizado para o administrador. O MySQL 8.4 roda em uma VM Linux privada, com turnos independentes dos aplicativos. O código e os testes da CI ficam no GitHub.
+
+[Arquitetura e fluxos de dados](docs/ARQUITETURA.md) · [Mapa do servidor](docs/ARQUITETURA.md#servidor-no-azure) · [Ordem de publicação](docs/ARQUITETURA.md#ordem-de-publicação-e-aceite) · [Recuperação](docs/ARQUITETURA.md#backup-e-reversão) · [Operação no Azure](infra/azure/README.md) · [Turnos da VM](infra/azure/TURNOS.md) · [Custos](infra/azure/CUSTOS.md)
 
 ## Tecnologias utilizadas
 
@@ -234,6 +237,7 @@ Configure as variáveis no terminal ou na IDE que inicia cada processo. O Spring
 | Verificação | Evidência esperada |
 | --- | --- |
 | [Ambiente local](https://github.com/KusKusDosKlan/streaming_de_musica/issues/7) | Repetir em dois computadores o build Java, o `health`, as migrações, o acesso ao Mailpit e a página PHP. |
+| [Integração contínua](docs/CI.md) | Conferir os resultados por SHA na aba Checks. A CI da #75 é anterior à integração da #73 e não substitui a execução local em duas máquinas nem os testes funcionais. |
 | [Aceite da v0.1.0](https://github.com/KusKusDosKlan/streaming_de_musica/issues/21) | Criar e confirmar uma conta, entrar na web e no Android, consultar o mesmo catálogo e verificar permissões no painel. |
 | [Recuperação](infra/azure/RECUPERACAO.md) | Restaurar em ambiente isolado, comparar os dados e testar o áudio sem sobrescrever a base ativa. |
 | [Ensaio final](https://github.com/KusKusDosKlan/streaming_de_musica/issues/54) | Testar APK e navegador em redes diferentes, com duas contas, incluindo reprodução offline, reconexão e Jam. |

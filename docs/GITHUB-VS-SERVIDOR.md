@@ -1,5 +1,7 @@
 # O que fica no GitHub e o que funciona no Azure?
 
+[Mapa do servidor e sequência de validação](ARQUITETURA.md#servidor-no-azure) · [Permissões por processo](ARQUITETURA.md#permissões-e-configuração-por-processo)
+
 **O GitHub guarda os arquivos do projeto e o histórico de mudanças.** Quando você envia uma alteração, os colegas podem ler, testar e revisar o trabalho. Para que a nova versão apareça no celular ou no site, a equipe ainda precisa preparar o programa e publicá-lo no lugar certo.
 
 **O Azure é onde a equipe vai testar o sistema pela internet.** Essa conferência antes da apresentação se chama homologação. Em 18/12/2026, o banco MySQL já tinha respondido a consultas dentro do servidor. A página de demonstração ainda precisava ser substituída pela aplicação Java e ligada ao banco.
@@ -19,14 +21,14 @@
 flowchart TD
     WEB["Site"] --> JAVA["Java e API"]
     APP["Aplicativo Android"] --> JAVA
-    ADM["Administrador"] --> PHP["Painel PHP"]
+    ADM["Administrador"] -.->|Acesso a validar| PHP["Painel PHP interno"]
     PHP --> JAVA
     JAVA -.-> DB[("MySQL privado")]
     JAVA -.-> BLOB["Músicas e capas"]
     JAVA -.-> SMTP["E-mail de teste"]
 ```
 
-O desenho mostra o plano. As linhas pontilhadas indicam integrações do Java que ainda precisam ser comprovadas. A máquina do banco fica no Azure e pode funcionar com o computador da escola desligado.
+O desenho mostra o plano. As linhas pontilhadas indicam o acesso administrativo e as integrações do Java que ainda precisam ser comprovados. A máquina do banco fica no Azure e pode funcionar com o computador da escola desligado.
 
 ## Nomes que você vai encontrar no portal
 
@@ -154,9 +156,11 @@ Durante a primeira implantação obtenha a URL HTTPS gerada pelo ACA e confirme 
 
 ## 6. Como testar o painel e o aplicativo Android
 
-O APK é o arquivo usado para instalar o aplicativo no Android. O painel roda no servidor. Cada administrador deve entrar com sua própria conta.\n\n1. Após #18, preparar imagem própria do painel com PHP compatível com `composer.json`, servidor Apache ou equivalente, extensões exigidas, certificados confiáveis e `composer install --no-dev --optimize-autoloader` usando lock revisado. O document root aponta para `public/`. Rotas não estáticas chegam a `public/index.php`. Excluir .env, uploads e configuração privada da imagem.
+O APK é o arquivo usado para instalar o aplicativo no Android. O painel roda no servidor. Cada administrador deve entrar com sua própria conta.
+
+1. Após #18, preparar imagem própria do painel com PHP compatível com `composer.json`, servidor Apache ou equivalente, extensões exigidas, certificados confiáveis e `composer install --no-dev --optimize-autoloader` usando lock revisado. O document root aponta para `public/`. Rotas não estáticas chegam a `public/index.php`. Excluir .env, uploads e configuração privada da imagem.
 2. Em outro Container App, configurar `STREAMING_API_BASE_URL=https://<host-java>/api/v1/`. Não definir token global. O login individual fornece os tokens usados no servidor PHP. Usar cookies Secure, HttpOnly e SameSite adequado. Confirmar proteção de páginas privadas, CSRF e consulta ADMIN, além da restrição do ingresso.
-3. O build de homologação Android recebe `https://<host-java>/api/v1`. A constante no código inicial precisa ser substituída em #17. Nenhum segredo do Azure vai para o APK. Testar login e catálogo via dados móveis com Wi-Fi desligado. Um painel restrito à rede da escola não precisa ficar aberto ao celular.
+3. O build de homologação Android recebe `https://<host-java>/api/v1`. A constante no código inicial precisa ser substituída em #17. Nenhum segredo do Azure vai para o APK. Testar login e catálogo via dados móveis com Wi-Fi desligado. O painel com ingresso interno exige um caminho administrativo aprovado no ambiente dos aplicativos. O Wi-Fi da escola, por si só, não dá acesso.
 4. Para um endereço próprio, registrar ou usar um domínio autorizado. Em **Custom domains**, adicionar o host `www`, configurar CNAME e TXT conforme o portal e vincular um certificado HTTPS compatível. Validar DNS, links de e-mail e configurações dos clientes. Ter URL pública não garante indexação em mecanismos de busca.
 5. Depois da fundação, subir uma faixa autorizada para Blob privado e guardar no MySQL apenas sua referência e metadados. O Java autoriza cada acesso. Definir o endpoint de áudio, testar HTTP Range, respostas 206/416 e busca no tempo. Dez ouvintes a 128 kbit/s por uma hora representam cerca de 576 MB de áudio sem contar os dados extras necessários para a transmissão. Incluir esse tráfego na próxima estimativa.
 

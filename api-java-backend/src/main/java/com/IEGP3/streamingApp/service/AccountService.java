@@ -162,4 +162,26 @@ public class AccountService {
   public AuthResponseDTO login(LoginRequestDTO request, String ip) {
     return issue(authenticate(request.email(), request.password(), ip));
   }
+
+  private Problem denied() {
+    return new Problem(401, "INVALID_REFRESH_TOKEN", "Acesso expirado. Entre novamente.");
+  }
+
+  private User revoke(String raw) {
+    String hash = digest(raw);
+    long id = refreshes.owner(hash).orElseThrow(this::denied);
+    var user = users.lockById(id).orElseThrow(this::denied);
+    var token = refreshes.findByTokenHash(hash).orElseThrow(this::denied);
+    if (token.getRevokedAt() != null || !token.getExpiresAt().isAfter(now())) throw denied();
+    token.setRevokedAt(now());
+    return user;
+  }
+
+  public AuthResponseDTO renew(String raw) {
+    return issue(revoke(raw));
+  }
+
+  public void logout(String raw) {
+    revoke(raw);
+  }
 }

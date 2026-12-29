@@ -111,6 +111,29 @@ public class AccountService {
     mail.send(user.getEmail(), raw, reset);
   }
 
+  public void forgot(String email) {
+    try {
+      users
+          .findByEmail(email)
+          .ifPresent(
+              account -> {
+                var user = users.lockById(account.getId()).orElseThrow();
+                tokens
+                    .findByUserAndTypeAndUsedAtIsNull(user, PASSWORD_RESET)
+                    .forEach(t -> t.setUsedAt(now()));
+                send(user, true);
+              });
+    } catch (Problem failure) {
+      if (failure.status != 503) throw failure;
+      // O resultado público não revela se a conta existe durante falhas de SMTP.
+      org.springframework.transaction.interceptor.TransactionAspectSupport
+          .currentTransactionStatus()
+          .setRollbackOnly();
+      org.slf4j.LoggerFactory.getLogger(AccountService.class)
+          .warn("Recuperação indisponível. Confira o SMTP.");
+    }
+  }
+
   private Problem invalid() {
     return new Problem(400, "ACCOUNT_TOKEN_INVALID", "Link inválido, expirado ou já utilizado.");
   }
@@ -127,6 +150,13 @@ public class AccountService {
 
   public void verify(String token) {
     consume(token, EMAIL_VERIFICATION).setEmailVerifiedAt(now());
+  }
+
+  public void reset(String token, String password) {
+    User user = consume(token, PASSWORD_RESET);
+    user.setPasswordHash(encode(password));
+    user.setSessionVersion(user.getSessionVersion() + 1);
+    refreshes.findByUserAndRevokedAtIsNull(user).forEach(t -> t.setRevokedAt(now()));
   }
 
   public User authenticate(String email, String password, String ip) {

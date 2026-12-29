@@ -20,7 +20,7 @@
   --atmosphere:
     radial-gradient(ellipse at 0 0, #5318274a, transparent 55%),
     radial-gradient(ellipse at 100% 100%, #3e191c4f, transparent 55%);
-  --highlight: linear-gradient(110deg, #ffd0a6, #e9a079);
+  --highlight: #f6b58b;
   --cut: linear-gradient(90deg, transparent, #60403b, transparent);
 }
 .access {
@@ -551,9 +551,22 @@
   }
 }
 @media (max-width: 780px) {
+  .gate {
+    position: relative;
+  }
+  .account {
+    position: static;
+  }
+  .gate:has(.pair) .poster {
+    object-position: 50% 27%;
+  }
   #replay {
-    top: auto;
-    bottom: calc(100% - 64px);
+    top: 16px;
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    justify-content: center;
+    bottom: auto;
     right: 6%;
     color: var(--paper);
     text-shadow: 0 1px 4px var(--surface);

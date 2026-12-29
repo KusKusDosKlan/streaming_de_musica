@@ -203,6 +203,7 @@ i {
   flex: none;
 }
 .brand {
+  letter-spacing: -.055em;
   font-size: 29px;
   color: var(--paper);
   text-decoration: none;

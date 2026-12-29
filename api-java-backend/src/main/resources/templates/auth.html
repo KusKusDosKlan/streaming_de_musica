@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Vinil | Sua conta</title>
-  <link rel="icon" href="/art/logo.png"><link rel="stylesheet" href="/css/app.css">
+  <link rel="icon" href="/art/vinil.svg"><link rel="stylesheet" href="/css/app.css">
   <script defer src="/js/auth.js"></script>
 </head>
 <body class="access">
 <main class="gate" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
   <section class="press">
-    <a href="/" class="brand"><img src="/art/logo.png" alt="">Vinil</a>
+    <a href="/" class="brand"><img src="/art/vinil.svg" alt="">Vinil</a>
     <div class="sleeve"><h1 th:text="${signup?'Seu primeiro lado.':'O som da noite.'}">O som da noite.</h1>
       <p th:text="${signup?'Monte sua coleção e encontre quem ouve com você.':'Baixe a luz. Escolha um disco. Aperte o play.'}"></p></div>
   </section>

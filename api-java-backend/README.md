@@ -1,9 +1,56 @@
-# API Java / Spring Boot
+# Vinil · Java, MySQL e Thymeleaf
 
-A API será a fonte única de verdade e também servirá o cliente web com Thymeleaf. O painel PHP nunca deve acessar MySQL diretamente.
+Esta branch traz a base Java da v0.1.0 e uma demonstração da experiência web. O mesmo Spring Boot atende as páginas com sessão e os clientes REST com JWT. O painel PHP e o Android usam a API. Nenhum cliente precisa da senha do MySQL.
 
-- Java 17+, Maven e MySQL 8.x.
-- `mvn spring-boot:run` para iniciar localmente, após configurar as variáveis de banco.
-- Flyway versiona a estrutura de banco em `src/main/resources/db/migration/`.
-- O filtro JWT e os endpoints ainda são placeholders. A configuração de segurança bloqueia todas as rotas não-health por padrão. Não a afrouxe para `permitAll()` como solução temporária.
-- Antes de desenvolver uma funcionalidade, atualize entidades, DTOs, serviços, testes e contrato de API. Nunca exponha entidades JPA diretamente no JSON.
+## Testar no Windows com IntelliJ
+
+Você precisa de **JDK 17**, **IntelliJ IDEA** e **Docker Desktop** rodando em modo de contêineres Linux com Compose v2. A primeira execução baixa as imagens e as dependências do Maven. O Workbench é opcional.
+
+1. Abra a pasta **api-java-backend** em File → Open. Importe o pom.xml como Maven e escolha o JDK 17 em Project Structure. Aguarde a sincronização.
+2. No terminal dessa pasta, rode `docker compose up -d --wait`. O Docker inicia o MySQL 8.4 e o Mailpit. Eles só escutam na máquina local. O banco usa a porta 3310 para não disputar a 3306 de outra instalação.
+3. Na barra superior escolha **Vinil local** e clique em Run. A configuração está em [.run/Vinil.run.xml](.run/Vinil.run.xml). Se ela não aparecer, execute a classe `com.IEGP3.streamingApp.StreamingAppApplication` no módulo `streaming-app` com **Program arguments** `--spring.profiles.active=demo`. Com Maven instalado, outra opção é `mvn spring-boot:run "-Dspring-boot.run.profiles=demo"`.
+4. Confira [a saúde do servidor](http://localhost:8080/actuator/health). Espere o estado UP. Abra [a tela inicial](http://localhost:8080/). A introdução aparece uma vez por aba, pode ser pulada e respeita a preferência por movimento reduzido.
+5. Clique em **Criar conta**. Use um endereço fictício, como `lua@example.test`, um usuário como `lua.som` e uma senha de teste. Abra o [Mailpit](http://localhost:8025/), clique no link recebido, confirme a conta na página e entre. Nenhum e-mail de demonstração precisa sair do PC.
+6. Para encerrar, pare a aplicação no IntelliJ e rode `docker compose stop`. O volume mantém o banco. Para voltar, repita os passos 2 e 3.
+
+**Se houver erro**, confira `docker compose ps`, as portas 3310, 1025, 8025 e 8080 e se o perfil ativo é demo. Não misture demo com prod. Não use contas ou senhas reais. A configuração demo usa um esquema exclusivo, sem depender do banco definido em DB_URL. Se precisar de outro MySQL, use um esquema vazio exclusivo e as variáveis VINIL_DEMO_DB_URL, VINIL_DEMO_DB_USERNAME e VINIL_DEMO_DB_PASSWORD. Use um usuário com permissões apenas nesse esquema. Mantenha o Mailpit local. Se trocar SERVER_PORT, ajuste APP_PUBLIC_BASE_URL junto.
+
+## Roteiro de teste em dupla
+
+| Ação | O que deve acontecer |
+| --- | --- |
+| Tente entrar antes de confirmar. Depois confirme pelo Mailpit. | O primeiro login é recusado e o segundo abre o catálogo. O link só funciona uma vez. |
+| Escolha **Ouvir agora**, pause e retome. | O disco gira durante o áudio. Ao pausar, ele para no mesmo ângulo e a agulha se levanta. |
+| Abra **Vitrola** e selecione um áudio próprio. | A reprodução fica no navegador, sem upload para o servidor. |
+| Edite nome, biografia e foto em **Meu perfil**. | As alterações permanecem depois de recarregar. O ID e o nome de usuário continuam iguais. |
+| Em janela privada, crie uma segunda conta confirmada. | Em **Conversas**, adicione a outra conta por ID numérico, #ID, @usuário ou nome exato sem ambiguidade. Clique no contato e envie uma mensagem. Para criar grupo, selecione dois ou mais contatos. |
+| Envie uma faixa ou uma seleção. Convide para Jam com a conversa aberta nos dois navegadores. | Entre na segunda janela e adicione uma prévia à fila. O anfitrião pausa, retoma, avança ou encerra. Mantenha as abas abertas no teste. |
+| Use **Esqueci a senha**. | A mensagem aparece no Mailpit, a senha é atualizada e as sessões web anteriores expiram no próximo acesso. |
+
+## O que é demonstração
+
+- A aplicação cria o esquema com Flyway. A V1 foi preservada. A V2 invalida links antigos e adiciona os dados de conta e renovação. A V3 guarda contatos, grupos e mensagens. O perfil demo adiciona três prévias originais de 22 segundos em catálogo vazio. Não aponte esse perfil para uma base compartilhada.
+- A interface usa a arte, a tipografia e os ícones do protótipo Streaming-Social. As seleções reorganizam as faixas da página. Curtidas ficam neste navegador. O chat persiste no MySQL, exibe as últimas 80 mensagens e consulta atualizações a cada 2,5 segundos.
+- A Jam de demonstração usa prévias, uma fila em memória por conversa e consultas HTTP periódicas. Aguarde alguns segundos para sincronizar. A Jam termina ao reiniciar o servidor ou após dois minutos sem atualização do anfitrião. Encerre a Jam antes de mudar de conversa. Streaming completo, playlists pessoais sincronizadas, WebSocket e integração com Android pertencem a etapas posteriores.
+
+## Banco e administração
+
+Para conferir os dados no Workbench, use 127.0.0.1, porta 3310, esquema e usuário vinil_demo. A senha descartável do serviço mysql está no [compose.yaml](compose.yaml). A aplicação não cria administrador com senha padrão.
+
+Para testar o papel ADMIN, crie e confirme uma conta de teste separada. No Workbench, somente em vinil_demo, troque o endereço e o ID pelos dados dessa conta. Confira a linha antes de executar o UPDATE. Saia e faça novo login REST.
+
+```sql
+USE vinil_demo;
+SELECT id, name, email_verified_at FROM users WHERE email = 'admin@example.test';
+UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'ADMIN')
+WHERE id = 123 AND email = 'admin@example.test' AND email_verified_at IS NOT NULL;
+```
+
+## API e testes
+
+Consulte o [contrato E01 a E21](../docs/api/COMUNICACAO_API_v0.1.0.md). O cadastro REST também aceita o campo opcional handle. Na web ele é obrigatório. Use letras sem acento, números, ponto ou sublinhado, com uma letra no início e 3 a 30 caracteres no total.
+
+- Use POST /api/v1/auth/login com e-mail e senha. Envie o access token no cabeçalho Authorization com o prefixo Bearer. O acesso dura 10 minutos. A renovação troca o refresh a cada uso e dura 24 horas. Logout da API revoga o refresh enviado. Um access já emitido expira no prazo original.
+- Teste GET /api/v1/tracks sem credencial (401), com USER (200) e GET /api/v1/admin/artists com USER (403) ou ADMIN (200). O limite em memória por minuto é de cinco falhas por e-mail e 25 por IP. Reiniciar sem JWT_SECRET definido troca a chave local. O perfil prod exige uma chave própria.
+- `mvn clean verify` roda os testes unitários. Os testes de integração MySqlTests só executam se DB_URL indicar um banco isolado **streaming_ci**, com DB_USERNAME e DB_PASSWORD configurados. A suíte cria registros fictícios, usa SMTP simulado e nunca deve apontar para uma base real. O workflow do repositório prepara o banco e também confere a saúde do MySQL e do Mailpit com a aplicação empacotada.
+- Não publique credenciais, links de confirmação, dados pessoais, tokens, capturas do Mailpit ou logs sensíveis.

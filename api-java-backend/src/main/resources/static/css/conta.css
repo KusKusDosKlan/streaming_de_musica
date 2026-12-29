@@ -54,13 +54,6 @@
     transparent 14% 14.6%
   );
   --shine-edge: #ffe2be6e;
-  --velvet: radial-gradient(
-    ellipse at 100% 50%,
-    #48101f 0%,
-    #220c13 40%,
-    #100b0d 85%
-  );
-  --film: linear-gradient(90deg, #822039 0 52%, #e6a473 52% 100%);
   --ease: cubic-bezier(0.72, 0.02, 0.22, 1);
 }
 .access {
@@ -535,6 +528,7 @@
   overflow-y: hidden;
 }
 #intro {
+  --duration: 3.4s;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -546,129 +540,204 @@
   overflow: clip;
   color: var(--paper-light);
   z-index: 20;
-  outline-offset: -4px;
-}
-#intro:focus:not(:focus-visible) {
   outline: none;
 }
+#intro:focus-visible .skip {
+  outline: 1px solid #f3b58c70;
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+/* Duas faces espelhadas se abrem sobre a tela de acesso. */
 .curtain {
   position: absolute;
   inset: 0 50% 0 0;
   z-index: -1;
-  background: var(--velvet);
-  animation: open-sleeve 2.8s var(--ease) both;
-  --edge: -114%;
+  background:
+    radial-gradient(ellipse 72% 34% at 100% 55%, #74263688, transparent),
+    radial-gradient(ellipse 110% 70% at 100% 62%, #300c1a, #090609 75%, #050507);
+  animation: open-sleeve var(--duration) var(--ease) both;
 }
 .curtain:nth-child(2) {
   inset: 0 0 0 50%;
-  transform: scaleX(-1);
-  animation-name: open-right;
+  scale: -1 1;
 }
 .curtain::after {
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
-  width: 12%;
-  background: var(--film);
-  transform-origin: right;
-  animation: fold 2.8s var(--ease) both;
+  width: 1px;
+  background: linear-gradient(transparent, #ffe7bf, transparent);
+  box-shadow: 0 0 18px 3px #ff7e4388;
+  animation: seam var(--duration) both;
 }
-.lockup {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  font-size: min(24vw, 16vh, 154px);
-  gap: 0.19em;
-  animation: stamp 2.8s var(--ease) both;
-}
-.disc {
-  width: 1.45em;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0.07em 0.3em var(--shadow);
-  border-radius: 50%;
-  position: relative;
-  z-index: 1;
-  animation: spin-in 2.8s both;
-}
-.disc img {
+.waves {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  animation: swell var(--duration) both;
+}
+.lockup {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: min(32vw, 22vh, 192px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: stamp var(--duration) both;
+}
+.lockup::before,
+.lockup::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #f8ae76;
+  border-radius: 50%;
+  animation: echo var(--duration) ease-out both;
+}
+.lockup::after {
+  animation-delay: 180ms;
+}
+.disc {
+  display: block;
+  position: relative;
+  border-radius: 50%;
+  box-shadow:
+    0 0 32px #ff8b452e,
+    0 0 80px #ec4b263b;
+  animation: spin-in var(--duration) cubic-bezier(0.23, 0.56, 0.18, 1) both;
+}
+.disc img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
 }
 .skip {
   position: absolute;
-  bottom: 6%;
-  font-size: 14px;
-  animation: exit 2.8s both;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  right: max(5vw, 24px);
+  bottom: max(6%, env(safe-area-inset-bottom));
+  font-size: 13px;
+  padding-bottom: 8px;
+  text-shadow: 0 1px 4px black;
+  animation: exit var(--duration) both;
+}
+.skip svg {
+  width: 18px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.skip::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--accent);
+  height: 1px;
+  transform-origin: left;
+  animation: progress var(--duration) linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  75%,
+  to {
+    transform: scaleX(1);
+  }
 }
 @keyframes spin-in {
-  0% {
-    transform: rotate(-540deg);
+  from {
+    transform: rotate(-510deg);
   }
-  53%,
-  100% {
+  72%,
+  to {
     transform: rotate(0);
   }
 }
 @keyframes stamp {
-  0% {
-    transform: scale(0.25);
+  from {
+    transform: scale(0.45) translateY(28%);
     opacity: 0;
   }
-  12% {
+  14% {
     opacity: 1;
   }
-  25% {
-    transform: scale(1.5);
-  }
-  50%,
-  65% {
+  42%,
+  66% {
     transform: none;
     opacity: 1;
   }
-  76%,
-  100% {
-    transform: scale(0.8);
+  78%,
+  to {
+    transform: scale(0.12);
     opacity: 0;
   }
 }
-@keyframes fold {
+@keyframes echo {
   0%,
-  63% {
-    transform: scaleX(0);
+  15% {
+    transform: scale(0.96);
+    opacity: 0;
   }
-  76%,
-  100% {
-    transform: scaleX(1);
+  22% {
+    opacity: 0.42;
+  }
+  65%,
+  to {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+}
+@keyframes swell {
+  from {
+    transform: translateY(38%);
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  40%,
+  64% {
+    transform: none;
+    opacity: 1;
+  }
+  78%,
+  to {
+    transform: translateY(8%);
+    opacity: 0;
+  }
+}
+@keyframes seam {
+  0%,
+  73% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  79%,
+  to {
+    opacity: 1;
+    transform: scaleY(1);
   }
 }
 @keyframes open-sleeve {
   0%,
-  74% {
+  78% {
     transform: translateX(0);
   }
-  100% {
-    transform: translateX(var(--edge));
-  }
-}
-@keyframes open-right {
-  0%,
-  74% {
-    transform: translateX(0) scaleX(-1);
-  }
-  100% {
-    transform: translateX(114%) scaleX(-1);
+  to {
+    transform: translateX(-105%);
   }
 }
 @keyframes exit {
   0%,
-  65% {
+  67% {
     opacity: 1;
   }
-  70%,
-  100% {
+  76%,
+  to {
     opacity: 0;
   }
 }

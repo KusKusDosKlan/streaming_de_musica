@@ -1,10 +1,32 @@
 package com.IEGP3.streamingApp.controller.rest;
 
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import static org.springframework.http.HttpStatus.*;
 
-/** TODO: implementar os contratos descritos no README e no documento técnico. */
+import com.IEGP3.streamingApp.dto.*;
+import com.IEGP3.streamingApp.service.AccountService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import java.util.Map;
+import org.springframework.web.bind.annotation.*;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
+  private final AccountService service;
+
+  public AuthController(AccountService service) {
+    this.service = service;
+  }
+
+  @PostMapping("/register")
+  @ResponseStatus(CREATED)
+  public Account.View register(@Valid @RequestBody Account.Register input) {
+    return service.register(input);
+  }
+
+  @PostMapping("/verify-email")
+  @ResponseStatus(NO_CONTENT)
+  public void verify(@Valid @RequestBody Account.Confirm input) {
+    service.verify(input.token());
+  }
 }

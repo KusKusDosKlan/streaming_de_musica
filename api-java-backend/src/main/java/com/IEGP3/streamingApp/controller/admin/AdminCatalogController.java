@@ -42,4 +42,29 @@ public class AdminCatalogController {
   public void deleteArtist(@PathVariable long id) {
     service.deleteArtist(id);
   }
+
+  @GetMapping("/albums")
+  public Results<AlbumView> albums(
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int size,
+      @RequestParam(defaultValue = "id,asc") String sort) {
+    return service.albums(page, size, sort);
+  }
+
+  @PostMapping("/albums")
+  public ResponseEntity<AlbumView> createAlbum(@Valid @RequestBody AlbumInput input) {
+    var data = service.saveAlbum(null, input);
+    return ResponseEntity.created(URI.create("/api/v1/admin/albums/" + data.id())).body(data);
+  }
+
+  @PutMapping("/albums/{id}")
+  public AlbumView updateAlbum(@PathVariable long id, @Valid @RequestBody AlbumInput input) {
+    return service.saveAlbum(id, input);
+  }
+
+  @DeleteMapping("/albums/{id}")
+  @ResponseStatus(NO_CONTENT)
+  public void deleteAlbum(@PathVariable long id) {
+    service.deleteAlbum(id);
+  }
 }

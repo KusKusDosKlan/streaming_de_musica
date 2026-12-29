@@ -48,6 +48,10 @@ class MySqlTests {
               .getContentAsString();
       assertTrue(html.contains("action=\"" + path + "\""), path);
       assertTrue(html.contains("name=\"_csrf\""), path);
+      assertTrue(html.contains("src=\"/art/disco.svg\""), path);
+      assertFalse(html.contains(".webp"), path);
+      String next = path.equals("/login") ? "/cadastro" : "/login";
+      assertTrue(html.contains("href=\"" + next + "\""), path);
       assertEquals(path.equals("/cadastro"), html.contains("name=\"handle\""), path);
       assertEquals(path.equals("/login"), html.contains("name=\"username\""), path);
       assertEquals(
@@ -61,10 +65,7 @@ class MySqlTests {
   @Test
   void anonymousVisitorsCanLoadTheMarkAndTheOpening() throws Exception {
     for (String path :
-        List.of(
-            "/art/disco.svg",
-            "/css/conta.css",
-            "/js/abertura.js")) {
+        List.of("/art/disco.svg", "/css/conta.css", "/js/abertura.js", "/js/auth.js")) {
       mvc.perform(get(path)).andExpect(status().isOk());
     }
     mvc.perform(get("/catalogo")).andExpect(redirectedUrlPattern("**/login"));
@@ -91,6 +92,11 @@ class MySqlTests {
     var msg = ArgumentCaptor.forClass(SimpleMailMessage.class);
     verify(mail).send(msg.capture());
     clearInvocations(mail);
+    String expected =
+        msg.getValue().getText().contains("/confirmar-email?")
+            ? "Confirme seu e-mail"
+            : "Redefina sua senha";
+    assertEquals(expected, msg.getValue().getSubject());
     return msg.getValue().getText().split("token=")[1].split("\\s")[0];
   }
 

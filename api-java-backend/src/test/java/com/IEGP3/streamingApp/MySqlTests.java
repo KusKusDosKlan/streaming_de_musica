@@ -35,6 +35,43 @@ class MySqlTests {
   private final Map<String, String> credentials = Map.of("email", email, "password", password);
   private static final String ADMIN = "/api/v1/admin/", TRACKS = "/api/v1/tracks";
 
+  @Test
+  void accountPagesRenderTheirFormAndCsrfProtection() throws Exception {
+    for (String path :
+        List.of("/login", "/cadastro", "/confirmar-email", "/recuperar", "/redefinir-senha")) {
+      String html =
+          mvc.perform(get(path).servletPath(path))
+              .andExpect(status().isOk())
+              .andExpect(view().name("auth"))
+              .andReturn()
+              .getResponse()
+              .getContentAsString();
+      assertTrue(html.contains("action=\"" + path + "\""), path);
+      assertTrue(html.contains("name=\"_csrf\""), path);
+      assertEquals(path.equals("/cadastro"), html.contains("name=\"handle\""), path);
+      assertEquals(path.equals("/login"), html.contains("name=\"username\""), path);
+      assertEquals(
+          path.equals("/redefinir-senha") || path.equals("/confirmar-email"),
+          html.contains("name=\"token\""),
+          path);
+      mvc.perform(post(path)).andExpect(status().isForbidden());
+    }
+  }
+
+  @Test
+  void anonymousVisitorsCanLoadBothCoversAndTheOpening() throws Exception {
+    for (String path :
+        List.of(
+            "/art/vinil.svg",
+            "/art/lado-a.webp",
+            "/art/lado-b.webp",
+            "/css/conta.css",
+            "/js/abertura.js")) {
+      mvc.perform(get(path)).andExpect(status().isOk());
+    }
+    mvc.perform(get("/catalogo")).andExpect(redirectedUrlPattern("**/login"));
+  }
+
   private JsonNode request(MockHttpServletRequestBuilder req, Object payload, int code)
       throws Exception {
     if (payload != null)

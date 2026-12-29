@@ -215,97 +215,22 @@ i {
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.gate {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  max-width: 1800px;
-  margin: auto;
-  min-height: 100svh;
-}
-.press {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 7% 8% 12%;
-  background:
-    linear-gradient(0deg, var(--ink), transparent 50%, var(--shadow)),
-    url(/art/art0.jpg) 45% center/cover;
-}
-.sleeve h1 {
-  font-size: clamp(44px, 5vw, 84px);
-  line-height: 1.1;
-}
-.sleeve p {
-  margin-top: 18px;
-  font-size: 18px;
-}
-.account {
-  display: grid;
-  place-items: center;
-  padding: 55px 8%;
-}
-.fields {
-  width: min(100%, 406px);
-}
-.fields h2 {
-  font-size: 44px;
-  margin-bottom: 12px;
-}
-.fields form,
 .profile form,
 #group {
   display: grid;
   gap: 18px;
   margin-top: 30px;
 }
-form label,
-.secret {
+form label {
   font-weight: 700;
   font-size: 14px;
   display: grid;
   gap: 8px;
 }
 label input,
-textarea,
-.secret input {
+textarea {
   font-weight: 400;
   font-size: 16px;
-}
-.secret div {
-  position: relative;
-}
-.secret button {
-  position: absolute;
-  right: 14px;
-  top: 3px;
-  color: var(--copper);
-  font-size: 13px;
-}
-.secret #password {
-  padding-right: 90px;
-}
-.forgot,
-.back,
-.switch {
-  font-size: 14px;
-}
-.forgot {
-  justify-self: end;
-  margin: -6px 0 3px;
-}
-.back {
-  margin-bottom: 24px;
-}
-.switch {
-  text-align: center;
-  margin-top: 24px;
-  color: var(--ash);
-}
-.fields .primary {
-  font-size: 16px;
-  min-height: 52px;
 }
 .notice,
 #toast {
@@ -912,40 +837,17 @@ summary {
   .content {
     padding: 22px 4% 186px;
   }
-  .gate {
-    grid-template-columns: 1fr 1.2fr;
-  }
   .thread {
     height: calc(100svh - 285px);
   }
 }
 @media (max-width: 720px) {
-  .gate,
   .deck,
   .chat {
     display: block;
   }
-  .press {
-    min-height: 190px;
-    padding: 24px 6%;
-    background-position: center 56%;
-  }
-  .sleeve p,
   .me > span:first-child:not(.avatar) {
     display: none;
-  }
-  .sleeve h1 {
-    font-size: 34px;
-  }
-  .account {
-    padding: 24px 6% 45px;
-  }
-  .fields h2 {
-    font-size: 34px;
-  }
-  .fields form {
-    gap: 13px;
-    margin-top: 20px;
   }
   .brand {
     font-size: 24px;

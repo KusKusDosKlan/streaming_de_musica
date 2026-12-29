@@ -1,4 +1,3 @@
-const intro = document.querySelector("#intro");
 const reveal = document.querySelector("#reveal");
 if (reveal) {
   reveal.hidden = false;
@@ -28,27 +27,3 @@ handle?.addEventListener("input", () => {
       : "",
   );
 });
-function dismiss() {
-  intro.hidden = true;
-  document.querySelector("main").inert = false;
-}
-if (
-  location.pathname === "/login" &&
-  !location.search &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  try {
-    if (!sessionStorage.getItem("vinil-intro")) {
-      sessionStorage.setItem("vinil-intro", "1");
-      intro.hidden = false;
-      document.querySelector("main").inert = true;
-      intro.addEventListener("click", dismiss);
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") dismiss();
-      });
-      setTimeout(dismiss, 2300);
-    }
-  } catch {
-    dismiss();
-  }
-}

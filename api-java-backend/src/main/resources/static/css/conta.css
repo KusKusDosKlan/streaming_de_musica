@@ -350,3 +350,224 @@
     font-size: 12px;
   }
 }
+
+/* Abertura em três movimentos: disco, assinatura e abertura da capa. */
+:root {
+  --velvet: radial-gradient(
+    ellipse at 100% 50%,
+    #48101f 0%,
+    #220c13 40%,
+    #100b0d 85%
+  );
+  --ring: #de9d6a;
+  --film: linear-gradient(90deg, #822039 0 52%, #e6a473 52% 100%);
+  --glint: conic-gradient(
+    from 30deg,
+    transparent,
+    #ffc28f35,
+    transparent 25%,
+    transparent 50%,
+    #fff0d530,
+    transparent 75%
+  );
+  --ease: cubic-bezier(0.72, 0.02, 0.22, 1);
+}
+.opening {
+  overflow-y: hidden;
+}
+#replay {
+  position: absolute;
+  right: clamp(24px, 3.6vw, 72px);
+  top: 20px;
+  color: var(--hint);
+  font-size: 13px;
+  gap: 8px;
+}
+#replay:hover {
+  color: var(--accent);
+}
+#replay svg {
+  width: 16px;
+  height: 16px;
+}
+#intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--paper-light);
+  z-index: 20;
+  outline-offset: -4px;
+}
+#intro:focus:not(:focus-visible) {
+  outline: none;
+}
+.curtain {
+  position: absolute;
+  inset: 0 50% 0 0;
+  z-index: -1;
+  background: var(--velvet);
+  animation: open-sleeve 2.8s var(--ease) both;
+  --edge: -114%;
+}
+.curtain:nth-child(2) {
+  inset: 0 0 0 50%;
+  transform: scaleX(-1);
+  animation-name: open-right;
+}
+.curtain::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 12%;
+  background: var(--film);
+  transform-origin: right;
+  animation: fold 2.8s var(--ease) both;
+}
+.lockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: min(13vw, 16vh, 154px);
+  gap: 0.19em;
+  animation: stamp 2.8s var(--ease) both;
+}
+.disc {
+  width: 1.25em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0.07em 0.3em var(--shadow),
+    inset 0 0 0 1px var(--ring);
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+  background: var(--glint), var(--spiral), var(--shine);
+  animation: spin-in 2.8s both;
+}
+.disc img {
+  width: 46%;
+  height: 46%;
+}
+.signature {
+  font: 700 1em/1.25 var(--display);
+  letter-spacing: -0.055em;
+  animation: unveil 2.8s var(--ease) both;
+}
+.skip {
+  position: absolute;
+  bottom: 6%;
+  font-size: 14px;
+  animation: exit 2.8s both;
+}
+@keyframes spin-in {
+  0% {
+    transform: rotate(-540deg);
+  }
+  53%,
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes stamp {
+  0% {
+    transform: translateX(31%) scale(0.25);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateX(31%) scale(1.5);
+  }
+  50%,
+  65% {
+    transform: none;
+    opacity: 1;
+  }
+  76%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes unveil {
+  0%,
+  26% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-20%);
+  }
+  51%,
+  100% {
+    opacity: 1;
+    clip-path: inset(0 -10% 0 -10%);
+    transform: none;
+  }
+}
+@keyframes fold {
+  0%,
+  63% {
+    transform: scaleX(0);
+  }
+  76%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes open-sleeve {
+  0%,
+  74% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--edge));
+  }
+}
+@keyframes open-right {
+  0%,
+  74% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(114%) scaleX(-1);
+  }
+}
+@keyframes exit {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 780px) {
+  #replay {
+    top: auto;
+    bottom: calc(100% - 64px);
+    right: 6%;
+    color: var(--paper);
+    text-shadow: 0 1px 4px var(--surface);
+    background: var(--shadow);
+    padding: 0 12px;
+    border-radius: 24px;
+  }
+  .lockup {
+    font-size: 18vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro,
+  #replay {
+    display: none;
+  }
+}

@@ -127,8 +127,7 @@ p {
 }
 h1,
 h2,
-.brand,
-.logotype {
+.brand {
   font: 700 34px/1.15 var(--display);
 }
 h2 {
@@ -240,77 +239,6 @@ textarea {
   border-radius: 8px;
   font-size: 15px;
   margin-top: 18px;
-}
-#intro {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: var(--ink);
-  animation: fade 2.3s ease forwards;
-  overflow: hidden;
-}
-.intro-record {
-  display: block;
-  width: min(62vw, 54vh);
-  aspect-ratio: 1;
-  animation: drop 2.3s cubic-bezier(0.65, 0, 0.22, 1) forwards;
-}
-.intro-record .record {
-  animation-play-state: running;
-}
-.logotype {
-  font-size: 68px;
-  position: absolute;
-  top: 70%;
-  animation: title 2.3s ease both;
-  text-shadow: 0 3px 16px var(--shadow);
-}
-.skip {
-  position: absolute;
-  bottom: 26px;
-  right: 30px;
-  color: var(--ash);
-  font-size: 14px;
-}
-@keyframes drop {
-  0% {
-    transform: translateY(18vh) scale(0.55);
-    opacity: 0;
-  }
-  32%,
-  64% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(6);
-  }
-}
-@keyframes fade {
-  0%,
-  76% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes title {
-  0%,
-  15%,
-  85%,
-  100% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  32%,
-  71% {
-    opacity: 1;
-    transform: none;
-  }
 }
 @keyframes spin {
   to {

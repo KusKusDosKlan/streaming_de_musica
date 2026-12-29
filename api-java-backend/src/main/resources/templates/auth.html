@@ -23,6 +23,10 @@
     </div>
   </section>
   <section class="account">
+    <button type="button" id="replay" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 7M4 4v6h6"/></svg>
+      Rever abertura
+    </button>
     <div class="fields">
       <a th:unless="${login or signup}" href="/login" class="back">Voltar ao login</a>
       <h1 th:switch="${screen}">
@@ -89,8 +93,15 @@
     </div>
   </section>
 </main>
-<button id="intro" hidden aria-label="Pular introdução">
-  <span class="intro-record"><span class="record"><img src="/art/art4.jpg" alt=""></span></span>
-  <span class="logotype">Vinil</span><span class="skip">Pular introdução</span>
+<button type="button" id="intro" aria-label="Pular abertura" hidden>
+  <span class="curtain" aria-hidden="true"></span>
+  <span class="curtain" aria-hidden="true"></span>
+  <span class="lockup" aria-hidden="true">
+    <span class="disc"><img src="/art/vinil.svg" alt=""></span>
+    <span class="signature">Vinil</span>
+  </span>
+  <span class="skip">Pular abertura</span>
 </button>
-</body></html>
+<script src="/js/abertura.js"></script>
+</body>
+</html>

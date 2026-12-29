@@ -59,12 +59,10 @@ class MySqlTests {
   }
 
   @Test
-  void anonymousVisitorsCanLoadBothCoversAndTheOpening() throws Exception {
+  void anonymousVisitorsCanLoadTheMarkAndTheOpening() throws Exception {
     for (String path :
         List.of(
             "/art/disco.svg",
-            "/art/lado-a.webp",
-            "/art/lado-b.webp",
             "/css/conta.css",
             "/js/abertura.js")) {
       mvc.perform(get(path)).andExpect(status().isOk());

@@ -1,384 +1,306 @@
-/* Hallmark 2.0 | shape: app screen | theme: Vinil | source: capas Lado A e Lado B */
-/* A capa ocupa uma face da tela. Na outra, o formulário é a única tarefa. */
+/* Acesso | Duas faces do disco. Formulários nativos, sem fotografias. */
 :root {
-  --surface: #100e0e;
-  --accent: #f3b48b;
-  --hint: #c6b9b6;
-  --rim: #896963;
-  --input: #1b1717;
-  --error: #ffadad;
-  --paper-light: #ffefd9;
-  --black-cherry: #28121a;
-  --poster-fade: linear-gradient(
-    180deg,
-    #10050675,
-    transparent 23%,
-    transparent 57%,
-    #12060aae 84%,
-    #100608ea
+  --surface: #0e0c0f;
+  --accent: #ffbd91;
+  --hint: #bdb5b7;
+  --rim: #826f75;
+  --error: #ffa6ad;
+  --paper-light: #fff6ec;
+  --deep: #281014;
+  --violet-shadow: #2c01147a;
+  --wave: #ffb778;
+  --dark: #10090d;
+  --wine-sleeve: radial-gradient(
+    ellipse at 50% 35%,
+    #c34550 0%,
+    #991937 41%,
+    #740e2a 79%,
+    #640b24
   );
-  --atmosphere:
-    radial-gradient(ellipse at 0 0, #5318274a, transparent 55%),
-    radial-gradient(ellipse at 100% 100%, #3e191c4f, transparent 55%);
-  --highlight: #f6b58b;
-  --cut: linear-gradient(90deg, transparent, #60403b, transparent);
-}
-.access {
-  background: var(--surface);
-}
-.gate {
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(490px, 1fr);
-  max-width: 1920px;
-  margin-inline: auto;
-}
-.press {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--black-cherry);
-  padding: clamp(32px, 4vw, 76px);
-  gap: 40px;
-}
-.poster,
-.press:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  object-position: 54% 44%;
-}
-.press:after {
-  content: "";
-  background: var(--poster-fade);
-  z-index: -1;
-}
-.press .brand {
-  align-self: flex-start;
-  gap: 11px;
-  font-size: 38px;
-}
-.press .brand img {
-  width: 48px;
-}
-.side {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 14px;
-  font-size: 15px;
-}
-.sleeve p {
-  font: 700 clamp(42px, 4.9vw, 92px)/1.1 var(--display);
-  letter-spacing: -0.045em;
-  color: var(--paper-light);
-  text-wrap: balance;
-}
-.account {
-  background: var(--atmosphere);
-  padding: 80px clamp(32px, 5.4vw, 108px);
-  display: grid;
-  place-items: center;
-  position: relative;
-}
-.fields {
-  width: min(100%, 422px);
-  min-width: 0;
-}
-.fields h1 {
-  font-size: clamp(42px, 3.6vw, 60px);
-  letter-spacing: -0.04em;
-  line-height: 1.14;
-  text-wrap: balance;
-}
-.fields .muted {
-  font-size: 16px;
-  margin-top: 13px;
-  color: var(--hint);
-  text-wrap: pretty;
-}
-.fields form {
-  margin-top: 36px;
-  display: grid;
-  gap: 23px;
-}
-.fields label,
-.secret {
-  display: grid;
-  gap: 9px;
-  font-size: 14px;
-  min-width: 0;
-}
-.label-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.control {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.account svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-.fields .control input {
-  background: var(--input);
-  font: 400 16px/1.45 var(--type);
-  min-height: 54px;
-  border-radius: 11px;
-  padding: 12px 15px 12px 48px;
-  border: 1px solid var(--rim);
-}
-.control > svg {
-  position: absolute;
-  left: 16px;
-  color: var(--hint);
-  pointer-events: none;
-}
-.control:focus-within > svg {
-  color: var(--accent);
-}
-.fields .control input:focus {
-  outline: solid var(--accent) 2px;
-  outline-offset: 2px;
-}
-.fields .control input:user-invalid {
-  border-color: var(--error);
-}
-.fields .control input::placeholder {
-  color: var(--hint);
-  opacity: 0.8;
-}
-.fields .control #password {
-  padding-right: 50px;
-}
-#reveal {
-  position: absolute;
-  right: 4px;
-  width: 44px;
-  justify-content: center;
-  border-radius: 10px;
-  color: var(--hint);
-}
-#reveal:hover {
-  color: var(--accent);
-}
-#reveal:not(.shown) .slash {
-  display: none;
-}
-.fields .primary {
-  margin-top: 6px;
-  gap: 14px;
-  min-height: 54px;
-  background: var(--highlight);
-  color: var(--black-cherry);
-  font-size: 16px;
-}
-.fields .primary:hover {
-  background: var(--paper-light);
-}
-.fields .primary:active {
-  transform: scale(0.99);
-}
-.fields a {
-  text-decoration: none;
-  color: var(--accent);
-  font-weight: 700;
-}
-.fields a:hover {
-  text-decoration: underline;
-  color: var(--paper);
-}
-.fields .forgot {
-  font-size: 13px;
-  font-weight: 400;
-}
-.switch {
-  font-size: 14px;
-  color: var(--hint);
-  text-align: center;
-  margin-top: 32px;
-}
-.switch:before {
-  content: "";
-  display: block;
-  height: 1px;
-  background: var(--cut);
-  margin-bottom: 24px;
-}
-.switch a {
-  margin-left: 4px;
-}
-.back {
-  margin-bottom: 25px;
-  font-size: 14px;
-}
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 15px;
-  row-gap: 7px;
-}
-#handle-help {
-  grid-column: 1/-1;
-  font-size: 12px;
-  color: var(--hint);
-  line-height: 1.5;
-}
-.fields:has(.pair) form {
-  gap: 17px;
-  margin-top: 24px;
-}
-.fields:has(.pair) .switch {
-  margin-top: 22px;
-}
-.account:has(.pair) {
-  padding-block: 65px 36px;
-}
-@media (max-width: 940px) {
-  .gate {
-    grid-template-columns: minmax(0, 1fr) minmax(430px, 1.1fr);
-  }
-  .account {
-    padding-inline: 30px;
-  }
-  .sleeve p {
-    font-size: 42px;
-  }
-  .fields .control input {
-    padding-left: 39px;
-    padding-right: 9px;
-  }
-  .control > svg {
-    left: 11px;
-  }
-}
-@media (max-width: 780px) {
-  .gate {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(156px, 29svh, 320px) 1fr;
-  }
-  .gate:has(.pair) {
-    grid-template-rows: clamp(114px, 20svh, 230px) 1fr;
-  }
-  .press {
-    padding: 20px 6%;
-    gap: 0;
-    justify-content: flex-start;
-  }
-  .press .brand {
-    font-size: 27px;
-    gap: 8px;
-  }
-  .press .brand img {
-    width: 36px;
-  }
-  .sleeve {
-    display: none;
-  }
-  .poster {
-    object-position: 50% 36%;
-  }
-  .press:after {
-    background: linear-gradient(
-      180deg,
-      #10050688,
-      transparent 55%,
-      var(--surface)
-    );
-  }
-  .account,
-  .account:has(.pair) {
-    padding: 18px 6% 40px;
-    align-items: start;
-    background: none;
-  }
-  .fields h1 {
-    font-size: 36px;
-  }
-  .fields .muted {
-    margin-top: 7px;
-    font-size: 14px;
-  }
-  .fields form,
-  .fields:has(.pair) form {
-    margin-top: 22px;
-    gap: 16px;
-  }
-  .fields .control input {
-    min-height: 48px;
-  }
-  .fields label,
-  .secret {
-    gap: 6px;
-    font-size: 13px;
-  }
-  .fields .primary {
-    min-height: 49px;
-  }
-  .switch,
-  .fields:has(.pair) .switch {
-    margin-top: 22px;
-  }
-  .switch:before {
-    margin-bottom: 17px;
-  }
-  .pair {
-    column-gap: 10px;
-  }
-}
-@media (max-width: 389px) {
-  .pair {
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
-  .fields .forgot {
-    font-size: 12px;
-  }
-}
-
-/* Abertura em três movimentos: disco, assinatura e abertura da capa. */
-:root {
+  --copper-sleeve: radial-gradient(
+    ellipse at 50% 35%,
+    #ffdbad 0%,
+    #efa277 40%,
+    #dd805f 80%,
+    #d47653
+  );
+  --record-light: conic-gradient(
+    from -50deg,
+    #20161a,
+    #594446 4%,
+    #20191b 10%,
+    #060508 22%,
+    #141114 32%,
+    #32262a 40%,
+    #0c090b 48%,
+    #51383b 53%,
+    #191317 60%,
+    #080709 73%,
+    #271f23 83%,
+    #0c090b 96%,
+    #20161a
+  );
+  --groove: repeating-radial-gradient(
+    circle closest-side,
+    #ffffff0b 0 0.55%,
+    #0005 0.65% 1.2%,
+    transparent 1.3% 2.1%
+  );
+  --tracks: repeating-radial-gradient(
+    circle closest-side,
+    transparent 0 12%,
+    #0007 12.2% 13%,
+    #ffffff17 13.4% 13.7%,
+    transparent 14% 14.6%
+  );
+  --shine-edge: #ffe2be6e;
   --velvet: radial-gradient(
     ellipse at 100% 50%,
     #48101f 0%,
     #220c13 40%,
     #100b0d 85%
   );
-  --ring: #de9d6a;
   --film: linear-gradient(90deg, #822039 0 52%, #e6a473 52% 100%);
-  --glint: conic-gradient(
-    from 30deg,
-    transparent,
-    #ffc28f35,
-    transparent 25%,
-    transparent 50%,
-    #fff0d530,
-    transparent 75%
-  );
   --ease: cubic-bezier(0.72, 0.02, 0.22, 1);
 }
-.opening {
-  overflow-y: hidden;
+.access {
+  background: var(--surface);
+}
+.gate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100svh;
+  max-width: 2100px;
+  margin: auto;
+  background: var(--surface);
+  isolation: isolate;
+}
+.account,
+.sleeve {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  text-align: center;
+}
+.account {
+  grid-column: 1;
+  padding: 76px 9% 62px;
+}
+.sleeve {
+  grid-column: 2;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--wine-sleeve);
+  color: var(--paper-light);
+  padding: 55px 0 69px;
+  z-index: 1;
+}
+.signup .account {
+  grid-column: 2;
+}
+.signup .sleeve {
+  grid-column: 1;
+  color: var(--deep);
+  background: var(--copper-sleeve);
+  --wave: #872439;
+}
+.fields {
+  width: min(100%, 404px);
+  min-width: 0;
+}
+.fields:has(.pair) {
+  width: min(100%, 438px);
+}
+.mark {
+  margin: 0 auto 21px;
+  display: block;
+}
+.fields h1,
+.invitation h2 {
+  font: 700 clamp(34px, 3.15vw, 55px)/1.12 var(--type);
+  letter-spacing: -0.05em;
+  color: inherit;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.fields h1 {
+  font-size: clamp(32px, 2.7vw, 45px);
+}
+.fields .muted,
+.invitation p {
+  line-height: 1.55;
+  font-size: 15px;
+  text-wrap: balance;
+  margin: 12px auto 0;
+}
+.fields .muted {
+  color: var(--hint);
+}
+.fields form {
+  display: grid;
+  text-align: left;
+  gap: 25px;
+  margin-top: 40px;
+}
+.fields label,
+.secret {
+  font-size: 14px;
+  gap: 3px;
+  display: grid;
+  min-width: 0;
+}
+.label-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fields a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.fields a:hover {
+  text-decoration: underline;
+}
+.forgot {
+  font-size: 13px;
+}
+.control {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+.fields .control input {
+  border: 0;
+  border-bottom: 1px solid var(--rim);
+  background: transparent;
+  border-radius: 0;
+  font: 400 16px/1.5 var(--type);
+  padding: 12px 2px 12px 34px;
+  color: var(--paper-light);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.fields .control input::placeholder {
+  color: var(--hint);
+  opacity: 0.82;
+}
+.fields .control input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
+}
+.fields .control input:user-invalid {
+  border-color: var(--error);
+}
+.fields .control #password {
+  padding-right: 45px;
+}
+.gate svg:not(.wave) {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.control > svg {
+  position: absolute;
+  left: 1px;
+  pointer-events: none;
+  color: var(--hint);
+}
+.control:focus-within > svg,
+#reveal:hover {
+  color: var(--accent);
+}
+#reveal {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  justify-content: center;
+  color: var(--hint);
+}
+#reveal:not(.shown) .slash {
+  display: none;
+}
+.fields .primary,
+.flip {
+  min-height: 54px;
+  border-radius: 40px;
+  justify-content: center;
+  font: 700 16px/1.4 var(--type);
+  gap: 12px;
+  text-decoration: none;
+}
+.fields .primary {
+  margin-top: 10px;
+  color: var(--deep);
+  background: var(--accent);
+}
+.fields .primary:hover {
+  background: var(--paper-light);
+}
+.fields .primary svg,
+.flip svg {
+  transition: transform 0.22s;
+}
+.fields .primary:hover svg,
+.flip:hover svg {
+  transform: translateX(4px);
+}
+.fields .primary:active,
+.flip:active {
+  transform: scale(0.985);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+#handle-help {
+  grid-column: 1/-1;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--hint);
+}
+.signup .account {
+  padding-block: 68px 48px;
+}
+.signup .mark {
+  width: 60px;
+  height: auto;
+  margin-bottom: 16px;
+}
+.signup form {
+  gap: 19px;
+  margin-top: 29px;
+}
+.switch,
+.back {
+  margin-top: 22px;
+  font-size: 14px;
+  color: var(--hint);
+}
+.switch {
+  display: none;
+}
+.switch a {
+  font-weight: 700;
+}
+.notice {
+  text-align: left;
 }
 #replay {
   position: absolute;
-  right: clamp(24px, 3.6vw, 72px);
-  top: 20px;
+  left: clamp(20px, 3vw, 64px);
+  top: 18px;
   color: var(--hint);
   font-size: 13px;
   gap: 8px;
@@ -386,9 +308,230 @@
 #replay:hover {
   color: var(--accent);
 }
-#replay svg {
+.gate #replay svg {
   width: 16px;
   height: 16px;
+}
+
+/* O centro do disco fica alinhado à interseção das duas ondas. */
+.stage {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  position: relative;
+  margin-bottom: clamp(36px, 6svh, 76px);
+}
+.wave {
+  position: absolute;
+  width: 110%;
+  height: 122%;
+  color: var(--wave);
+  opacity: 0.67;
+  stroke-width: 1;
+}
+.wave g {
+  transform-origin: center;
+}
+.ripple {
+  animation: drift 2.4s ease-in-out 2 alternate both;
+}
+.echo {
+  animation: drift-back 2.2s ease-in-out 2 alternate both;
+  opacity: 0.65;
+}
+.lp {
+  position: relative;
+  width: min(52%, 41svh, 460px);
+  min-width: 205px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tracks), var(--groove), var(--record-light);
+  box-shadow:
+    0 32px 40px -11px var(--violet-shadow),
+    0 4px 9px var(--violet-shadow),
+    inset 0 0 0 1px var(--shine-edge),
+    inset 0 0 0 5px var(--dark),
+    inset 0 0 0 6px var(--shine-edge);
+}
+.label {
+  display: grid;
+  place-items: center;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dark);
+  box-shadow:
+    0 0 0 1px var(--shine-edge),
+    0 0 0 6px var(--dark);
+  animation: revolve 4.8s cubic-bezier(0.13, 0.48, 0.2, 1) both;
+}
+.label img {
+  width: 98%;
+}
+.invitation {
+  width: min(85%, 480px);
+  position: relative;
+}
+.invitation p {
+  max-width: 340px;
+}
+.flip {
+  margin-top: 27px;
+  border: 1.5px solid currentColor;
+  color: inherit;
+  min-width: 200px;
+  padding: 0 30px;
+}
+.flip:hover {
+  background: var(--paper-light);
+  border-color: var(--paper-light);
+  color: var(--deep);
+}
+.signup .flip:hover {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--paper-light);
+}
+.signup .flip:focus-visible {
+  outline-color: var(--deep);
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-3%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(2%) rotate(6deg);
+  }
+}
+@keyframes drift-back {
+  from {
+    transform: scaleY(-1) rotate(8deg);
+  }
+  to {
+    transform: scaleY(-0.78) rotate(-8deg);
+  }
+}
+@media (max-width: 1030px) {
+  .account {
+    padding-inline: 6%;
+  }
+  .pair {
+    column-gap: 12px;
+  }
+  .invitation h2 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 800px) {
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(150px, 25svh, 240px) 1fr;
+    position: relative;
+  }
+  .gate.signup {
+    grid-template-rows: clamp(115px, 18svh, 200px) 1fr;
+  }
+  .sleeve,
+  .signup .sleeve {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    align-items: center;
+  }
+  .stage {
+    height: 100%;
+    margin: 0;
+  }
+  .lp {
+    width: auto;
+    min-width: 0;
+    height: 76%;
+    max-height: 175px;
+  }
+  .label {
+    box-shadow: 0 0 0 2px var(--dark);
+  }
+  .wave {
+    height: 120%;
+    width: 112%;
+  }
+  .invitation,
+  .mark {
+    display: none;
+  }
+  .switch {
+    display: block;
+  }
+  .account,
+  .signup .account {
+    grid-column: 1;
+    grid-row: 2;
+    padding: clamp(24px, 5svh, 52px) 6% 35px;
+    align-items: flex-start;
+    position: static;
+  }
+  .signup .account {
+    padding-top: 26px;
+  }
+  .fields h1 {
+    font-size: 31px;
+  }
+  .fields .muted {
+    font-size: 14px;
+    margin-top: 7px;
+  }
+  .fields form,
+  .signup form {
+    gap: 17px;
+    margin-top: 23px;
+  }
+  .fields .primary {
+    margin-top: 5px;
+    min-height: 50px;
+  }
+  #replay {
+    z-index: 2;
+    left: auto;
+    right: 5%;
+    top: 15px;
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    justify-content: center;
+    background: var(--dark);
+    color: var(--paper-light);
+    border-radius: 50%;
+  }
+}
+@media (max-width: 409px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .fields form,
+  .signup form {
+    gap: 15px;
+  }
+  .fields .control input {
+    padding-block: 8px;
+    min-height: 43px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro,
+  #replay {
+    display: none;
+  }
+}
+.opening {
+  overflow-y: hidden;
 }
 #intro {
   position: fixed;
@@ -434,22 +577,19 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  font-size: min(13vw, 16vh, 154px);
+  font-size: min(24vw, 16vh, 154px);
   gap: 0.19em;
   animation: stamp 2.8s var(--ease) both;
 }
 .disc {
-  width: 1.25em;
+  width: 1.45em;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 0.07em 0.3em var(--shadow),
-    inset 0 0 0 1px var(--ring);
+  box-shadow: 0 0.07em 0.3em var(--shadow);
   border-radius: 50%;
   position: relative;
   z-index: 1;
-  background: var(--glint), var(--spiral), var(--shine);
   animation: spin-in 2.8s both;
 }
 .disc img {
@@ -529,39 +669,5 @@
   70%,
   100% {
     opacity: 0;
-  }
-}
-@media (max-width: 780px) {
-  .gate {
-    position: relative;
-  }
-  .account {
-    position: static;
-  }
-  .gate:has(.pair) .poster {
-    object-position: 50% 27%;
-  }
-  #replay {
-    top: 16px;
-    font-size: 0;
-    gap: 0;
-    width: 44px;
-    justify-content: center;
-    bottom: auto;
-    right: 6%;
-    color: var(--paper);
-    text-shadow: 0 1px 4px var(--surface);
-    background: var(--shadow);
-    padding: 0 12px;
-    border-radius: 24px;
-  }
-  .lockup {
-    font-size: 18vw;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #intro,
-  #replay {
-    display: none;
   }
 }

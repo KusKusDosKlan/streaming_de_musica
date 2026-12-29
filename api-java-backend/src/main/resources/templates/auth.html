@@ -8,34 +8,21 @@
   <script defer src="/js/auth.js"></script>
 </head>
 <body class="access">
-<main class="gate" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
-  <section class="press" aria-label="Capa do disco">
-    <img class="poster" th:src="${signup?'/art/lado-b.webp':'/art/lado-a.webp'}" alt="" fetchpriority="high">
-    <a href="/" class="brand"><img src="/art/disco.svg" alt="Início"></a>
-    <div class="sleeve">
-      <div class="side">
-        <svg width="48" height="24" aria-hidden="true" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M2 11v2m4-5v8m4-12v16m4-13v10m4-15v20m4-13v6m4-10v14m4-16v18m4-13v8m4-11v14m4-10v6m4-4v2"/>
-        </svg>
-        <span th:text="${signup?'Lado B':'Lado A'}"></span>
-      </div>
-      <p th:text="${signup?'O primeiro acorde.':'O som da noite.'}"></p>
-    </div>
-  </section>
+<main class="gate" th:classappend="${screen=='cadastro'?'signup':'signin'}" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
   <section class="account">
     <button type="button" id="replay" aria-label="Rever abertura" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 7M4 4v6h6"/></svg>
       Rever abertura
     </button>
     <div class="fields">
-      <a th:unless="${login or signup}" href="/login" class="back">Voltar ao login</a>
+      <img src="/art/disco.svg" alt="" class="mark" width="70" height="70">
       <h1 th:switch="${screen}">
-        <span th:case="'login'">Boas-vindas</span><span th:case="'cadastro'">Criar conta</span>
+        <span th:case="'login'">Entrar</span><span th:case="'cadastro'">Criar conta</span>
         <span th:case="'confirmar-email'">Confirme seu e-mail</span>
         <span th:case="'recuperar'">Recuperar acesso</span><span th:case="*">Nova senha</span>
       </h1>
-      <p class="muted" th:if="${login}">Entre para continuar ouvindo.</p>
-      <p class="muted" th:if="${signup}">Crie seu perfil para ouvir e compartilhar músicas.</p>
+      <p class="muted" th:if="${login}">Acesse sua conta para continuar ouvindo.</p>
+      <p class="muted" th:if="${signup}">Escolha como seus amigos vão encontrar você.</p>
       <p class="muted" th:if="${reset}">Escolha uma senha para voltar a ouvir.</p>
       <p class="muted" th:if="${verify}">Ative sua conta para começar a ouvir.</p>
       <p class="muted" th:if="${screen=='recuperar'}">Enviaremos um link para criar sua nova senha.</p>
@@ -62,7 +49,7 @@
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v6a2.5 2.5 0 0 0 5 0v-2a9 9 0 1 0-3 6.7"/></svg>
             </span>
           </label>
-          <small id="handle-help">Use de 3 a 30 caracteres. Comece com uma letra e use letras sem acento, números, ponto ou _.</small>
+          <small id="handle-help">Comece com uma letra. Use de 3 a 30 letras sem acento, números, pontos ou _.</small>
         </div>
         <label th:unless="${verify or reset}">E-mail
           <span class="control">
@@ -88,8 +75,44 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </button>
       </form>
-      <p th:if="${login}" class="switch">Ainda não tem uma conta? <a href="/cadastro">Criar conta</a></p>
+      <p th:if="${login}" class="switch">Ainda não tem conta? <a href="/cadastro">Criar conta</a></p>
       <p th:if="${signup}" class="switch">Já tem uma conta? <a href="/login">Entrar</a></p>
+      <a th:unless="${login or signup}" href="/login" class="back">Voltar ao login</a>
+    </div>
+  </section>
+  <section class="sleeve" aria-labelledby="invitation">
+    <div class="stage" aria-hidden="true">
+      <svg class="wave" viewBox="0 0 700 380" preserveAspectRatio="none" fill="none" stroke="currentColor">
+        <defs>
+          <path id="trace" d="M-80 56 C70 10 142 414 360 200 S680 -28 798 294"/>
+          <g id="band">
+            <use href="#trace"/>
+            <use href="#trace" transform="translate(0 5)"/>
+            <use href="#trace" transform="translate(0 10)"/>
+            <use href="#trace" transform="translate(0 15)"/>
+          </g>
+        </defs>
+        <g class="ripple">
+          <use href="#band" y="-45"/><use href="#band" y="-25"/>
+          <use href="#band" y="-5"/><use href="#band" y="15"/>
+          <use href="#band" y="35"/>
+        </g>
+        <g class="echo">
+          <use href="#band" y="-30"/><use href="#band" y="-10"/>
+          <use href="#band" y="10"/><use href="#band" y="30"/>
+        </g>
+      </svg>
+      <div class="lp">
+        <div class="label"><img src="/art/disco.svg" alt=""></div>
+      </div>
+    </div>
+    <div class="invitation">
+      <h2 id="invitation" th:text="${login?'Primeira vez aqui?':signup?'Já tem uma conta?':'Sua música espera.'}"></h2>
+      <p th:text="${login?'Crie uma conta para ouvir e compartilhar músicas.':signup?'Entre e retome sua última sessão.':'Volte ao login quando estiver tudo pronto.'}"></p>
+      <a class="flip" th:href="${login?'/cadastro':'/login'}">
+        <span th:text="${login?'Criar conta':'Entrar'}"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
     </div>
   </section>
 </main>

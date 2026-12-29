@@ -54,3 +54,21 @@ Consulte o [contrato E01 a E21](../docs/api/COMUNICACAO_API_v0.1.0.md). O cadast
 - Teste GET /api/v1/tracks sem credencial (401), com USER (200) e GET /api/v1/admin/artists com USER (403) ou ADMIN (200). O limite em memória por minuto é de cinco falhas por e-mail e 25 por IP. Reiniciar sem JWT_SECRET definido troca a chave local. O perfil prod exige uma chave própria.
 - `mvn clean verify` roda os testes unitários. Os testes de integração MySqlTests só executam se DB_URL indicar um banco isolado **streaming_ci**, com DB_USERNAME e DB_PASSWORD configurados. A suíte cria registros fictícios, usa SMTP simulado e nunca deve apontar para uma base real. O workflow do repositório prepara o banco e também confere a saúde do MySQL e do Mailpit com a aplicação empacotada.
 - Não publique credenciais, links de confirmação, dados pessoais, tokens, capturas do Mailpit ou logs sensíveis.
+
+## Conectar o MySQL Workbench ao Docker
+
+Em **MySQL Connections**, clique em **+**. Configure apenas uma conexão local.
+
+| Campo | Valor |
+| --- | --- |
+| Connection Name | Vinil local |
+| Connection Method | Standard TCP/IP |
+| Hostname | 127.0.0.1 |
+| Port | 3310 |
+| Username | vinil_demo |
+| Password | Use o valor de MYSQL_PASSWORD do serviço mysql no compose.yaml |
+| Default Schema | vinil_demo |
+
+Clique em **Test Connection**, depois em **OK** e abra a conexão. Para conferir a instalação, abra [consultas-workbench.sql](consultas-workbench.sql) no editor SQL. Execute primeiro a seção 1. Inicie o Java com o perfil demo, atualize o painel Schemas e só então execute a seção 2.
+
+O MySQL pode estar saudável antes de o Spring Boot criar as tabelas. Se a conexão falhar, confira a porta publicada com `docker compose ps`. A porta 3306 é interna ao contêiner. O volume preserva os dados e a senha da primeira inicialização. Evite apagar o volume para corrigir um problema de senha.

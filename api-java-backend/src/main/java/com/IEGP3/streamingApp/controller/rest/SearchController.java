@@ -39,8 +39,11 @@ public class SearchController {
     if (page < 0 || page > 100000 || q.length() > 150)
       throw Problem.validation("Confira a busca e a página.");
     String term = q.strip().replaceAll("\\s+", " ");
+    term = "%" + term.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     var songs = db.query(SONGS + """
-        WHERE LOCATE(?,t.title)>0 OR LOCATE(?,a.name)>0 OR LOCATE(?,b.title)>0
+        WHERE t.title COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
+           OR a.name COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
+           OR b.title COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'
         ORDER BY t.title,t.id LIMIT 21 OFFSET ?
         """, SearchController::song, term, term, term, 20 * page);
     return new Results(songs.stream().limit(20).toList(), page, songs.size() > 20);

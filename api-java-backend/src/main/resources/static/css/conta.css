@@ -305,3 +305,216 @@
   width: 16px;
   height: 16px;
 }
+
+/* O centro do disco fica alinhado à interseção das duas ondas. */
+.stage {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  position: relative;
+  margin-bottom: clamp(36px, 6svh, 76px);
+}
+.wave {
+  position: absolute;
+  width: 110%;
+  height: 122%;
+  color: var(--wave);
+  opacity: 0.67;
+  stroke-width: 1;
+}
+.wave g {
+  transform-origin: center;
+}
+.ripple {
+  animation: drift 2.4s ease-in-out 2 alternate both;
+}
+.echo {
+  animation: drift-back 2.2s ease-in-out 2 alternate both;
+  opacity: 0.65;
+}
+.lp {
+  position: relative;
+  width: min(52%, 41svh, 460px);
+  min-width: 205px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tracks), var(--groove), var(--record-light);
+  box-shadow:
+    0 32px 40px -11px var(--violet-shadow),
+    0 4px 9px var(--violet-shadow),
+    inset 0 0 0 1px var(--shine-edge),
+    inset 0 0 0 5px var(--dark),
+    inset 0 0 0 6px var(--shine-edge);
+}
+.label {
+  display: grid;
+  place-items: center;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dark);
+  box-shadow:
+    0 0 0 1px var(--shine-edge),
+    0 0 0 6px var(--dark);
+  animation: revolve 4.8s cubic-bezier(0.13, 0.48, 0.2, 1) both;
+}
+.label img {
+  width: 98%;
+}
+.invitation {
+  width: min(85%, 480px);
+  position: relative;
+}
+.invitation p {
+  max-width: 340px;
+}
+.flip {
+  margin-top: 27px;
+  border: 1.5px solid currentColor;
+  color: inherit;
+  min-width: 200px;
+  padding: 0 30px;
+}
+.flip:hover {
+  background: var(--paper-light);
+  border-color: var(--paper-light);
+  color: var(--deep);
+}
+.signup .flip:hover {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--paper-light);
+}
+.signup .flip:focus-visible {
+  outline-color: var(--deep);
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-3%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(2%) rotate(6deg);
+  }
+}
+@keyframes drift-back {
+  from {
+    transform: scaleY(-1) rotate(8deg);
+  }
+  to {
+    transform: scaleY(-0.78) rotate(-8deg);
+  }
+}
+@media (max-width: 1030px) {
+  .account {
+    padding-inline: 6%;
+  }
+  .pair {
+    column-gap: 12px;
+  }
+  .invitation h2 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 800px) {
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(150px, 25svh, 240px) 1fr;
+    position: relative;
+  }
+  .gate.signup {
+    grid-template-rows: clamp(115px, 18svh, 200px) 1fr;
+  }
+  .sleeve,
+  .signup .sleeve {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    align-items: center;
+  }
+  .stage {
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    margin: 0;
+  }
+  .lp {
+    width: auto;
+    min-width: 0;
+    height: 76%;
+    max-height: 175px;
+  }
+  .label {
+    box-shadow: 0 0 0 2px var(--dark);
+  }
+  .wave {
+    height: 120%;
+    width: 112%;
+  }
+  .invitation,
+  .mark {
+    display: none;
+  }
+  .switch {
+    display: block;
+  }
+  .account,
+  .signup .account {
+    grid-column: 1;
+    grid-row: 2;
+    padding: clamp(24px, 5svh, 52px) 6% 35px;
+    align-items: flex-start;
+    position: static;
+  }
+  .signup .account {
+    padding-top: 26px;
+  }
+  .fields h1 {
+    font-size: 31px;
+  }
+  .fields .muted {
+    font-size: 14px;
+    margin-top: 7px;
+  }
+  .fields form,
+  .signup form {
+    gap: 17px;
+    margin-top: 23px;
+  }
+  .fields .primary {
+    margin-top: 5px;
+    min-height: 50px;
+  }
+  #replay {
+    z-index: 2;
+    left: auto;
+    right: 5%;
+    top: 15px;
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    justify-content: center;
+    background: var(--dark);
+    color: var(--paper-light);
+    border-radius: 50%;
+  }
+}
+@media (max-width: 409px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .fields form,
+  .signup form {
+    gap: 15px;
+  }
+  .fields .control input {
+    padding-block: 8px;
+    min-height: 43px;
+  }
+}

@@ -1,0 +1,20 @@
+# Somente para o Compose local. Dados e senha descartáveis, sem acesso ao Azure.
+server:
+  address: 127.0.0.1
+spring:
+  datasource:
+    url: ${VINIL_DEMO_DB_URL:jdbc:mysql://127.0.0.1:3310/vinil_demo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${VINIL_DEMO_DB_USERNAME:vinil_demo}
+    password: ${VINIL_DEMO_DB_PASSWORD:apenas_demo_local}
+  mail:
+    host: 127.0.0.1
+    port: 1025
+    username: ""
+    password: ""
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+  jpa:
+    show-sql: false
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo

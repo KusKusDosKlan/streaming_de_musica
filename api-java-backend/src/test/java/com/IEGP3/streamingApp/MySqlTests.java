@@ -339,4 +339,75 @@ class MySqlTests {
     auth("register", Map.of("email", email, "name", "Teste", "password", "á".repeat(37)), 400);
     verifyNoInteractions(mail);
   }
+
+  @Test
+  void searchFindsAccentsAndPaginatesWithoutExposingPaths() throws Exception {
+    signup();
+    String token = access(auth("login", credentials, 200));
+    String api = "/api/v1/search";
+    String name = "Céu " + UUID.randomUUID();
+    db.update("INSERT INTO artists(name) VALUES (?)", name);
+    long artist = db.queryForObject("SELECT id FROM artists WHERE name=?", Long.class, name);
+    for (int i = 0; i < 21; i++)
+      db.update("INSERT INTO tracks(title,artist_id,duration_seconds,file_path) VALUES (?,?,20,?)",
+          "Ensaio", artist, "private/" + i);
+    request(get(api).param("q", name), null, 401);
+    request(get(api).param("q", name).param("page", "-1").header("Authorization", token), null, 400);
+    var first = request(get(api).param("q", "  " + name.replace("é", "e") + "  ")
+        .header("Authorization", token), null, 200);
+    var last = request(get(api).param("q", name).param("page", "1")
+        .header("Authorization", token), null, 200);
+    assertTrue(first.get("more").asBoolean());
+    assertEquals(20, first.get("items").size());
+    assertEquals(1, last.get("items").size());
+    assertFalse(last.get("more").asBoolean());
+    assertTrue(first.at("/items/19/id").asLong() < last.at("/items/0/id").asLong());
+    assertFalse(first.toString().contains("private/"));
+    db.update("DELETE FROM tracks WHERE artist_id=?", artist);
+    db.update("DELETE FROM artists WHERE id=?", artist);
+  }
+
+  @Test
+  void collectionsArePrivateOrderedAndRevisionChecked() throws Exception {
+    signup();
+    String token = access(auth("login", credentials, 200));
+    var other = Map.of("email", "other-" + email, "password", password);
+    auth("register", Map.of("email", other.get("email"), "name", "Outra", "password", password), 201);
+    auth("verify-email", Map.of("token", link()), 204);
+    String guest = access(auth("login", other, 200));
+    String api = "/api/v1/library";
+    var form = Map.of("name", "Noite", "description", "Teste", "color", "#abcd01");
+    request(get(api), null, 401);
+    mvc.perform(post("/social/biblioteca/lists")).andExpect(status().isForbidden());
+    long id = request(post(api + "/lists").header("Authorization", token), form, 200).asLong();
+    String list = api + "/lists/" + id;
+    request(get(list).header("Authorization", guest), null, 404);
+    request(post(list).header("Authorization", guest), form, 404);
+    request(post(list + "/delete?revision=0").header("Authorization", guest), null, 404);
+    db.update("INSERT INTO artists(name) VALUES (?)", email);
+    long artist = db.queryForObject("SELECT id FROM artists WHERE name=?", Long.class, email);
+    db.update("INSERT INTO tracks(title,artist_id,duration_seconds,file_path) VALUES"
+        + " ('Sol',?,22,'demo/0'),('Lua',?,22,'demo/1')", artist, artist);
+    var ids = db.queryForList("SELECT id FROM tracks WHERE artist_id=? ORDER BY id", Long.class, artist);
+    String edit = list + "/tracks";
+    Collections.reverse(ids);
+    var order = Map.of("tracks", ids, "revision", 0);
+    request(post(edit).header("Authorization", guest), order, 404);
+    request(post(edit).header("Authorization", token), Map.of("tracks", List.of(ids.get(0),ids.get(0))),400);
+    request(post(edit).header("Authorization", token), order, 200);
+    request(post(edit).header("Authorization", token), order, 409);
+    assertEquals(ids.get(0), request(get(list).header("Authorization", token), null, 200).at("/0/id").asLong());
+    String heart = api + "/likes/" + ids.get(1);
+    for (int i=0; i<2; i++)
+      request(post(heart).header("Authorization", token), Map.of("liked", true), 200);
+    assertEquals(1, request(get(api).header("Authorization", token), null, 200).get("likes").size());
+    assertEquals(0, request(get(api).header("Authorization", guest), null, 200).get("likes").size());
+    db.update("DELETE FROM tracks WHERE id=?", ids.get(1));
+    assertEquals(1, request(get(list).header("Authorization", token), null, 200).size());
+    assertEquals(0, request(get(api).header("Authorization", token), null, 200).get("likes").size());
+    request(post(list + "/delete?revision=1").header("Authorization", token), null, 200);
+    request(get(list).header("Authorization", token), null, 404);
+    db.update("DELETE FROM tracks WHERE artist_id=?", artist);
+    db.update("DELETE FROM artists WHERE id=?", artist);
+  }
 }

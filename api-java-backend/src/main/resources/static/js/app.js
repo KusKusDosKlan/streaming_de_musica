@@ -129,13 +129,10 @@ const tracks = all("#tracks article").map((row, i) => ({
 let index = 0,
   current = null,
   collection = 0,
-  onlyLikes = false,
+
   localUrl,
   notice;
 let likes = new Set();
-try {
-  likes = new Set(JSON.parse(localStorage.getItem("vinil:" + me) || "[]"));
-} catch {}
 function toast(message) {
   const box = $("#toast");
   clearTimeout(notice);
@@ -187,7 +184,7 @@ function route() {
     collection = selections[n] ? n : 0;
     $("#list-title").textContent = selections[n] || "Todas as faixas";
     $("#filter").value = "";
-    onlyLikes = false;
+    renderShelf().catch(report);
     filter();
     for (let i = 0; i < tracks.length; i++)
       tracks[i].row.style.order =
@@ -203,20 +200,14 @@ function route() {
 }
 function filter() {
   const phrase = $("#filter").value.toLocaleLowerCase();
-  $("#starred").setAttribute("aria-pressed", onlyLikes);
   for (const t of tracks) {
     t.row.hidden =
-      (onlyLikes && !likes.has(t.id)) ||
       !(t.title + " " + t.artist).toLocaleLowerCase().includes(phrase);
     t.row.querySelector(".like").setAttribute("aria-pressed", likes.has(t.id));
   }
   $("#empty").hidden = tracks.some((t) => !t.row.hidden);
 }
 $("#filter").oninput = filter;
-$("#starred").onclick = () => {
-  onlyLikes = !onlyLikes;
-  filter();
-};
 for (const btn of all("[data-set]"))
   btn.onclick = () => (location.hash = "biblioteca/" + btn.dataset.set);
 const release = $("#release");
@@ -328,13 +319,18 @@ function songRow(t, onPlay) {
   copy.append(el("b", t.title), el("small", [t.artist, t.album].filter(Boolean).join(" · ")));
   playButton.append(picture(t.art), copy);
   if (!t.src) playButton.append(el("small", "Só ficha"));
-  line.append(playButton);
+  const heart = button("", null);
+  heart.className = "like";
+  heart.append(el("i", null, "i-heart"));
+  bindHeart(heart, t);
+  line.append(playButton, heart);
   return line;
 }
 function playResult(t) {
   if (joined) return toast("Saia da Jam para mudar de faixa.");
   const i = tracks.findIndex((row) => row.id === t.id);
   if (i >= 0) return choose(i, true);
+  albumQueue = [];
   select(t);
   location.hash = "vitrola";
   if (t.src) play();
@@ -383,14 +379,7 @@ tracks.forEach((t, i) => {
   t.row.querySelector(".track").onclick = () => choose(i, true);
   const like = t.row.querySelector(".like");
   like.setAttribute("aria-label", "Curtir " + t.title);
-  like.onclick = () => {
-    if (!likes.delete(t.id)) likes.add(t.id);
-    try {
-      localStorage.setItem("vinil:" + me, JSON.stringify([...likes]));
-    } catch {}
-    filter();
-    syncLike();
-  };
+  bindHeart(like, t);
   if (i >= 6) return;
   const quick = button(null, () => choose(i, true));
   const name = el("span", t.title);
@@ -435,7 +424,7 @@ function syncLike() {
   $("#deck-like").setAttribute("aria-pressed", saved);
   $("#deck-like span").textContent = saved ? "Curtida" : "Curtir";
 }
-$("#deck-like").onclick = () => current?.row?.querySelector(".like").click();
+$("#deck-like").onclick = () => changeHeart(current).catch(report);
 function select(t) {
   audio.pause();
   current = t;
@@ -455,6 +444,7 @@ function select(t) {
   progress();
 }
 function choose(i, open = false) {
+  if (!joined) albumQueue = [];
   if (joined)
     return toast(
       "Use a fila em Conversas ou saia da Jam para trocar de faixa.",
@@ -470,8 +460,8 @@ function choose(i, open = false) {
 }
 if (tracks.length) select(tracks[0]);
 $("#listen").onclick = () => choose(0, true);
-$("#next").onclick = () => choose(index + 1);
-$("#prev").onclick = () => choose(index - 1);
+$("#next").onclick = () => stepQueue(1);
+$("#prev").onclick = () => stepQueue(-1);
 $("#toggle").onclick = () => (audio.paused ? play() : audio.pause());
 audio.onplaying = () => playing(true);
 for (const event of ["pause", "ended", "waiting", "emptied", "error"])
@@ -489,6 +479,7 @@ $("#local").onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
   if (localUrl) URL.revokeObjectURL(localUrl);
+  albumQueue = [];
   localUrl = URL.createObjectURL(file);
   select({
     title: file.name,
@@ -698,6 +689,7 @@ $(".skip-content").onclick = (e) => {
   $("#main-content").focus();
 };
 window.addEventListener("hashchange", route);
+refreshShelf().catch(report);
 route();
 
 // Jam de demonstração. Apenas o identificador e a posição da prévia circulam.
@@ -721,6 +713,7 @@ function paintJam(state) {
   jam = state;
   const host = state?.host === me;
   joined = !!state && (host || joined);
+  if (joined) albumQueue = [];
   for (const selector of ["#toggle", "#seek"])
     $(selector).disabled = joined && !host;
   $("#jam").hidden = false;

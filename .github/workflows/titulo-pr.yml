@@ -1,0 +1,30 @@
+name: Título da PR
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  titulo:
+    name: Conventional PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verificar tipo, escopo e descrição
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          pattern = re.compile(
+              r"(?:feat|fix|refactor|chore|docs|test|ci|perf|style|build|revert)"
+              r"\([a-z0-9]+(?:[._/-][a-z0-9]+)*\)!?: \S(?:[^\r\n]*\S)?"
+          )
+          if not pattern.fullmatch(os.environ["PR_TITLE"]):
+              print("::error::Use tipo(escopo) seguido de uma descrição. Exemplo válido — feat(catalogo): adiciona paginação")
+              sys.exit(1)
+          PY

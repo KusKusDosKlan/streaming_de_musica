@@ -166,6 +166,7 @@ function route() {
   const section = location.hash.slice(1).split("/")[0];
   const titles = {
     inicio: "Olá, " + person,
+    pesquisa: "Buscar",
     biblioteca: "Biblioteca",
     perfil: "Meu perfil",
     conversas: "Conversas",
@@ -191,6 +192,10 @@ function route() {
     for (let i = 0; i < tracks.length; i++)
       tracks[i].row.style.order =
         (i + tracks.length - (collection % tracks.length)) % tracks.length;
+  }
+  if (active === "pesquisa") {
+    $("#search").focus();
+    searchMusic();
   }
   if (active === "conversas") refresh().catch(report);
   document.title = titles[active];
@@ -280,31 +285,24 @@ document.addEventListener("pointerdown", (e) => {
     if (!card.contains(e.target)) card.classList.remove("unpacked");
 });
 function discover() {
-  const q = normalize($("#search").value);
   const chosen = records.filter(
     (r) =>
-      (genre === "Todos" || r.genre === genre) &&
-      normalize(r.title + " " + r.artist).includes(q),
+      genre === "Todos" || r.genre === genre,
   );
   $("#covers").replaceChildren();
-  $("#more").hidden = chosen.length <= 5 || !!q || genre !== "Todos";
+  $("#more").hidden = chosen.length <= 5 || genre !== "Todos";
   $("#more").textContent = expanded ? "Mostrar menos" : "Ver todos";
   $("#more").setAttribute("aria-expanded", expanded);
   for (const item of chosen.slice(
     0,
-    expanded || q || genre !== "Todos" ? chosen.length : 5,
+    expanded || genre !== "Todos" ? chosen.length : 5,
   )) {
     $("#covers").append(sleeve(item));
   }
   $("#no-sleeves").hidden = !!chosen.length;
   for (const b of all("#genres button"))
     b.setAttribute("aria-pressed", b.textContent === genre);
-  for (const b of all("#quick button"))
-    b.hidden = !normalize(
-      b.textContent + " " + b.querySelector("small").textContent,
-    ).includes(q);
-  $("#quick-empty").hidden =
-    !tracks.length || !!$("#quick button:not([hidden])");
+
 }
 for (const name of ["Todos", ...new Set(records.map((r) => r.genre))]) {
   const b = button(name, () => {
@@ -313,7 +311,68 @@ for (const name of ["Todos", ...new Set(records.map((r) => r.genre))]) {
   });
   $("#genres").append(b);
 }
-$("#search").addEventListener("input", discover);
+let requestNo = 0, debounce;
+function asTrack(song) {
+  return {
+    ...song,
+    id: String(song.id),
+    art: song.art || (song.demo != null ? "/art/previa-" + song.demo + ".svg" : mark),
+    src: song.demo != null ? "/preview/" + song.demo + ".mp3" : null,
+  };
+}
+function songRow(t, onPlay) {
+  const line = el("article");
+  const playButton = button("", onPlay);
+  playButton.className = "track";
+  const copy = el("span");
+  copy.append(el("b", t.title), el("small", [t.artist, t.album].filter(Boolean).join(" · ")));
+  playButton.append(picture(t.art), copy);
+  if (!t.src) playButton.append(el("small", "Só ficha"));
+  line.append(playButton);
+  return line;
+}
+function playResult(t) {
+  if (joined) return toast("Saia da Jam para mudar de faixa.");
+  const i = tracks.findIndex((row) => row.id === t.id);
+  if (i >= 0) return choose(i, true);
+  select(t);
+  location.hash = "vitrola";
+  if (t.src) play();
+}
+async function searchMusic(page = 0) {
+  const token = ++requestNo;
+  const q = normalize($("#search").value).replace(/\s+/g, " ");
+  const matches = records.filter((r) =>
+    normalize([r.title, r.artist, r.genre].join(" ")).includes(q));
+  if (!page) {
+    $("#found").replaceChildren(...matches.map(sleeve));
+    $("#found-heading").hidden = !matches.length;
+    $("#hits").replaceChildren();
+  }
+  $("#continue").hidden = true;
+  $("#feedback").textContent = "Procurando…";
+  try {
+    const result = await api("/busca?q=" + encodeURIComponent(q) + "&page=" + page);
+    if (token !== requestNo) return;
+    for (const song of result.items) {
+      const t = asTrack(song);
+      $("#hits").append(songRow(t, () => playResult(t)));
+    }
+    $("#continue").hidden = !result.more;
+    $("#continue").onclick = () => searchMusic(page + 1);
+    const count = $("#hits").childElementCount;
+    $("#hits-heading").hidden = !count;
+    $("#feedback").textContent = matches.length || count
+      ? "" : "Nada encontrado. Tente outro artista, faixa ou álbum.";
+  } catch (e) {
+    if (token === requestNo) $("#feedback").textContent = e.message;
+  }
+}
+$("#search").oninput = () => {
+  ++requestNo;
+  clearTimeout(debounce);
+  debounce = setTimeout(searchMusic, 170);
+};
 for (const [i, name] of selections.entries()) {
   const b = button(name, () => (location.hash = "biblioteca/" + i));
   b.prepend(el("i", null, "i-list-music"));

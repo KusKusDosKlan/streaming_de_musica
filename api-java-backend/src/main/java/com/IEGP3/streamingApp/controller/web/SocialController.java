@@ -52,4 +52,35 @@ public class SocialController {
       @AuthenticationPrincipal Listener me, @PathVariable long id, @RequestBody Message input) {
     chat.send(me.id(), id, input.body(), input.track());
   }
+
+  public record Profile(
+      @NotBlank @Size(max = 120) String name, @Size(max = 400) String bio, String photo) {}
+
+  @PostMapping("/perfil")
+  public void profile(@AuthenticationPrincipal Listener me, @Valid @RequestBody Profile input) {
+    if (input.name().strip().length() < 2)
+      throw Problem.validation("Use pelo menos duas letras no nome.");
+    byte[] photo = null;
+    if (input.photo() != null) {
+      try {
+        if (input.photo().length() > 700000) throw new IllegalArgumentException();
+        photo = Base64.getDecoder().decode(input.photo());
+        if (photo.length < 4 || photo[0] != (byte) 255 || photo[1] != (byte) 216)
+          throw new IllegalArgumentException();
+      } catch (IllegalArgumentException ex) {
+        throw Problem.validation("Selecione outra foto.");
+      }
+    }
+    db.update(
+        "UPDATE users SET name=?, bio=?, avatar=COALESCE(?,avatar) WHERE id=?",
+        input.name().strip(),
+        input.bio(),
+        photo,
+        me.id());
+  }
+
+  @GetMapping(value = "/foto", produces = "image/jpeg")
+  public byte[] photo(@AuthenticationPrincipal Listener me) {
+    return db.queryForObject("SELECT avatar FROM users WHERE id=?", byte[].class, me.id());
+  }
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Baía azul · Tom do Sul</title>
+  <rect width="400" height="400" fill="#032d48"/>
+  <circle cx="200" cy="163" r="95" fill="#b9efe3"/>
+  <path d="M0 158 Q93 128 184 179 T400 150 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 167 Q93 137 184 188 T400 159 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 176 Q93 146 184 197 T400 168 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 185 Q93 155 184 206 T400 177 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 194 Q93 164 184 215 T400 186 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 203 Q93 173 184 224 T400 195 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 212 Q93 182 184 233 T400 204 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 221 Q93 191 184 242 T400 213 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 230 Q93 200 184 251 T400 222 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 239 Q93 209 184 260 T400 231 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 248 Q93 218 184 269 T400 240 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 257 Q93 227 184 278 T400 249 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 266 Q93 236 184 287 T400 258 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 275 Q93 245 184 296 T400 267 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 284 Q93 254 184 305 T400 276 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 293 Q93 263 184 314 T400 285 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 302 Q93 272 184 323 T400 294 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 311 Q93 281 184 332 T400 303 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 320 Q93 290 184 341 T400 312 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 329 Q93 299 184 350 T400 321 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 338 Q93 308 184 359 T400 330 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 347 Q93 317 184 368 T400 339 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <path d="M0 356 Q93 326 184 377 T400 348 V400H0" fill="#032d48" stroke="#4398ae" stroke-width="4"/>
+  <g text-anchor="middle" fill="#b9efe3">
+    <text x="200" y="84" font-family="Georgia,serif" font-size="42">Baía azul</text>
+    <text x="200" y="352" font-family="sans-serif" font-size="15" letter-spacing="5">TOM DO SUL</text>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>À meia-luz · Lia Rosa</title>
+  <rect width="400" height="400" fill="#591529"/>
+  <circle cx="220" cy="211" r="129" fill="#ec7251"/>
+  <circle cx="166" cy="180" r="113" fill="#591529"/>
+  <path d="M0 255 Q120 188 245 273 T420 256" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 261 Q120 194 245 278 T420 261" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 267 Q120 200 245 283 T420 266" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 273 Q120 206 245 288 T420 271" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 279 Q120 212 245 293 T420 276" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 285 Q120 218 245 298 T420 281" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 291 Q120 224 245 303 T420 286" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 297 Q120 230 245 308 T420 291" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 303 Q120 236 245 313 T420 296" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 309 Q120 242 245 318 T420 301" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 315 Q120 248 245 323 T420 306" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 321 Q120 254 245 328 T420 311" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 327 Q120 260 245 333 T420 316" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 333 Q120 266 245 338 T420 321" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <path d="M0 339 Q120 272 245 343 T420 326" stroke="#ffe4bb" fill="none" stroke-width="2"/>
+  <g text-anchor="middle" fill="#ffe4bb">
+    <text x="200" y="84" font-family="Georgia,serif" font-size="42">À meia-luz</text>
+    <text x="200" y="352" font-family="sans-serif" font-size="15" letter-spacing="5">LIA ROSA</text>
+  </g>
+</svg>

@@ -153,6 +153,7 @@ public class PlayerController {
     var results = catalog.tracks(Math.max(0, page), 20, "id,asc");
     model.addAttribute("catalog", results);
     model.addAttribute("previews", catalog.previews(results));
+    model.addAttribute("artwork", catalog.artwork(results));
     return "index";
   }
 }

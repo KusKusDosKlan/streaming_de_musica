@@ -1,2 +1,277 @@
-body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; color: #222; }
-.container { max-width: 920px; margin: 4rem auto; padding: 0 1.5rem; }
+/* Hallmark 2.0 | shape: app screen | theme: Vinil (custom) | source: Streaming-Social */
+/* A vitrola responde ao áudio. O formulário e o catálogo usam as mesmas capas e tipos. */
+@font-face {
+  font-family: Inter;
+  src: url(/fonts/inter.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url(/fonts/inter-bold.ttf);
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Playfair;
+  src: url(/fonts/playfair.ttf);
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --paper: #fff3e7;
+  --ash: #cdbbc0;
+  --wine: #81223f;
+  --ruby: #a13351;
+  --copper: #f3b58c;
+  --ink: #100d0f;
+  --plum: #371b26;
+  --panel: #181216;
+  --tile: #21191d;
+  --line: #48343b;
+  --field: #a17979;
+  --shadow: #080306a3;
+  --wash: linear-gradient(116deg, #f4ddc6, #d89c7e);
+  --wood: linear-gradient(135deg, #56332a, #28171b 57%, #452b25);
+  --footer: linear-gradient(106deg, #45232d, #1d1519);
+  --spiral: repeating-radial-gradient(
+    circle,
+    #0000 0 2px,
+    #ddd1c211 2.5px 3px,
+    #0006 3px 4px
+  );
+  --shine: conic-gradient(
+    #0c0b0c,
+    #382e2b 12%,
+    #141114 20%,
+    #080708 31%,
+    #372d29 42%,
+    #0b0a0b 50%,
+    #100e10 60%,
+    #2b2524 68%,
+    #090709 77%,
+    #4d4039 90%,
+    #0c0b0c
+  );
+  --type: Inter, system-ui, sans-serif;
+  --display: Playfair, Georgia, serif;
+  --rail: 226px;
+  --foot: 100px;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--paper);
+  font: 16px/1.5 var(--type);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+summary,
+.secondary {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+.secondary {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  min-height: 44px;
+}
+a {
+  color: var(--copper);
+  text-underline-offset: 4px;
+}
+a:hover,
+button:hover {
+  color: var(--paper);
+}
+:focus-visible,
+.secondary:focus-within {
+  outline: 3px solid var(--copper);
+  outline-offset: 3px;
+}
+:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+h1,
+h2,
+.brand {
+  font: 700 34px/1.15 var(--display);
+}
+h2 {
+  font-size: 28px;
+}
+h3 {
+  font-size: 16px;
+}
+small,
+.muted {
+  color: var(--ash);
+  font-size: 14px;
+}
+img {
+  display: block;
+  object-fit: cover;
+}
+input:not([type="range"], [type="checkbox"]),
+textarea,
+select {
+  width: 100%;
+  background: var(--tile);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  padding: 13px 15px;
+  min-height: 48px;
+  min-width: 0;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ash);
+}
+button,
+a,
+.row,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.row {
+  gap: 12px;
+  max-width: 100%;
+}
+.primary,
+.secondary {
+  background: var(--wine);
+  border-radius: 40px;
+  padding: 12px 22px;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--paper);
+  font-weight: 700;
+  min-height: 46px;
+  text-decoration: none;
+}
+.primary:hover {
+  background: var(--ruby);
+}
+.secondary {
+  background: var(--plum);
+}
+.secondary:hover {
+  background: var(--line);
+}
+i {
+  display: inline-block;
+  width: 21px;
+  height: 21px;
+  background: center/contain no-repeat;
+  flex: none;
+}
+.brand {
+  letter-spacing: -.055em;
+  font-size: 29px;
+  color: var(--paper);
+  text-decoration: none;
+  gap: 12px;
+}
+.brand img,
+.avatar {
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.profile form,
+#group {
+  display: grid;
+  gap: 18px;
+  margin-top: 30px;
+}
+form label {
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+label input,
+textarea {
+  font-weight: 400;
+  font-size: 16px;
+}
+.notice,
+#toast {
+  background: var(--plum);
+  border-left: 3px solid var(--copper);
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  margin-top: 18px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.record {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  background: var(--spiral), var(--shine);
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  box-shadow: 0 15px 35px var(--shadow);
+  animation: spin 3.4s linear infinite paused;
+}
+.record img {
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--wine);
+}
+.record:after {
+  content: "";
+  position: absolute;
+  width: 3%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--wash);
+  box-shadow: 2px 2px 6px var(--shadow);
+}
+.playing .record {
+  animation-play-state: running;
+}

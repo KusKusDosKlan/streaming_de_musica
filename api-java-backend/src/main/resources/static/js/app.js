@@ -322,3 +322,99 @@ if (!tracks.length)
   $("#quick").textContent = "O catálogo está vazio. Abra um áudio na vitrola.";
 
 discover();
+function time(seconds) {
+  const n = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
+  return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+}
+function progress() {
+  const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+  $("#seek").value = ratio * 100;
+  $(".seek time:first-child").textContent = time(audio.currentTime);
+  $(".seek time:last-child").textContent = time(audio.duration);
+  $(".arm").style.setProperty("--angle", 21 + ratio * 15 + "deg");
+}
+function playing(on) {
+  document.body.classList.toggle("playing", on);
+  $("#toggle i").className = on ? "i-pause" : "i-play";
+  $("#toggle").setAttribute("aria-label", on ? "Pausar" : "Reproduzir");
+}
+function play() {
+  if (!current?.src) {
+    location.hash = "vitrola";
+    toast("Selecione um arquivo de áudio na vitrola.");
+    return;
+  }
+  audio.play().catch((e) => {
+    if (e.name !== "AbortError")
+      toast("Não foi possível reproduzir esse áudio.");
+  });
+}
+function syncLike() {
+  const saved = !!current && likes.has(current.id);
+  $("#deck-like").hidden = !current?.id;
+  $("#deck-like").setAttribute("aria-pressed", saved);
+  $("#deck-like span").textContent = saved ? "Curtida" : "Curtir";
+}
+$("#deck-like").onclick = () => current?.row?.querySelector(".like").click();
+function select(t) {
+  audio.pause();
+  current = t;
+  syncLike();
+  if (t.src) audio.src = t.src;
+  else audio.removeAttribute("src");
+  audio.load();
+  document.body.dataset.track = t.demo ?? "local";
+  $("#current img").src = $("#label").src = t.art;
+  $("#large-title").textContent = $("#current b").textContent = t.title;
+  $("#large-artist").textContent = $("#current small").textContent = t.artist;
+  $("#preview-note").textContent = t.id
+    ? t.src
+      ? "Prévia instrumental de 22 segundos"
+      : "Somente metadados"
+    : "Arquivo local";
+  progress();
+}
+function choose(i, open = false) {
+  if (joined)
+    return toast(
+      "Use a fila em Conversas ou saia da Jam para trocar de faixa.",
+    );
+  if (!tracks.length) {
+    location.hash = "vitrola";
+    return;
+  }
+  index = (i + tracks.length) % tracks.length;
+  select(tracks[index]);
+  if (open) location.hash = "vitrola";
+  play();
+}
+if (tracks.length) select(tracks[0]);
+$("#listen").onclick = () => choose(0, true);
+$("#next").onclick = () => choose(index + 1);
+$("#prev").onclick = () => choose(index - 1);
+$("#toggle").onclick = () => (audio.paused ? play() : audio.pause());
+audio.onplaying = () => playing(true);
+for (const event of ["pause", "ended", "waiting", "emptied", "error"])
+  audio.addEventListener(event, () => playing(false));
+audio.ontimeupdate = audio.onloadedmetadata = progress;
+$("#seek").oninput = (e) => {
+  if (audio.duration)
+    audio.currentTime = (audio.duration * e.target.value) / 100;
+};
+$("#local").onchange = (e) => {
+  if (joined) {
+    e.target.value = "";
+    return toast("Saia da Jam para abrir um arquivo pessoal.");
+  }
+  const file = e.target.files[0];
+  if (!file) return;
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  localUrl = URL.createObjectURL(file);
+  select({
+    title: file.name,
+    artist: "Neste dispositivo",
+    art: mark,
+    src: localUrl,
+  });
+  play();
+};

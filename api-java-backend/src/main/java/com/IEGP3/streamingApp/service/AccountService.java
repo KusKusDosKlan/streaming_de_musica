@@ -128,4 +128,38 @@ public class AccountService {
   public void verify(String token) {
     consume(token, EMAIL_VERIFICATION).setEmailVerifiedAt(now());
   }
+
+  public User authenticate(String email, String password, String ip) {
+    email = Account.normalize(email);
+    if (email == null || email.isEmpty() || email.length() > 160 || password == null)
+      throw Problem.validation("Informe e-mail e senha.");
+    attempts.check(email, ip);
+    var user = users.findByEmail(email).orElse(null);
+    if (password.getBytes(StandardCharsets.UTF_8).length > 72
+        || !passwords.matches(password, user == null ? dummy : user.getPasswordHash())
+        || user == null) {
+      attempts.fail(email, ip);
+      throw new Problem(401, "INVALID_CREDENTIALS", "E-mail ou senha inválidos.");
+    }
+    if (user.getEmailVerifiedAt() == null)
+      throw new Problem(403, "EMAIL_NOT_VERIFIED", "Confirme seu e-mail para entrar.");
+    if (!Set.of("USER", "ADMIN").contains(user.getRole().getName()))
+      throw new Problem(403, "FORBIDDEN", "Conta sem permissão.");
+    attempts.success(email);
+    return user;
+  }
+
+  private AuthResponseDTO issue(User user) {
+    String raw = randomToken();
+    var refresh = new RefreshToken();
+    refresh.setUser(user);
+    refresh.setTokenHash(digest(raw));
+    refresh.setExpiresAt(now().plusHours(24));
+    refreshes.save(refresh);
+    return new AuthResponseDTO(jwt.issue(user), raw, 600, "Bearer", Account.View.of(user));
+  }
+
+  public AuthResponseDTO login(LoginRequestDTO request, String ip) {
+    return issue(authenticate(request.email(), request.password(), ip));
+  }
 }

@@ -29,4 +29,10 @@ public class AuthController {
   public void verify(@Valid @RequestBody Account.Confirm input) {
     service.verify(input.token());
   }
+
+  @PostMapping("/login")
+  public AuthResponseDTO login(
+      @Valid @RequestBody LoginRequestDTO input, HttpServletRequest request) {
+    return service.login(input, request.getRemoteAddr());
+  }
 }

@@ -1,5 +1,4 @@
 package com.IEGP3.streamingApp.dto;
 
-/** TODO: define validated request/response fields; do not expose JPA entities in JSON. */
-public record AuthResponseDTO() {
-}
+public record AuthResponseDTO(
+    String accessToken, String refreshToken, long expiresIn, String tokenType, Account.View user) {}

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.*;
+import jakarta.mail.internet.MimeMessage;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -15,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -88,16 +88,121 @@ class MySqlTests {
     return request(post("/api/v1/auth/" + path), body, code);
   }
 
-  private String link() {
-    var msg = ArgumentCaptor.forClass(SimpleMailMessage.class);
+  @org.junit.jupiter.api.BeforeEach
+  void createMail() {
+    when(mail.createMimeMessage())
+        .thenAnswer(call -> new MimeMessage(jakarta.mail.Session.getInstance(new Properties())));
+  }
+
+  private String deliveredText() throws Exception {
+    var msg = ArgumentCaptor.forClass(MimeMessage.class);
     verify(mail).send(msg.capture());
     clearInvocations(mail);
-    String expected =
-        msg.getValue().getText().contains("/confirmar-email?")
-            ? "Confirme seu e-mail"
-            : "Redefina sua senha";
-    assertEquals(expected, msg.getValue().getSubject());
-    return msg.getValue().getText().split("token=")[1].split("\\s")[0];
+    var delivered = msg.getValue();
+    delivered.saveChanges();
+    var parts = (jakarta.mail.Multipart) delivered.getContent();
+    var alternatives = (jakarta.mail.Multipart) parts.getBodyPart(0).getContent();
+    String plain = (String) alternatives.getBodyPart(0).getContent();
+    String html = (String) alternatives.getBodyPart(1).getContent();
+    assertTrue(html.contains("cid:disco"));
+    assertTrue(parts.getBodyPart(1).isMimeType("image/png"));
+    assertEquals(
+        plain.contains("nova senha") ? "Redefina sua senha" : "Confirme seu e-mail",
+        delivered.getSubject());
+    return plain;
+  }
+
+  private String link() throws Exception {
+    return deliveredText().split("token=")[1].split("\\s")[0];
+  }
+
+  private String digits() throws Exception {
+    var match = java.util.regex.Pattern.compile("(?m)^[0-9]{6}$").matcher(deliveredText());
+    assertTrue(match.find());
+    return match.group();
+  }
+
+  private MockHttpSession registerWeb() throws Exception {
+    var session = new MockHttpSession();
+    mvc.perform(
+            post("/cadastro")
+                .session(session)
+                .with(csrf())
+                .param("name", "Pessoa")
+                .param(
+                    "handle", "t" + UUID.randomUUID().toString().substring(0, 8).replace("-", ""))
+                .param("email", email)
+                .param("password", password))
+        .andExpect(redirectedUrl("/codigo"));
+    return session;
+  }
+
+  @Test
+  void codeIsScopedAndResetRequiresConfirmation() throws Exception {
+    var s = registerWeb();
+    String value = digits();
+    mvc.perform(get("/codigo").session(s).servletPath("/codigo"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("one-time-code")));
+    mvc.perform(post("/codigo").session(s).param("code", value)).andExpect(status().isForbidden());
+    mvc.perform(post("/codigo").with(csrf()).param("code", value))
+        .andExpect(redirectedUrl("/login"));
+    mvc.perform(post("/codigo/novo").session(s).with(csrf()))
+        .andExpect(model().attributeExists("problem"));
+    mvc.perform(post("/codigo").session(s).with(csrf()).param("code", value))
+        .andExpect(redirectedUrl("/login?confirmado"));
+    mvc.perform(post("/codigo").session(s).with(csrf()).param("code", value))
+        .andExpect(redirectedUrl("/login"));
+    auth("login", credentials, 200);
+    var session = new MockHttpSession();
+    // A recuperação usa um novo destinatário para não contornar o limite de envio.
+    String other = "reset-" + email;
+    auth("register", Map.of("email", other, "name", "Teste", "password", password), 201);
+    auth("verify-email", Map.of("token", link()), 204);
+    mvc.perform(post("/recuperar").with(csrf()).session(session).param("email", other))
+        .andExpect(redirectedUrl("/codigo"));
+    String otp = digits();
+    String next = UUID.randomUUID().toString();
+    mvc.perform(
+            post("/redefinir-senha")
+                .servletPath("/redefinir-senha")
+                .session(session)
+                .with(csrf())
+                .param("password", next))
+        .andExpect(model().attributeExists("problem"));
+    mvc.perform(post("/codigo").session(session).with(csrf()).param("code", otp))
+        .andExpect(redirectedUrl("/redefinir-senha"));
+    mvc.perform(post("/redefinir-senha").session(session).with(csrf()).param("password", next))
+        .andExpect(redirectedUrl("/login?redefinida"));
+    auth("login", Map.of("email", other, "password", next), 200);
+  }
+
+  @Test
+  void fiveWrongAttemptsInvalidateCode() throws Exception {
+    var session = registerWeb();
+    String value = digits();
+    String wrong = value.equals("000000") ? "000001" : "000000";
+    for (int i = 0; i < 5; i++)
+      mvc.perform(post("/codigo").with(csrf()).session(session).param("code", wrong))
+          .andExpect(model().attributeExists("problem"));
+    mvc.perform(post("/codigo").with(csrf()).session(session).param("code", value))
+        .andExpect(model().attributeExists("problem"));
+    auth("login", credentials, 403);
+  }
+
+  @Test
+  void codeExpiresAndUnknownEmailGetsSamePage() throws Exception {
+    var session = registerWeb();
+    String value = digits();
+    db.update(
+        "UPDATE verification_tokens SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 MINUTE WHERE"
+            + " user_id=(SELECT id FROM users WHERE email=?)",
+        email);
+    mvc.perform(post("/codigo").with(csrf()).session(session).param("code", value))
+        .andExpect(model().attributeExists("problem"));
+    mvc.perform(post("/recuperar").with(csrf()).param("email", "missing-" + email))
+        .andExpect(redirectedUrl("/codigo"));
+    verifyNoInteractions(mail);
   }
 
   private long signup() throws Exception {

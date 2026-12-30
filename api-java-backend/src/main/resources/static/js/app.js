@@ -323,7 +323,7 @@ function songRow(t, onPlay) {
   heart.className = "like";
   heart.append(el("i", null, "i-heart"));
   bindHeart(heart, t);
-  line.append(playButton, heart);
+  line.append(playButton, heart, addButton(t));
   return line;
 }
 function playResult(t) {
@@ -380,6 +380,7 @@ tracks.forEach((t, i) => {
   const like = t.row.querySelector(".like");
   like.setAttribute("aria-label", "Curtir " + t.title);
   bindHeart(like, t);
+  t.row.append(addButton(t));
   if (i >= 6) return;
   const quick = button(null, () => choose(i, true));
   const name = el("span", t.title);
@@ -420,6 +421,7 @@ function play() {
 }
 function syncLike() {
   const saved = !!current && likes.has(current.id);
+  $("#deck-add").hidden = !current?.id;
   $("#deck-like").hidden = !current?.id;
   $("#deck-like").setAttribute("aria-pressed", saved);
   $("#deck-like span").textContent = saved ? "Curtida" : "Curtir";
@@ -674,7 +676,26 @@ $("#share").onclick = () =>
   current?.id
     ? send("", Number(current.id))
     : toast("Escolha uma faixa do catálogo.");
-$("#share-list").onclick = () => send("Playlist: " + selections[collection]);
+$("#share-list").onclick = () => {
+  const pick = $("#picker");
+  $("#picker-title").textContent = "Enviar seleção de músicas";
+  const sendText = (text) => { pick.close(); send(text); };
+  $("#picker [role=alert]").textContent = "";
+  $("#list-choices").replaceChildren(
+    button("Seleção da casa · " + selections[collection],
+      () => sendText("Playlist: " + selections[collection])),
+    ...shelf.lists.map((list) => button(list.name, async () => {
+      try {
+        const songs = await api(library + "/lists/" + list.id);
+        const text = ["Playlist: " + list.name, ...songs.map((t) => t.title + " — " + t.artist)].join("\n");
+        if (text.length > 1500) throw Error("Esta seleção excede o limite da mensagem.");
+        sendText(text);
+      } catch (e) { $("#picker [role=alert]").textContent = e.message; }
+    })),
+    el("small", "Envia os nomes das músicas como texto, mantendo sua lista privada."),
+  );
+  pick.showModal();
+};
 setInterval(async () => {
   if (document.hidden || $("#conversas").hidden) return;
   try {

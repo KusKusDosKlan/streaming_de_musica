@@ -16,6 +16,15 @@ public class Attempts {
       throw new Problem(429, "TOO_MANY_ATTEMPTS", "Muitas tentativas. Aguarde um minuto.");
   }
 
+  public synchronized void email(String address, String ip) {
+    String recipient = "mail:" + address;
+    String source = "smtp:" + ip;
+    check(recipient, source);
+    if (count(recipient) > 0)
+      throw new Problem(429, "WAIT", "Aguarde um minuto antes de pedir outro código.");
+    fail(recipient, source);
+  }
+
   private int count(String key) {
     return attempts.getOrDefault(key, new Window(0, 0)).count;
   }

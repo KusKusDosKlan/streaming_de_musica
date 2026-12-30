@@ -10,26 +10,38 @@ Você precisa de **JDK 17**, **IntelliJ IDEA** e **Docker Desktop** rodando em m
 2. No terminal dessa pasta, rode `docker compose up -d --wait`. O Docker inicia o MySQL 8.4 e o Mailpit. Eles só escutam na máquina local. O banco usa a porta 3310 para não disputar a 3306 de outra instalação.
 3. Na barra superior escolha **Vinil local** e clique em Run. A configuração está em [.run/Vinil.run.xml](.run/Vinil.run.xml). Se ela não aparecer, execute a classe `com.IEGP3.streamingApp.StreamingAppApplication` no módulo `streaming-app` com **Program arguments** `--spring.profiles.active=demo`. Com Maven instalado, outra opção é `mvn spring-boot:run "-Dspring-boot.run.profiles=demo"`.
 4. Confira [a saúde do servidor](http://localhost:8080/actuator/health). Espere o estado UP. Abra [a tela inicial](http://localhost:8080/). A introdução aparece uma vez por aba, pode ser pulada e respeita a preferência por movimento reduzido.
-5. Clique em **Criar conta**. Use um endereço fictício, como `lua@example.test`, um usuário como `lua.som` e uma senha de teste. Abra o [Mailpit](http://localhost:8025/), clique no link recebido, confirme a conta na página e entre. Nenhum e-mail de demonstração precisa sair do PC.
+5. Clique em **Criar conta**. Use um endereço fictício, como `lua@example.test`, um usuário como `lua.som` e uma senha de teste. Abra o [Mailpit](http://localhost:8025/), copie os seis dígitos recebidos e confirme na mesma janela do cadastro. Depois faça login. Nenhum e-mail de demonstração precisa sair do PC.
 6. Para encerrar, pare a aplicação no IntelliJ e rode `docker compose stop`. O volume mantém o banco. Para voltar, repita os passos 2 e 3.
 
 **Se houver erro**, confira `docker compose ps`, as portas 3310, 1025, 8025 e 8080 e se o perfil ativo é demo. Não misture demo com prod. Não use contas ou senhas reais. A configuração demo usa um esquema exclusivo, sem depender do banco definido em DB_URL. Se precisar de outro MySQL, use um esquema vazio exclusivo e as variáveis VINIL_DEMO_DB_URL, VINIL_DEMO_DB_USERNAME e VINIL_DEMO_DB_PASSWORD. Use um usuário com permissões apenas nesse esquema. Mantenha o Mailpit local. Se trocar SERVER_PORT, ajuste APP_PUBLIC_BASE_URL junto.
+
+## Código por e-mail na web
+
+O cadastro e a recuperação usam um código com validade de dez minutos. Cinco erros o invalidam. Após um minuto, clique em **Reenviar código** para substituí-lo. Use a mesma aba e o e-mail mais recente. Para retomar o cadastro após perder a sessão, repita os dados e a senha original. A conta pendente conserva seus dados.
+
+Na recuperação, a página responde da mesma forma para um endereço desconhecido. A mudança de senha exige confirmação e encerra as sessões anteriores. O controle de envio por destinatário e IP é local ao processo. Antes de usar mais de uma instância na nuvem, centralize esse limite. O cadastro e a recuperação pela API REST preservam os links para compatibilidade. Os dois formatos de mensagem incluem texto simples e HTML com a imagem do disco incorporada.
+
+## Explorar discos e ouvir
+
+- Filtre por gênero ou busque por artista, álbum ou faixa. **Ver todos** expande as dez fichas de lançamentos. Cada ficha informa artista, gênero, autoria da capa, licença e fonte. As capas foram redimensionadas para WebP. Os dados ficam em `src/main/resources/static/js/app.js` e os arquivos, em `static/art/capas`.
+- As fichas são editoriais. Os áudios comerciais não acompanham o projeto. **Para ouvir agora** usa as faixas do banco. No perfil demo, as três prévias instrumentais autorais têm 22 segundos cada. A busca de faixas e as curtidas consideram a página de faixas carregada.
+- Para testar a **Jam**, abra duas contas em navegadores separados. Na aba Jam, adicione um contato, escolha a conversa e convide. A segunda pessoa abre a mesma conversa, entra na Jam e adiciona uma faixa à fila. Quem iniciou controla pausa, avanço e encerramento.
 
 ## Roteiro de teste em dupla
 
 | Ação | O que deve acontecer |
 | --- | --- |
-| Tente entrar antes de confirmar. Depois confirme pelo Mailpit. | O primeiro login é recusado e o segundo abre o catálogo. O link só funciona uma vez. |
+| Tente entrar antes de confirmar. Depois confirme pelo Mailpit. | O primeiro login é recusado e o segundo abre o catálogo. O código é de uso único e vale por dez minutos. |
 | Escolha **Ouvir agora**, pause e retome. | O disco gira durante o áudio. Ao pausar, ele para no mesmo ângulo e a agulha se levanta. |
 | Abra **Vitrola** e selecione um áudio próprio. | A reprodução fica no navegador, sem upload para o servidor. |
 | Edite nome, biografia e foto em **Meu perfil**. | As alterações permanecem depois de recarregar. O ID e o nome de usuário continuam iguais. |
 | Em janela privada, crie uma segunda conta confirmada. | Em **Conversas**, adicione a outra conta por ID numérico, #ID, @usuário ou nome exato sem ambiguidade. Clique no contato e envie uma mensagem. Para criar grupo, selecione dois ou mais contatos. |
 | Envie uma faixa ou uma seleção. Convide para Jam com a conversa aberta nos dois navegadores. | Entre na segunda janela e adicione uma prévia à fila. O anfitrião pausa, retoma, avança ou encerra. Mantenha as abas abertas no teste. |
-| Use **Esqueci a senha**. | A mensagem aparece no Mailpit, a senha é atualizada e as sessões web anteriores expiram no próximo acesso. |
+| Use **Esqueci a senha**. | Use o código do Mailpit na janela original e informe a nova senha em até cinco minutos. As sessões anteriores expiram no próximo acesso. |
 
 ## O que é demonstração
 
-- A aplicação cria o esquema com Flyway. A V1 foi preservada. A V2 invalida links antigos e adiciona os dados de conta e renovação. A V3 guarda contatos, grupos e mensagens. O perfil demo adiciona três prévias originais de 22 segundos em catálogo vazio. Não aponte esse perfil para uma base compartilhada.
+- A aplicação cria o esquema com Flyway. A V1 foi preservada. A V2 invalida links antigos e adiciona os dados de conta e renovação. A V3 guarda contatos, grupos e mensagens. A V4 adiciona o hash dos códigos e o contador de erros. O perfil demo adiciona três prévias originais de 22 segundos em catálogo vazio. Não aponte esse perfil para uma base compartilhada.
 - A interface usa a arte, a tipografia e os ícones do protótipo Streaming-Social. As seleções reorganizam as faixas da página. Curtidas ficam neste navegador. O chat persiste no MySQL, exibe as últimas 80 mensagens e consulta atualizações a cada 2,5 segundos.
 - A Jam de demonstração usa prévias, uma fila em memória por conversa e consultas HTTP periódicas. Aguarde alguns segundos para sincronizar. A Jam termina ao reiniciar o servidor ou após dois minutos sem atualização do anfitrião. Encerre a Jam antes de mudar de conversa. Streaming completo, playlists pessoais sincronizadas, WebSocket e integração com Android pertencem a etapas posteriores.
 
@@ -53,7 +65,7 @@ Consulte o [contrato E01 a E21](../docs/api/COMUNICACAO_API_v0.1.0.md). O cadast
 - Use POST /api/v1/auth/login com e-mail e senha. Envie o access token no cabeçalho Authorization com o prefixo Bearer. O acesso dura 10 minutos. A renovação troca o refresh a cada uso e dura 24 horas. Logout da API revoga o refresh enviado. Um access já emitido expira no prazo original.
 - Teste GET /api/v1/tracks sem credencial (401), com USER (200) e GET /api/v1/admin/artists com USER (403) ou ADMIN (200). O limite em memória por minuto é de cinco falhas por e-mail e 25 por IP. Reiniciar sem JWT_SECRET definido troca a chave local. O perfil prod exige uma chave própria.
 - `mvn clean verify` roda os testes unitários. Os testes de integração MySqlTests só executam se DB_URL indicar um banco isolado **streaming_ci**, com DB_USERNAME e DB_PASSWORD configurados. A suíte cria registros fictícios, usa SMTP simulado e nunca deve apontar para uma base real. O workflow do repositório prepara o banco e também confere a saúde do MySQL e do Mailpit com a aplicação empacotada.
-- Não publique credenciais, links de confirmação, dados pessoais, tokens, capturas do Mailpit ou logs sensíveis.
+- Não publique credenciais, códigos de acesso, links de confirmação, dados pessoais, tokens, capturas do Mailpit ou logs sensíveis.
 
 ## Conectar o MySQL Workbench ao Docker
 
@@ -72,3 +84,16 @@ Em **MySQL Connections**, clique em **+**. Configure apenas uma conexão local.
 Clique em **Test Connection**, depois em **OK** e abra a conexão. Para conferir a instalação, abra [consultas-workbench.sql](consultas-workbench.sql) no editor SQL. Execute primeiro a seção 1. Inicie o Java com o perfil demo, atualize o painel Schemas e só então execute a seção 2.
 
 O MySQL pode estar saudável antes de o Spring Boot criar as tabelas. Se a conexão falhar, confira a porta publicada com `docker compose ps`. A porta 3306 é interna ao contêiner. O volume preserva os dados e a senha da primeira inicialização. Evite apagar o volume para corrigir um problema de senha.
+
+## Revisão visual no Codex
+
+A revisão desta interface usou [Hallmark](https://github.com/nutlope/hallmark) e [Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines). São ferramentas opcionais de desenvolvimento. O aplicativo não depende delas em execução.
+
+Para instalar no Codex da sua máquina, com Node.js disponível, use o terminal na raiz do projeto.
+
+```powershell
+npx skills add nutlope/hallmark --skill hallmark --agent codex
+npx skills add vercel-labs/agent-skills --skill web-design-guidelines --agent codex
+```
+
+Para revisar o acesso e o catálogo, confira o teclado, o modo de movimento reduzido, o contraste e as larguras de 320, 390 e 1440 pixels. O teste deve incluir a onda durante a animação, as mensagens de erro, a ficha de cada álbum e a fila da Jam aberta em duas sessões.

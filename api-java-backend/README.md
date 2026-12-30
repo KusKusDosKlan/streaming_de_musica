@@ -24,8 +24,35 @@ Na recuperação, a página responde da mesma forma para um endereço desconheci
 ## Explorar discos e ouvir
 
 - Filtre por gênero ou busque por artista, álbum ou faixa. **Ver todos** expande as dez fichas de lançamentos. Cada ficha informa artista, gênero, autoria da capa, licença e fonte. As capas foram redimensionadas para WebP. Os dados ficam em `src/main/resources/static/js/app.js` e os arquivos, em `static/art/capas`.
-- As fichas são editoriais. Os áudios comerciais não acompanham o projeto. **Para ouvir agora** usa as faixas do banco. No perfil demo, as três prévias instrumentais autorais têm 22 segundos cada. A busca de faixas e as curtidas consideram a página de faixas carregada.
+- As fichas são editoriais. Os áudios comerciais não acompanham o projeto. **Para ouvir agora** usa as faixas do banco. No perfil demo, as três prévias instrumentais autorais têm 22 segundos cada. A vitrola usa o selo da capa local cadastrada, a arte da prévia ou o símbolo padrão para mídia sem capa.
 - Para testar a **Jam**, abra duas contas em navegadores separados. Na aba Jam, adicione um contato, escolha a conversa e convide. A segunda pessoa abre a mesma conversa, entra na Jam e adiciona uma faixa à fila. Quem iniciou controla pausa, avanço e encerramento.
+
+## Busca, curtidas e playlists
+
+1. No **Início**, passe o ponteiro ou use Tab para revelar o disco. Em tela de toque, toque uma vez para mostrar o vinil e novamente para ver os créditos.
+2. Em **Buscar**, digite `baia` para encontrar **Baía azul**. O campo procura faixas de todas as páginas do banco. As dez fichas editoriais também aceitam pesquisa por gênero.
+3. Marque o coração e abra **Biblioteca → Músicas curtidas**. Se já havia curtidas neste navegador, use **Importar curtidas deste navegador** na conta correspondente.
+4. Escolha **Nova playlist**, defina nome, descrição, cor e capa. O botão **+** de cada faixa permite criar uma lista ou adicionar à existente. Use as setas para ordenar e × para remover. Recarregue a página para conferir.
+5. **Reproduzir** segue a ordem salva e pula faixas sem prévia disponível. As músicas podem aparecer em várias playlists. Cada lista aceita até 250 faixas distintas.
+6. **Enviar playlist** no chat compartilha os títulos como texto. A outra pessoa não ganha acesso à lista. Não há upload de capa pessoal. As opções são cor, artes das prévias e capas com créditos.
+
+### Contrato de integração
+
+A busca aceita `GET /api/v1/search?q=baia&page=0` com JWT ou `GET /social/busca?q=baia&page=0` com sessão. Retorna `items`, `page` e `more` em páginas de 20 itens, ordenadas por título e ID. O caminho físico do áudio é privado.
+
+A biblioteca usa o prefixo `/api/v1/library` com JWT ou `/social/biblioteca` com sessão e CSRF nos envios. O servidor identifica o proprietário pela autenticação. As rotas abaixo são relativas ao prefixo.
+
+| Método e rota | Dados e resultado |
+| --- | --- |
+| GET no prefixo | `lists` com resumo e revisão, e `likes` com faixas curtidas |
+| POST /likes/{id} | `{"liked":true}` salva a faixa, `false` remove |
+| POST /lists | `{"name":"Viagem","description":"","color":"#882542","art":null,"revision":0}` cria uma playlist e retorna o ID |
+| GET /lists/{id} | Faixas na ordem gravada |
+| POST /lists/{id} | Mesmos campos da criação com a revisão atual |
+| POST /lists/{id}/tracks | `{"tracks":[3,1],"revision":0}` substitui a sequência usando IDs existentes |
+| POST /lists/{id}/delete?revision=1 | Exclui a playlist após conferir a revisão |
+
+A edição e a reordenação incrementam a revisão. Em caso de 409, recarregue antes de repetir. Uma lista de outra conta retorna 404. A integração com o aplicativo Android ainda precisa de validação própria.
 
 ## Roteiro de teste em dupla
 
@@ -41,9 +68,9 @@ Na recuperação, a página responde da mesma forma para um endereço desconheci
 
 ## O que é demonstração
 
-- A aplicação cria o esquema com Flyway. A V1 foi preservada. A V2 invalida links antigos e adiciona os dados de conta e renovação. A V3 guarda contatos, grupos e mensagens. A V4 adiciona o hash dos códigos e o contador de erros. O perfil demo adiciona três prévias originais de 22 segundos em catálogo vazio. Não aponte esse perfil para uma base compartilhada.
-- A interface usa a arte, a tipografia e os ícones do protótipo Streaming-Social. As seleções reorganizam as faixas da página. Curtidas ficam neste navegador. O chat persiste no MySQL, exibe as últimas 80 mensagens e consulta atualizações a cada 2,5 segundos.
-- A Jam de demonstração usa prévias, uma fila em memória por conversa e consultas HTTP periódicas. Aguarde alguns segundos para sincronizar. A Jam termina ao reiniciar o servidor ou após dois minutos sem atualização do anfitrião. Encerre a Jam antes de mudar de conversa. Streaming completo, playlists pessoais sincronizadas, WebSocket e integração com Android pertencem a etapas posteriores.
+- A aplicação cria o esquema com Flyway. A V1 foi preservada. A V2 invalida links antigos e adiciona os dados de conta e renovação. A V3 guarda contatos, grupos e mensagens. A V4 adiciona o hash dos códigos e o contador de erros. A V5 registra a personalização das playlists e as curtidas. O perfil demo adiciona três prévias originais de 22 segundos em catálogo vazio. Não aponte esse perfil para uma base compartilhada.
+- A interface usa a arte, a tipografia e os ícones do protótipo Streaming-Social. As seleções da casa reorganizam as faixas da página. Playlists pessoais e curtidas são salvas no MySQL por conta. O chat persiste no MySQL, exibe as últimas 80 mensagens e consulta atualizações a cada 2,5 segundos.
+- A Jam de demonstração usa prévias, uma fila em memória por conversa e consultas HTTP periódicas. Aguarde alguns segundos para sincronizar. A Jam termina ao reiniciar o servidor ou após dois minutos sem atualização do anfitrião. Encerre a Jam antes de mudar de conversa. Streaming completo, WebSocket e integração com Android pertencem a etapas posteriores.
 
 ## Banco e administração
 

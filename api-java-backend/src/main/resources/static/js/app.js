@@ -418,3 +418,300 @@ $("#local").onchange = (e) => {
   });
   play();
 };
+
+async function api(path = "", payload) {
+  const options =
+    payload === undefined
+      ? {}
+      : {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": $("meta[name=csrf]").content,
+          },
+          body: JSON.stringify(payload),
+        };
+  const response = await fetch("/social" + path, options);
+  if (response.redirected) {
+    location.href = "/login?expirou";
+    throw Error("Entre novamente.");
+  }
+  const raw = await response.text();
+  let data;
+  try {
+    data = raw ? JSON.parse(raw) : null;
+  } catch {
+    throw Error("Reabra a página para atualizar sua sessão.");
+  }
+  if (!response.ok) throw Error(data?.message || "Tente novamente.");
+  return data;
+}
+const report = (e) => toast(e.message || "Verifique sua conexão.");
+for (const a of all(".avatar")) a.textContent = person[0].toUpperCase();
+const avatar = new Image();
+avatar.onload = () =>
+  all(".avatar").forEach((a) => {
+    a.textContent = "";
+    a.style.backgroundImage = "url(/social/foto)";
+  });
+avatar.src = "/social/foto";
+$("#edit").onsubmit = async (e) => {
+  e.preventDefault();
+  const fields = e.target.elements;
+  try {
+    let photo = null;
+    if ($("#photo").files.length) {
+      const img = await createImageBitmap($("#photo").files[0]);
+      const canvas = el("canvas");
+      canvas.width = canvas.height = 384;
+      const side = Math.min(img.width, img.height);
+      canvas
+        .getContext("2d")
+        .drawImage(
+          img,
+          (img.width - side) / 2,
+          (img.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          384,
+          384,
+        );
+      img.close();
+      photo = canvas.toDataURL("image/jpeg", 0.88).split(",")[1];
+    }
+    await api("/perfil", {
+      name: fields.namedItem("name").value,
+      bio: fields.bio.value,
+      photo,
+    });
+    location.reload();
+  } catch (error) {
+    report(error);
+  }
+};
+
+let room = null,
+  last = "",
+  snapshot = "";
+async function refresh() {
+  const data = await api();
+  if (snapshot === JSON.stringify(data)) return;
+  snapshot = JSON.stringify(data);
+  $("#contacts").replaceChildren();
+  $("#members").replaceChildren();
+  $("#rooms").replaceChildren();
+  for (const u of data.contacts) {
+    const text = u.name + " " + (u.handle ? "@" + u.handle : "#" + u.id);
+    $("#contacts").append(button(text, () => openChat([u.id])));
+    const label = el("label", text),
+      box = el("input");
+    box.type = "checkbox";
+    box.value = u.id;
+    label.prepend(box);
+    $("#members").append(label);
+  }
+  if (!data.contacts.length)
+    $("#contacts").textContent = "Adicione alguém pelo ID ou nome.";
+  for (const r of data.rooms)
+    $("#rooms").append(button(r.title, () => enter(r)));
+  if (!data.rooms.length) $("#rooms").textContent = "Nenhuma conversa ainda.";
+}
+$("#add").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/contatos", { query: $("#query").value });
+    $("#query").value = "";
+    toast("Contato salvo.");
+    await refresh();
+  } catch (error) {
+    report(error);
+  }
+};
+$("#group").onsubmit = (e) => {
+  e.preventDefault();
+  const ids = all("#members :checked").map((box) => Number(box.value));
+  if (ids.length < 2) return toast("Selecione pelo menos dois contatos.");
+  openChat(ids, e.target.elements.namedItem("title").value);
+};
+async function openChat(people, title = null) {
+  try {
+    const id = await api("/salas", { people, title });
+    await refresh();
+    enter(JSON.parse(snapshot).rooms.find((r) => r.id === id));
+  } catch (error) {
+    report(error);
+  }
+}
+function enter(r) {
+  if (room !== r.id && joined && jam?.host === me)
+    return toast("Encerre sua Jam antes de mudar de conversa.");
+  if (room !== r.id) resetJam();
+  room = r.id;
+  last = "";
+  $("#room-name").textContent = r.title;
+  $("#history").replaceChildren();
+  if ($("#jam")) pollJam().catch(report);
+  $("#send").hidden = false;
+  $("#body").value = "";
+  $("#body").focus({ preventScroll: true });
+  if (matchMedia("(max-width:720px)").matches)
+    $(".thread").scrollIntoView({ block: "start" });
+  read().catch(report);
+}
+async function read() {
+  const id = room;
+  const messages = await api("/salas/" + id);
+  if (room !== id || last === JSON.stringify(messages)) return;
+  last = JSON.stringify(messages);
+  const log = $("#history");
+  log.replaceChildren();
+  for (const m of messages.reverse()) {
+    const p = el("p", null, m.sender === me ? "mine" : "");
+    p.append(el("small", m.name));
+    const playlist = selections.indexOf(m.body.slice(10));
+    if (m.body.startsWith("Playlist: ") && playlist >= 0)
+      p.append(
+        button(m.body, () => (location.hash = "biblioteca/" + playlist)),
+      );
+    else p.append(document.createTextNode(m.body));
+    if (m.track != null) {
+      const i = tracks.findIndex((t) => Number(t.id) === m.track);
+      if (i >= 0)
+        p.append(button("Ouvir " + tracks[i].title, () => choose(i, true)));
+      else p.append("Faixa indisponível nesta página.");
+    }
+    log.append(p);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+async function send(body, track = null) {
+  try {
+    await api("/salas/" + room, { body, track });
+    $("#body").value = "";
+    await read();
+  } catch (error) {
+    report(error);
+  }
+}
+$("#send").onsubmit = (e) => {
+  e.preventDefault();
+  if ($("#body").value.trim()) send($("#body").value);
+};
+$("#share").onclick = () =>
+  current?.id
+    ? send("", Number(current.id))
+    : toast("Escolha uma faixa do catálogo.");
+$("#share-list").onclick = () => send("Playlist: " + selections[collection]);
+setInterval(async () => {
+  if (document.hidden || $("#conversas").hidden) return;
+  try {
+    if (!$("#group").parentElement.open) await refresh();
+    if (room) await read();
+  } catch {
+    last = "";
+  }
+}, 2500);
+$(".skip-content").onclick = (e) => {
+  e.preventDefault();
+  $("#main-content").focus();
+};
+window.addEventListener("hashchange", route);
+route();
+
+// Jam de demonstração. Apenas o identificador e a posição da prévia circulam.
+let jam = null,
+  joined = false,
+  busy = false;
+const playable = tracks.filter((t) => t.src);
+const byId = (id) => playable.find((t) => Number(t.id) === id);
+function resetJam() {
+  if (joined) audio.pause();
+  joined = false;
+  jam = null;
+  $("#toggle").disabled = $("#seek").disabled = false;
+  if ($("#jam")) $("#jam").hidden = true;
+}
+function paintJam(state) {
+  if (!state && joined) {
+    audio.pause();
+    toast("A Jam terminou.");
+  }
+  jam = state;
+  const host = state?.host === me;
+  joined = !!state && (host || joined);
+  for (const selector of ["#toggle", "#seek"])
+    $(selector).disabled = joined && !host;
+  $("#jam").hidden = false;
+  $("#invite").textContent = host
+    ? "Encerrar Jam"
+    : joined
+      ? "Sair da Jam"
+      : state
+        ? "Entrar na Jam"
+        : "Convidar para Jam";
+  $("#advance").hidden = !host;
+  $("#enqueue").hidden = $("#pick").hidden = !joined;
+  $("#queue").textContent = state
+    ? "Fila · " +
+      state.queue.map((id) => byId(id)?.title || "Indisponível").join(" → ")
+    : "";
+  if (!joined) return;
+  const t = byId(state.queue[0]);
+  if (!t) return;
+  if (t !== current) {
+    index = tracks.indexOf(t);
+    select(t);
+  }
+  if (!host && Math.abs(audio.currentTime - state.position) > 1.4)
+    audio.currentTime = state.position;
+  if (state.playing && audio.paused) play();
+  else if (!state.playing && !audio.paused) audio.pause();
+}
+async function command(action, track) {
+  const id = room;
+  const payload = action
+    ? { action, track, position: audio.currentTime, playing: !audio.paused }
+    : undefined;
+  const state = await api("/salas/" + id + "/jam", payload);
+  if (id === room) paintJam(state);
+}
+async function pollJam() {
+  if (!room || busy || !playable.length) return;
+  busy = true;
+  try {
+    if (joined && jam?.host === me)
+      await command(audio.ended ? "next" : "sync");
+    else await command();
+  } finally {
+    busy = false;
+  }
+}
+if ($("#jam")) {
+  for (const t of playable) $("#pick").append(new Option(t.title, t.id));
+  $("#invite").onclick = async () => {
+    try {
+      if (!jam) {
+        await command(
+          "create",
+          Number((current?.id && current.src ? current : playable[0]).id),
+        );
+        await read();
+      } else if (jam.host === me) await command("stop");
+      else {
+        joined = !joined;
+        if (!joined) audio.pause();
+        paintJam(jam);
+      }
+    } catch (e) {
+      report(e);
+    }
+  };
+  $("#enqueue").onclick = () =>
+    command("add", Number($("#pick").value)).catch(report);
+  $("#advance").onclick = () => command("next").catch(report);
+  setInterval(() => {
+    if (joined || !$("#conversas").hidden) pollJam().catch(report);
+  }, 1100);
+}

@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="/css/icons.css"><link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/discos.css">
   <link rel="stylesheet" href="/css/vinil.css">
+  <link rel="stylesheet" href="/css/biblioteca.css">
+  <script defer src="/js/biblioteca.js"></script>
   <script defer src="/js/app.js"></script>
 </head>
 <body class="studio" th:attr="data-me=${listener.id},data-name=${listener.name}">
@@ -22,7 +24,9 @@
     <a th:if="${@environment.matchesProfiles('demo')}" href="#conversas/jam"><i aria-hidden="true" class="i-jam"></i>Jam</a>
   </nav>
   <div class="shelf">
-    <h3>Suas seleções</h3>
+    <h3>Biblioteca</h3>
+    <div id="side-lists"></div>
+    <h3>Seleções da casa</h3>
     <button data-set="0"><i aria-hidden="true" class="i-list-music"></i>À meia-luz</button>
     <button data-set="1"><i aria-hidden="true" class="i-list-music"></i>A dois</button>
     <button data-set="2"><i aria-hidden="true" class="i-list-music"></i>Na estrada</button>
@@ -51,7 +55,7 @@
       <div><h2>À meia-luz</h2><p>Uma seleção para o fim do dia.</p></div>
       <div class="row"><button class="primary" id="listen"><i aria-hidden="true" class="i-play"></i>Ouvir agora</button><button class="secondary" data-set="0"><i aria-hidden="true" class="i-list-music"></i>Ver faixas</button></div>
     </div>
-    <h2>Suas seleções</h2>
+    <h2>Seleções da casa</h2>
     <div id="sets"></div>
   </section>
   <section id="pesquisa" hidden>
@@ -67,8 +71,22 @@
     <button class="secondary" id="continue" hidden>Mais músicas</button>
   </section>
   <section id="biblioteca" hidden>
+    <div id="collection-home">
+      <div class="preview-heading"><h2>Minhas playlists</h2>
+        <button class="secondary" id="create-list"><i class="i-plus" aria-hidden="true"></i>Nova playlist</button>
+      </div>
+      <div id="shelves"></div>
+      <button id="import" class="secondary" hidden>Importar curtidas deste navegador</button>
+    </div>
+    <div id="collection-detail" hidden>
+      <a href="#biblioteca">← Biblioteca</a>
+      <div id="list-hero"></div>
+      <div id="list-actions"></div>
+      <div id="saved-songs"></div>
+    </div>
+    <div id="page-tracks">
     <h2 id="list-title">Todas as faixas</h2>
-    <div class="row"><input type="search" id="filter" aria-label="Filtrar esta página" placeholder="Filtrar por música ou artista"><button class="secondary" id="starred">Curtidas</button></div>
+    <div class="row"><input type="search" id="filter" aria-label="Filtrar esta página" placeholder="Filtrar por música ou artista"></div>
     <div id="tracks">
       <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${previews[track.id]},data-art=${artwork[track.id]},data-album=${track.album?.title}">
         <button class="track"><img alt="" src="/art/disco.svg"><span><b th:text="${track.title}"></b><small th:text="${track.artist.name}"></small></span></button>
@@ -79,6 +97,7 @@
     <div class="row">
       <a th:if="${catalog.page>0}" th:href="|/catalogo?page=${catalog.page - 1}#biblioteca|">Anterior</a>
       <a th:if="${catalog.page+1<catalog.totalPages}" th:href="|/catalogo?page=${catalog.page + 1}#biblioteca|">Próxima</a>
+    </div>
     </div>
   </section>
   <section id="vitrola" hidden>

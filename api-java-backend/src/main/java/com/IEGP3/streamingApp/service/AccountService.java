@@ -1,0 +1,131 @@
+package com.IEGP3.streamingApp.service;
+
+import static com.IEGP3.streamingApp.model.VerificationToken.Purpose.*;
+
+import com.IEGP3.streamingApp.dto.*;
+import com.IEGP3.streamingApp.model.*;
+import com.IEGP3.streamingApp.repository.*;
+import com.IEGP3.streamingApp.security.*;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.time.*;
+import java.util.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(isolation = Isolation.READ_COMMITTED)
+public class AccountService {
+  private final UserRepository users;
+  private final RoleRepository roles;
+  private final RefreshTokenRepository refreshes;
+  private final VerificationTokenRepository tokens;
+  private final PasswordEncoder passwords;
+  private final EmailService mail;
+  private final AccessTokens jwt;
+  private final Attempts attempts;
+  private final String dummy;
+  private final SecureRandom random = new SecureRandom();
+
+  public AccountService(
+      UserRepository users,
+      RoleRepository roles,
+      RefreshTokenRepository refreshes,
+      VerificationTokenRepository tokens,
+      PasswordEncoder passwords,
+      EmailService mail,
+      AccessTokens jwt,
+      Attempts attempts) {
+    this.users = users;
+    this.roles = roles;
+    this.refreshes = refreshes;
+    this.tokens = tokens;
+    this.passwords = passwords;
+    this.mail = mail;
+    this.jwt = jwt;
+    this.attempts = attempts;
+    dummy = passwords.encode(randomToken());
+  }
+
+  private LocalDateTime now() {
+    return LocalDateTime.now(ZoneOffset.UTC);
+  }
+
+  private String randomToken() {
+    byte[] bytes = new byte[32];
+    random.nextBytes(bytes);
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+  }
+
+  private String digest(String raw) {
+    try {
+      return HexFormat.of()
+          .formatHex(
+              MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8)));
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private String encode(String password) {
+    int length = password.codePointCount(0, password.length());
+    if (length < 8 || length > 64 || password.getBytes(StandardCharsets.UTF_8).length > 72)
+      throw Problem.validation("A senha deve ter de 8 a 64 caracteres e até 72 bytes.");
+    return passwords.encode(password);
+  }
+
+  private Problem duplicate() {
+    return new Problem(409, "EMAIL_ALREADY_EXISTS", "Esse e-mail já tem uma conta.");
+  }
+
+  public Account.View register(Account.Register input) {
+    if (users.findByEmail(input.email()).isPresent()) throw duplicate();
+    if (input.handle() != null && users.existsByHandle(input.handle()))
+      throw new Problem(409, "HANDLE_TAKEN", "Esse nome de usuário já está em uso.");
+    User user = new User();
+    user.setEmail(input.email());
+    user.setName(input.name());
+    user.setHandle(input.handle());
+    user.setPasswordHash(encode(input.password()));
+    user.setRole(roles.findByName("USER"));
+    try {
+      users.saveAndFlush(user);
+    } catch (DataIntegrityViolationException ex) {
+      throw duplicate();
+    }
+    send(user, false);
+    return Account.View.of(user);
+  }
+
+  private void send(User user, boolean reset) {
+    String raw = randomToken();
+    var token = new VerificationToken();
+    token.setUser(user);
+    token.setToken(digest(raw));
+    token.setType(reset ? PASSWORD_RESET : EMAIL_VERIFICATION);
+    token.setExpiresAt(reset ? now().plusMinutes(30) : now().plusHours(24));
+    tokens.saveAndFlush(token);
+    mail.send(user.getEmail(), raw, reset);
+  }
+
+  private Problem invalid() {
+    return new Problem(400, "ACCOUNT_TOKEN_INVALID", "Link inválido, expirado ou já utilizado.");
+  }
+
+  // Todas as operações de token bloqueiam primeiro a conta e depois consomem o token.
+  private User consume(String raw, VerificationToken.Purpose purpose) {
+    Long id = tokens.owner(digest(raw), purpose).orElseThrow(this::invalid);
+    User user = users.lockById(id).orElseThrow(this::invalid);
+    var token = tokens.findByTokenAndType(digest(raw), purpose).orElseThrow(this::invalid);
+    if (token.getUsedAt() != null || !token.getExpiresAt().isAfter(now())) throw invalid();
+    token.setUsedAt(now());
+    return user;
+  }
+
+  public void verify(String token) {
+    consume(token, EMAIL_VERIFICATION).setEmailVerifiedAt(now());
+  }
+}

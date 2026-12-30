@@ -152,6 +152,7 @@
       <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
         <p id="preview-note" class="muted"></p>
         <div class="deck-controls">
+          <button type="button" id="deck-add"><i class="i-plus" aria-hidden="true"></i>Playlist</button>
           <button type="button" id="deck-like" aria-pressed="false"><i class="i-heart" aria-hidden="true"></i><span>Curtir</span></button>
           <a href="#conversas/jam" th:if="${@environment.matchesProfiles('demo')}"><i class="i-jam" aria-hidden="true"></i>Jam</a>
         </div>
@@ -193,6 +194,35 @@
       </div>
     </div>
   </section>
+    <dialog class="sheet" id="editor" aria-labelledby="editor-title">
+      <form id="editor-form">
+        <div class="preview-heading"><h2 id="editor-title">Nova playlist</h2>
+          <button aria-label="Cancelar" type="button" data-dismiss><i class="i-x" aria-hidden="true"></i></button>
+        </div>
+        <div id="mock-cover"></div>
+        <label>Nome<input name="title" required maxlength="120" pattern=".*\S.*" autocomplete="off" placeholder="Minha playlist"></label>
+        <label>Descrição<textarea name="description" maxlength="300" rows="2" placeholder="Para ouvir no caminho de casa…"></textarea></label>
+        <label>Cor da playlist<input type="color" name="tint" value="#8b2441"></label>
+        <fieldset><legend>Capa</legend><div id="pictures"></div></fieldset>
+        <small id="attribution"></small>
+        <p role="alert"></p>
+        <button type="submit" class="primary">Salvar playlist</button>
+      </form>
+    </dialog>
+    <dialog class="sheet" id="picker" aria-labelledby="picker-title">
+      <div class="preview-heading"><h2 id="picker-title">Adicionar à playlist</h2>
+        <button aria-label="Cancelar" data-dismiss><i class="i-x" aria-hidden="true"></i></button>
+      </div>
+      <div id="list-choices"></div>
+      <p role="alert"></p>
+    </dialog>
+    <dialog class="sheet" id="deletion" aria-labelledby="delete-title">
+      <h2 id="delete-title">Excluir playlist?</h2>
+      <p>As músicas continuarão no catálogo.</p>
+      <p role="alert"></p>
+      <div class="row"><button class="secondary" data-dismiss>Cancelar</button>
+        <button class="primary" id="confirm-delete">Excluir</button></div>
+    </dialog>
     <dialog id="release" aria-labelledby="release-title">
       <form method="dialog"><button aria-label="Fechar ficha"><i aria-hidden="true" class="i-x"></i></button></form>
       <div class="album"><span class="record"><img alt="" id="stamp"></span><img alt="" id="sleeve"></div>

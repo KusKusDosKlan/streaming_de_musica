@@ -117,10 +117,17 @@ async function renderShelf() {
   const find = el("a", "Buscar músicas");
   find.href = "#pesquisa";
   $("#list-actions").append(listen, find);
+  if (list.id) {
+    $("#list-actions").append(
+      button("Editar", () => editList(list)),
+      button("Excluir", () => deleteList(list)),
+    );
+  }
   if (!items.length)
     $("#saved-songs").textContent = list.id ? "Adicione a primeira música pelo botão +." : "Curta uma música para guardá-la aqui.";
   for (const song of items) {
     const row = songRow(song, () => playQueue(items, song));
+    if (list.id) row.append(orderControls(list, items, song));
     $("#saved-songs").append(row);
   }
 }
@@ -150,4 +157,174 @@ document.addEventListener("DOMContentLoaded", () => {
       migrate.disabled = false;
     }
   };
+});
+
+function addButton(t) {
+  const add = button("", () => pickList(t));
+  add.setAttribute("aria-label", "Adicionar " + t.title + " à playlist");
+  add.append(el("i", null, "i-plus"));
+  add.className = "add-song";
+  return add;
+}
+
+function pickList(t) {
+  const sheet = $("#picker");
+  sheet.querySelector("[role=alert]").textContent = "";
+  $("#picker-title").textContent = "Adicionar à playlist";
+  $("#list-choices").replaceChildren(
+    el("p", t.title + " · " + t.artist),
+    button("+ Nova playlist", () => {
+      sheet.close();
+      editList(null, t);
+    }),
+    ...shelf.lists.map((list) => {
+      const pick = button(list.name, async () => {
+        pick.disabled = true;
+        try {
+          await appendSong(list, t);
+          sheet.close();
+          toast("Adicionada a " + list.name + ".");
+        } catch (e) {
+          sheet.querySelector("[role=alert]").textContent = e.message;
+        } finally {
+          pick.disabled = false;
+        }
+      });
+      pick.prepend(coverFor(list));
+      return pick;
+    }),
+  );
+  sheet.showModal();
+}
+
+async function appendSong(list, song) {
+  const items = await api(library + "/lists/" + list.id);
+  if (items.some((item) => String(item.id) === song.id))
+    throw Error("Essa música já está na playlist.");
+  await saveOrder(list, [...items, song]);
+}
+
+async function saveOrder(list, items) {
+  if (items.length > 250) throw Error("Limite de 250 músicas por playlist.");
+  await api(library + "/lists/" + list.id + "/tracks", {
+    tracks: items.map((t) => Number(t.id)), revision: list.revision,
+  });
+  await refreshShelf();
+}
+
+function orderControls(list, items, song) {
+  const group = el("div", null, "reorder");
+  const at = items.indexOf(song);
+  function move(label, symbol, delta, disabled) {
+    const b = button(symbol, async () => {
+      const changed = items.slice();
+      changed.splice(at, 1);
+      if (delta) changed.splice(at + delta, 0, song);
+      b.disabled = true;
+      try {
+        await saveOrder(list, changed);
+        toast(delta ? "Ordem salva." : "Música removida da playlist.");
+      } catch (e) {
+        report(e);
+        b.disabled = false;
+      }
+    });
+    b.setAttribute("aria-label", label + " " + song.title);
+    b.title = label;
+    b.disabled = disabled;
+    return b;
+  }
+  group.append(
+    move("Subir", "↑", -1, at === 0),
+    move("Descer", "↓", 1, at === items.length - 1),
+    move("Remover", "×", 0, false),
+  );
+  return group;
+}
+
+function editList(list, track) {
+  const sheet = $("#editor");
+  const form = $("#editor-form");
+  const fields = form.elements;
+  const error = sheet.querySelector("[role=alert]");
+  error.textContent = "";
+  $("#editor-title").textContent = list ? "Editar playlist" : "Nova playlist";
+  fields.namedItem("title").value = list?.name || "";
+  fields.description.value = list?.description || "";
+  fields.tint.value = list?.color || "#8b2441";
+  let art = list?.art || null;
+  const choices = [
+    { title: "Usar cor", cover: null },
+    ...["À meia-luz", "Baía azul", "Do lado de cá"].map((title, i) => ({
+      title, cover: "/art/previa-" + i + ".svg",
+    })),
+    ...records,
+  ];
+  function preview() {
+    $("#mock-cover").replaceChildren(coverFor({ id: 1, art, color: fields.tint.value }));
+    $("#attribution").replaceChildren();
+    const record = records.find((r) => r.cover === art);
+    if (record) {
+      const link = el("a", record.author + " · " + record.license);
+      link.href = record.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      $("#attribution").append(link);
+    }
+    all("#pictures button").forEach((b, i) =>
+      b.setAttribute("aria-pressed", choices[i].cover === art));
+  }
+  $("#pictures").replaceChildren(...choices.map((item) => {
+    const b = button("", () => { art = item.cover; preview(); });
+    b.setAttribute("aria-label", item.title);
+    b.append(item.cover ? picture(item.cover) : el("i", null, "i-list-music"));
+    return b;
+  }));
+  fields.tint.oninput = preview;
+  preview();
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const submit = form.querySelector("[type=submit]");
+    submit.disabled = true;
+    try {
+      const id = await api(library + "/lists" + (list ? "/" + list.id : ""), {
+        name: fields.namedItem("title").value.trim(), description: fields.description.value,
+        color: fields.tint.value, art, revision: list?.revision || 0,
+      });
+      sheet.close();
+      await refreshShelf();
+      if (track) await appendSong({ id, revision: 0 }, track);
+      location.hash = "biblioteca/lista-" + (list?.id || id);
+    } catch (e) {
+      if (sheet.open) error.textContent = e.message;
+      else report(e);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  sheet.showModal();
+  fields.namedItem("title").focus();
+}
+
+function deleteList(list) {
+  const dialog = $("#deletion");
+  $("#delete-title").textContent = "Excluir “" + list.name + "”?";
+  dialog.querySelector("[role=alert]").textContent = "";
+  $("#confirm-delete").onclick = async () => {
+    try {
+      await api(library + "/lists/" + list.id + "/delete?revision=" + list.revision, {});
+      dialog.close();
+      location.hash = "biblioteca";
+      await refreshShelf();
+    } catch (e) {
+      dialog.querySelector("[role=alert]").textContent = e.message;
+    }
+  };
+  dialog.showModal();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#create-list").onclick = () => editList(null);
+  $("#deck-add").onclick = () => pickList(current);
+  for (const b of all("[data-dismiss]")) b.onclick = () => b.closest("dialog").close();
 });

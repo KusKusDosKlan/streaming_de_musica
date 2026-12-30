@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Do lado de cá · Caio Torres</title>
+  <rect width="400" height="400" fill="#282023"/>
+  <rect x="50" y="74" width="300" height="262" rx="94" transform="rotate(0 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="57" y="81" width="286" height="248" rx="90" transform="rotate(5 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="64" y="88" width="272" height="234" rx="86" transform="rotate(10 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="71" y="95" width="258" height="220" rx="82" transform="rotate(15 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="78" y="102" width="244" height="206" rx="78" transform="rotate(20 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="85" y="109" width="230" height="192" rx="74" transform="rotate(25 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="92" y="116" width="216" height="178" rx="70" transform="rotate(30 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="99" y="123" width="202" height="164" rx="66" transform="rotate(35 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="106" y="130" width="188" height="150" rx="62" transform="rotate(40 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="113" y="137" width="174" height="136" rx="58" transform="rotate(45 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="120" y="144" width="160" height="122" rx="54" transform="rotate(50 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="127" y="151" width="146" height="108" rx="50" transform="rotate(55 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="134" y="158" width="132" height="94" rx="46" transform="rotate(60 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="141" y="165" width="118" height="80" rx="42" transform="rotate(65 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="148" y="172" width="104" height="66" rx="38" transform="rotate(70 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="155" y="179" width="90" height="52" rx="34" transform="rotate(75 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <rect x="162" y="186" width="76" height="38" rx="30" transform="rotate(80 200 200)" fill="none" stroke="#db964f" stroke-width="4"/>
+  <g text-anchor="middle" fill="#ffe9bc">
+    <text x="200" y="84" font-family="Georgia,serif" font-size="42">Do lado de cá</text>
+    <text x="200" y="352" font-family="sans-serif" font-size="15" letter-spacing="5">CAIO TORRES</text>
+  </g>
+</svg>

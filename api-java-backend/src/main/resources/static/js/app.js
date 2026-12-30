@@ -122,7 +122,7 @@ const records = [
 const tracks = all("#tracks article").map((row, i) => ({
   ...row.dataset,
   row,
-  art: mark,
+  art: row.dataset.art || (row.dataset.demo != null ? "/art/previa-" + row.dataset.demo + ".svg" : mark),
   src:
     row.dataset.demo != null ? "/preview/" + row.dataset.demo + ".mp3" : null,
 }));

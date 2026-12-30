@@ -68,7 +68,7 @@
     <h2 id="list-title">Todas as faixas</h2>
     <div class="row"><input type="search" id="filter" aria-label="Filtrar esta página" placeholder="Filtrar por música ou artista"><button class="secondary" id="starred">Curtidas</button></div>
     <div id="tracks">
-      <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${previews[track.id]}">
+      <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${previews[track.id]},data-art=${artwork[track.id]},data-album=${track.album?.title}">
         <button class="track"><img alt="" src="/art/disco.svg"><span><b th:text="${track.title}"></b><small th:text="${track.artist.name}"></small></span></button>
         <button class="like" aria-label="Curtir"><i aria-hidden="true" class="i-heart"></i></button>
       </article>
@@ -99,22 +99,31 @@
             <circle cx="58" cy="64" r="31" stroke-width="2"/>
           </g>
           <g class="needle">
-            <g fill="url(#polish)">
-              <rect x="53" y="15" width="10" height="207" rx="4"/>
-              <path d="M53 218 Q53 232 42 247 L21 274 L29 280 L51 252 Q63 237 63 218Z"/>
-              <rect x="39" width="38" height="33" rx="5"/>
-              <rect x="45" y="41" width="26" height="54" rx="6"/>
-            </g>
-            <path d="M39 6h38M39 9h38M39 24h38M39 27h38M45 88h26" stroke="#231b1a" stroke-width="2"/>
-            <circle cx="58" cy="64" r="18" stroke="url(#polish)" stroke-width="4" fill="url(#pivot)"/>
-            <circle cx="58" cy="64" r="6" fill="url(#polish)"/>
-            <g transform="translate(26 276) rotate(34)">
-              <rect x="-6" y="-15" width="12" height="18" rx="3" fill="#171416"/>
-              <path d="M8 5h34v4H8" fill="url(#polish)"/>
-              <rect x="-12" width="24" height="44" rx="4" fill="#191619" stroke="#bc946e" stroke-width="1.5"/>
-              <rect x="-10" y="29" width="20" height="12" rx="1" fill="#a32642"/>
-              <path d="M-6 7h12M-6 11h12M-6 15h12" stroke="#be9674" stroke-width="2"/>
-              <circle cy="22" r="2" fill="#ffeacc"/>
+            <rect x="51" y="5" width="14" height="90" rx="5" fill="url(#polish)"/>
+            <rect x="34" y="0" width="48" height="34" rx="6" fill="url(#polish)" stroke="#282125"/>
+            <path d="M35 6h46M35 9h46M35 12h46M35 24h46M35 27h46" stroke="#211d1d" opacity=".72"/>
+            <rect x="36" y="17" width="44" height="5" rx="2" fill="#1b1819"/>
+            <path d="M39 17v3m6-3v3m6-3v3m7-3v5m7-5v3m6-3v3m6-3v3" stroke="#fbdfb7"/>
+            <path d="M58 80V200 Q58 226 44 244 L24 271" fill="none" stroke="#191618" stroke-width="12"/>
+            <path d="M58 80V200 Q58 226 44 244 L24 271" stroke="url(#polish)" stroke-width="10" fill="none"/>
+            <path d="M56 85V200 Q56 226 42 243 L22 270" fill="none" stroke="#fff5df" stroke-width="1.5"/>
+            <rect x="45" y="38" width="26" height="68" rx="6" fill="url(#polish)"/>
+            <path d="M46 92h24M46 98h24" stroke="#47322d" stroke-width="3"/>
+            <circle cx="58" cy="64" r="20" stroke="url(#polish)" stroke-width="4" fill="url(#pivot)"/>
+            <circle cx="58" cy="64" r="9" fill="url(#polish)"/>
+            <path d="M54 68l8-8" stroke="#392a24" stroke-width="2"/>
+            <g transform="translate(24 270) rotate(36)">
+              <rect x="-7" y="-10" width="14" height="20" rx="2" fill="url(#polish)"/>
+              <path d="M-7 -6H7M-7 -3H7M-7 0H7" stroke="#252429"/>
+              <path d="M9 9Q20 8 31 1L46 1" stroke="#171416" stroke-width="6" fill="none"/>
+              <path d="M9 8Q20 7 31 0L46 0" stroke="#efd1ad" stroke-width="2" fill="none"/>
+              <path d="M-9 4H9L14 14V42H-14V14Z" fill="url(#pivot)" stroke="#ccaa88"/>
+              <path d="M-9 10H9M-10 14H10M-10 18H10" stroke="#080708" stroke-width="2"/>
+              <circle cx="-7" cy="24" r="2.5" fill="url(#polish)"/>
+              <circle cx="7" cy="24" r="2.5" fill="url(#polish)"/>
+              <path d="M-11 31H11V42L5 47H-5L-11 42Z" fill="#9f183a" stroke="#ea735b"/>
+              <path d="M-4 35L0 40L4 35" stroke="#f8d7ac" fill="none"/>
+              <path d="M0 45V51" stroke="#ecd7bf" stroke-width="1.5"/>
             </g>
           </g>
         </svg>

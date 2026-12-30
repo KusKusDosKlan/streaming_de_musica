@@ -44,6 +44,17 @@ public class TrackService {
     return result;
   }
 
+  public java.util.Map<Long, String> artwork(Results<TrackResponseDTO> list) {
+    var ids = list.items().stream().map(TrackResponseDTO::id).toList();
+    var result = new java.util.HashMap<Long, String>();
+    for (Track t : tracks.findAllById(ids)) {
+      String cover = t.getAlbum() == null ? null : t.getAlbum().getCoverUrl();
+      if (cover != null && cover.matches("/art/(capas/)?[a-zA-Z0-9_-]+[.](webp|png|jpe?g|svg)"))
+        result.put(t.getId(), cover);
+    }
+    return result;
+  }
+
   private long valid(long id) {
     if (id < 1) throw new Problem(400, "INVALID_ID", "Use um identificador positivo.");
     return id;

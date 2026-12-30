@@ -79,3 +79,33 @@
   .studio #covers button { flex-basis: min(63%, 234px); }
   .studio #covers { scroll-snap-type: x mandatory; }
 }
+/* Os reflexos ficam com a luz da sala. A prensagem e o selo giram juntos. */
+.studio .plinth .record {
+  background: var(--bands), var(--cuts), #17161a;
+  animation-duration: 1.8s;
+}
+.plinth .record::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent, #fff3 10%, #ffe7cb55 12%, transparent 22%, #0007 37%, transparent 48%, #ffead036 60%, #f5f6ff55 62%, transparent 71%, #0009 86%, transparent);
+  mask: radial-gradient(closest-side, transparent 37%, black 38%);
+  animation: spin 1.8s linear infinite reverse paused;
+}
+.playing .plinth .record::before { animation-play-state: running; }
+.plinth .record #label {
+  object-fit: cover;
+  padding: 0;
+  width: 36%;
+  box-shadow: 0 0 0 2px #393235, 0 0 0 5px #100e10;
+}
+.plinth .record:after {
+  background: radial-gradient(circle at 38% 29%, #fff, #b4a198 42%, #312d2f 78%);
+  box-shadow: 0 1px 0 2px #171216, 1px 4px 6px #000a;
+}
+.studio .needle { transform: translateY(-4px) rotate(-10deg); }
+.studio.playing .needle { transform: rotate(var(--angle, 21deg)); }
+@media (prefers-reduced-motion: reduce) {
+  .plinth .record::before { animation: none; }
+}

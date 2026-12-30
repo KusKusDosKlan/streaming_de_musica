@@ -166,15 +166,6 @@
 #covers small {
   font-weight: 400;
 }
-#covers img {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 6px;
-  box-shadow: 0 9px 16px var(--shadow);
-}
-#covers button:hover img {
-  transform: translateY(-4px);
-}
 #release {
   color: var(--paper);
   background: var(--rack);
@@ -383,14 +374,6 @@
   .studio #send .row:last-child {
     flex-direction: column;
     align-items: start;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #covers button:hover img {
-    transform: none;
-  }
-  #covers img {
-    transition: none;
   }
 }
 :root {

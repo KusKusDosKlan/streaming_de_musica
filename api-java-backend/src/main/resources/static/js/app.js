@@ -4,7 +4,7 @@ const all = (selector) => [...document.querySelectorAll(selector)];
 const me = Number(document.body.dataset.me);
 const person = document.body.dataset.name;
 const audio = $("#audio");
-const art = (n) => "/art/art" + n + ".jpg";
+const mark = "/art/disco.svg";
 const selections = [
   "À meia-luz",
   "A dois",
@@ -16,11 +16,113 @@ const selections = [
   "Depois das onze",
   "Só nós dois",
 ];
-const coverIds = [4, 8, 6, 5, 2, 4, 5, 6, 8];
+// Fichas visuais, separadas das faixas autorais disponíveis para reprodução.
+const records = [
+  {
+    title: "Margem",
+    artist: "Adriana Calcanhotto",
+    genre: "MPB",
+    cover: "/art/capas/margem.webp",
+    author: "Murilo Avesso",
+    license: "CC0 1.0",
+    url: "https://commons.wikimedia.org/wiki/File:Adriana_Calcanhotto_Margem.png",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+  },
+  {
+    title: "Jazz Sabbath",
+    artist: "Jazz Sabbath",
+    genre: "Jazz",
+    cover: "/art/capas/jazz-sabbath.webp",
+    author: "HovenBlackstock",
+    license: "CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:JazzSabbathCover.jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    title: "Episodes",
+    artist: "Karcius",
+    genre: "Rock",
+    cover: "/art/capas/episodes.webp",
+    author: "Patricia Nadeau e David Lavigne / Sylvain.Auclair",
+    license: "CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:KarciusEPISODEScover3000x3000.jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    title: "What We Bring",
+    artist: "Ben Wendel",
+    genre: "Jazz",
+    cover: "/art/capas/what-we-bring.webp",
+    author: "Ben Wendel",
+    license: "CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:What_We_Bring_Album_Cover.jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    title: "Manifesto Musical",
+    artist: "Henrique e Juliano",
+    genre: "Sertanejo",
+    cover: "/art/capas/manifesto.webp",
+    author: "Henrique e Juliano",
+    license: "CC BY 3.0",
+    url: "https://commons.wikimedia.org/wiki/File:Manifesto_Musical_(Álbum_Capa).jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+  },
+  {
+    title: "1,000 Hours",
+    artist: "Green Day",
+    genre: "Punk",
+    cover: "/art/capas/hours.webp",
+    author: "Green Day",
+    license: "Domínio público",
+    url: "https://commons.wikimedia.org/wiki/File:1,000_Hours_Cover.jpg",
+    licenseUrl: null,
+  },
+  {
+    title: "The First Day",
+    artist: "Karcius",
+    genre: "Rock",
+    cover: "/art/capas/first-day.webp",
+    author: "Michael Cloutier",
+    license: "CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:KarciusTFDcover3000x3000.jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    title: "Ghosts V: Together",
+    artist: "Nine Inch Nails",
+    genre: "Ambient",
+    cover: "/art/capas/ghosts.webp",
+    author: "The Null Corporation",
+    license: "Domínio público",
+    url: "https://commons.wikimedia.org/wiki/File:Ghosts_V_Together_(album_cover).jpg",
+    licenseUrl: null,
+  },
+  {
+    title: "Keep the Blue",
+    artist: "Justin Chart",
+    genre: "Jazz",
+    cover: "/art/capas/keep.webp",
+    author: "BBWritersInc",
+    license: "CC0 1.0",
+    url: "https://commons.wikimedia.org/wiki/File:Justin_Chart_-_Keep_the_Blue_album_cover.jpg",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+  },
+  {
+    title: "Belgrave",
+    artist: "Belgrave",
+    genre: "Rock",
+    cover: "/art/capas/belgrave.webp",
+    author: "Belgrave",
+    license: "CC BY-SA 3.0",
+    url: "https://commons.wikimedia.org/wiki/File:Front_Final.jpg",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+  },
+];
 const tracks = all("#tracks article").map((row, i) => ({
   ...row.dataset,
   row,
-  art: art([1, 3, 7][i % 3]),
+  art: mark,
   src:
     row.dataset.demo != null ? "/preview/" + row.dataset.demo + ".mp3" : null,
 }));
@@ -71,9 +173,12 @@ function route() {
   };
   const active = Object.hasOwn(titles, section) ? section : "inicio";
   for (const panel of all("main>section")) panel.hidden = panel.id !== active;
-  $("#greeting").textContent = titles[active];
+  const jamView = location.hash === "#conversas/jam";
+  $("#jam-tip").hidden = !jamView;
+  $("#greeting").textContent = jamView ? "Jam" : titles[active];
   all("nav a").forEach((a) => {
-    if (a.hash === "#" + active) a.setAttribute("aria-current", "page");
+    if (a.hash === (jamView ? "#conversas/jam" : "#" + active))
+      a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   if (active === "biblioteca") {
@@ -109,12 +214,89 @@ $("#starred").onclick = () => {
 };
 for (const btn of all("[data-set]"))
   btn.onclick = () => (location.hash = "biblioteca/" + btn.dataset.set);
-for (let i = 4; i < 9; i++) {
-  const b = button(null, () => (location.hash = "biblioteca/" + i));
-  const album = el("span", null, "album");
-  album.append(el("span", null, "record"), picture(art(coverIds[i])));
-  b.append(album, el("span", selections[i]));
-  $("#covers").append(b);
+const release = $("#release");
+function showRecord(item) {
+  $("#sleeve").src = item.cover;
+  $("#release-title").textContent = item.title;
+  $("#performer").textContent = item.artist;
+  $("#genre").textContent = item.genre;
+  const source = el("a", "Wikimedia Commons");
+  source.href = item.url;
+  source.target = "_blank";
+  source.rel = "noopener noreferrer";
+  const rights = item.licenseUrl
+    ? el("a", item.license)
+    : el("span", item.license);
+  if (item.licenseUrl) {
+    rights.href = item.licenseUrl;
+    rights.target = "_blank";
+    rights.rel = "noopener noreferrer";
+  }
+  $(".credit").replaceChildren(
+    "Capa de " + item.author + ". ",
+    rights,
+    ". Imagem redimensionada. ",
+    source,
+  );
+  release.showModal();
+}
+const normalize = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+    .trim();
+let genre = "Todos";
+let expanded = false;
+$("#more").onclick = () => {
+  expanded = !expanded;
+  discover();
+};
+function discover() {
+  const q = normalize($("#search").value);
+  const chosen = records.filter(
+    (r) =>
+      (genre === "Todos" || r.genre === genre) &&
+      normalize(r.title + " " + r.artist).includes(q),
+  );
+  $("#covers").replaceChildren();
+  $("#more").hidden = chosen.length <= 5 || !!q || genre !== "Todos";
+  $("#more").textContent = expanded ? "Mostrar menos" : "Ver todos";
+  $("#more").setAttribute("aria-expanded", expanded);
+  for (const item of chosen.slice(
+    0,
+    expanded || q || genre !== "Todos" ? chosen.length : 5,
+  )) {
+    const b = button("", () => showRecord(item));
+    b.append(
+      picture(item.cover),
+      el("b", item.title),
+      el("small", item.artist),
+    );
+    $("#covers").append(b);
+  }
+  $("#no-sleeves").hidden = !!chosen.length;
+  for (const b of all("#genres button"))
+    b.setAttribute("aria-pressed", b.textContent === genre);
+  for (const b of all("#quick button"))
+    b.hidden = !normalize(
+      b.textContent + " " + b.querySelector("small").textContent,
+    ).includes(q);
+  $("#quick-empty").hidden =
+    !tracks.length || !!$("#quick button:not([hidden])");
+}
+for (const name of ["Todos", ...new Set(records.map((r) => r.genre))]) {
+  const b = button(name, () => {
+    genre = name;
+    discover();
+  });
+  $("#genres").append(b);
+}
+$("#search").addEventListener("input", discover);
+for (const [i, name] of selections.entries()) {
+  const b = button(name, () => (location.hash = "biblioteca/" + i));
+  b.prepend(el("i", null, "i-list-music"));
+  $("#sets").append(b);
 }
 tracks.forEach((t, i) => {
   t.row.querySelector("img").src = t.art;
@@ -128,16 +310,17 @@ tracks.forEach((t, i) => {
     } catch {}
     filter();
   };
-  if (i >= 3) return;
+  if (i >= 6) return;
   const quick = button(null, () => choose(i, true));
   const name = el("span", t.title);
   name.append(el("small", t.artist));
-  quick.append(picture(t.art), name);
+  quick.append(picture(t.art), name, el("i", null, "i-play"));
   $("#quick").append(quick);
 });
 if (!tracks.length)
   $("#quick").textContent = "O catálogo está vazio. Abra um áudio na vitrola.";
 
+discover();
 function time(seconds) {
   const n = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
   return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
@@ -171,6 +354,7 @@ function select(t) {
   if (t.src) audio.src = t.src;
   else audio.removeAttribute("src");
   audio.load();
+  document.body.dataset.track = t.demo ?? "local";
   $("#current img").src = $("#label").src = t.art;
   $("#large-title").textContent = $("#current b").textContent = t.title;
   $("#large-artist").textContent = $("#current small").textContent = t.artist;
@@ -220,7 +404,7 @@ $("#local").onchange = (e) => {
   select({
     title: file.name,
     artist: "Neste dispositivo",
-    art: art(0),
+    art: mark,
     src: localUrl,
   });
   play();
@@ -362,7 +546,9 @@ function enter(r) {
   if ($("#jam")) pollJam().catch(report);
   $("#send").hidden = false;
   $("#body").value = "";
-  $("#body").focus();
+  $("#body").focus({ preventScroll: true });
+  if (matchMedia("(max-width:720px)").matches)
+    $(".thread").scrollIntoView({ block: "start" });
   read().catch(report);
 }
 async function read() {
@@ -418,6 +604,10 @@ setInterval(async () => {
     last = "";
   }
 }, 2500);
+$(".skip-content").onclick = (e) => {
+  e.preventDefault();
+  $("#main-content").focus();
+};
 window.addEventListener("hashchange", route);
 route();
 

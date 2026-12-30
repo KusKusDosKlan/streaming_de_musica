@@ -1,0 +1,395 @@
+/* Hallmark 2.0 | shape: app screen | theme: Vinil (custom) | source: catálogo web */
+/* As capas levam à ficha do lançamento. A prévia e a fila têm controles próprios. */
+:root {
+  --studio: #100f11;
+  --rack: #19181b;
+  --chrome: #322c2e;
+  --rose: #ef9c84;
+  --record-field: linear-gradient(
+    165deg,
+    #421727 0,
+    #21161d 240px,
+    #100f11 570px
+  );
+  --veil: #060307d9;
+}
+.studio {
+  background: var(--record-field) no-repeat var(--studio);
+  min-height: 100svh;
+}
+.studio .skip-content:focus-visible {
+  clip-path: none;
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: var(--panel);
+  z-index: 9;
+  width: auto !important;
+  height: auto !important;
+  padding: 12px;
+}
+.studio aside {
+  background: var(--studio);
+  padding: 22px 13px;
+  border-color: var(--chrome);
+}
+.studio .brand {
+  margin-bottom: 24px;
+}
+.studio .brand img {
+  width: 46px;
+}
+.studio aside nav a {
+  border-radius: 7px;
+  font-size: 15px;
+}
+.studio .shelf {
+  border-color: var(--chrome);
+  margin: 19px 6px;
+  padding-top: 20px;
+}
+.studio .shelf h3 {
+  font-size: 16px;
+  color: var(--paper);
+}
+.studio .shelf button {
+  font-weight: 400;
+  gap: 12px;
+}
+.studio .shelf i {
+  width: 22px;
+}
+.studio .content {
+  max-width: 1710px;
+  scroll-margin-bottom: 140px;
+}
+.studio header {
+  margin-bottom: 18px;
+}
+.studio h1,
+.studio h2 {
+  font-family: var(--type);
+  letter-spacing: -0.035em;
+}
+.studio h1 {
+  font-size: 32px;
+}
+.studio h2 {
+  font-size: 23px;
+}
+.studio .discover,
+.preview-heading,
+.finder {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.discover,
+.preview-heading {
+  justify-content: space-between;
+}
+.discover .secondary {
+  background: var(--paper);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.discover .secondary i {
+  filter: brightness(0);
+}
+.finder {
+  position: relative;
+  width: min(100%, 540px);
+}
+.finder svg {
+  position: absolute;
+  left: 16px;
+  color: var(--ash);
+}
+.finder #search {
+  width: 100%;
+  padding: 10px 18px 10px 46px;
+  border: 1px solid var(--field);
+  border-radius: 30px;
+  background: var(--rack);
+}
+.preview-heading {
+  margin: 20px 0 12px;
+}
+.preview-heading a,
+.preview-heading button {
+  font-size: 14px;
+  color: var(--copper);
+  min-height: 36px;
+  white-space: nowrap;
+}
+#genres {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+#genres button {
+  padding: 7px 16px;
+  background: var(--chrome);
+  border-radius: 30px;
+  font-size: 14px;
+  min-height: 36px;
+}
+#genres button:hover,
+#sets button:hover {
+  background: var(--line);
+}
+#genres button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+.studio #covers {
+  gap: clamp(12px, 1.65vw, 28px);
+}
+.studio #covers button {
+  align-self: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#covers b,
+#covers small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#covers b {
+  font-size: 16px;
+  margin-top: 10px;
+}
+#covers small {
+  font-weight: 400;
+}
+#covers img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow: 0 9px 16px var(--shadow);
+}
+#covers button:hover img {
+  transform: translateY(-4px);
+}
+#release {
+  color: var(--paper);
+  background: var(--rack);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 30px;
+  width: min(92vw, 440px);
+  max-height: 92svh;
+}
+#release::backdrop {
+  background: var(--veil);
+}
+#release form {
+  text-align: right;
+}
+#release form button {
+  justify-content: center;
+  width: 44px;
+}
+#release .album {
+  margin: 0 auto 24px;
+}
+#release .record {
+  animation: none;
+}
+#release h2 {
+  font-size: 27px;
+}
+#genre {
+  color: var(--copper);
+}
+#release p {
+  margin-top: 8px;
+}
+.credit {
+  padding-top: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.studio #quick button {
+  background: var(--rack);
+  border-radius: 7px;
+  min-width: 0;
+  padding: 9px 14px;
+  gap: 14px;
+}
+.studio #quick img {
+  border: 0;
+  width: 44px;
+  height: 44px;
+}
+#quick button:hover {
+  background: var(--chrome);
+}
+#quick i {
+  margin-left: auto;
+}
+#quick button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio .feature {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel);
+  border-radius: 10px;
+  margin-top: 25px;
+  padding: 20px 26px;
+  color: var(--paper);
+}
+.studio .feature p {
+  font-size: 15px;
+  margin: 4px 0 0;
+  color: var(--ash);
+}
+.studio .feature h2 {
+  font-family: var(--display);
+  font-size: 30px;
+}
+#sets {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#sets button {
+  font-size: 14px;
+  padding: 8px 14px;
+  background: var(--rack);
+  border-radius: 6px;
+}
+#jam-tip {
+  padding: 12px 18px;
+  background: var(--plum);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+#jam button {
+  min-height: 38px;
+}
+#jam #invite {
+  padding: 7px 12px;
+  color: var(--paper);
+  background: var(--wine);
+  border-radius: 22px;
+}
+.studio footer {
+  background: var(--rack);
+  border-color: var(--chrome);
+}
+.studio #current img {
+  border: 0;
+}
+.studio .primary {
+  background: var(--copper);
+  color: var(--ink);
+}
+.studio .primary:hover {
+  background: var(--paper);
+}
+.studio .primary i {
+  filter: brightness(0);
+}
+.studio #seek {
+  accent-color: var(--copper);
+}
+.studio :focus-visible {
+  scroll-margin-block: 28px 180px;
+}
+@media (max-width: 940px) {
+  .studio aside {
+    padding: 0;
+  }
+  .studio nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .studio aside nav a {
+    font-size: 12px;
+    border-radius: 0;
+    gap: 4px;
+  }
+}
+@media (max-width: 720px) {
+  .studio h1 {
+    font-size: 25px;
+  }
+  .studio h2 {
+    font-size: 21px;
+  }
+  .studio #covers {
+    display: flex;
+    overflow-x: auto;
+    padding: 5px 3px 12px;
+    scroll-snap-type: x proximity;
+  }
+  .studio #covers button {
+    flex: 0 0 min(45%, 182px);
+    scroll-snap-align: start;
+  }
+  .studio .feature {
+    flex-direction: column;
+    align-items: start;
+    padding: 18px;
+  }
+  .studio .feature .row {
+    width: 100%;
+  }
+  .discover .secondary {
+    display: none;
+  }
+  #genres {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px;
+    margin-bottom: 8px;
+  }
+  #genres button {
+    white-space: nowrap;
+  }
+  .studio .preview-heading {
+    gap: 6px;
+  }
+  .studio .preview-heading a,
+  .preview-heading button {
+    font-size: 13px;
+  }
+  .studio aside nav a {
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+  .studio #jam .row {
+    gap: 6px;
+  }
+  .studio .thread {
+    height: auto;
+    min-height: 0;
+    padding: 14px;
+  }
+  .studio #history {
+    flex: none;
+    max-height: 36svh;
+    min-height: 100px;
+  }
+  .studio .chat .row {
+    gap: 6px;
+  }
+  .studio #send .row:last-child {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #covers button:hover img {
+    transform: none;
+  }
+  #covers img {
+    transition: none;
+  }
+}

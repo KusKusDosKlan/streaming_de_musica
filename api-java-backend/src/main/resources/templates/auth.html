@@ -30,8 +30,6 @@
       <p class="muted" th:if="${otp}"><span th:text="${recovery?'Se houver uma conta, enviaremos um código para':'Enviamos um código para'}"></span> <strong th:text="${destination}"></strong>.</p>
       <p class="notice" role="status" th:if="${otp and param.novo!=null}">Use apenas o código mais recente.</p>
       <div role="alert" class="notice" th:if="${problem}" th:text="${problem}"></div>
-      <p class="muted" th:if="${otp}"><span th:text="${recovery?'Se houver uma conta, enviaremos um código para':'Enviamos um código para'}"></span> <strong th:text="${destination}"></strong>.</p>
-      <p class="notice" role="status" th:if="${otp and param.novo!=null}">Use apenas o código mais recente.</p>
       <div role="alert" class="notice" th:if="${param.erro!=null}">Confira o e-mail e a senha e confirme sua conta. Após várias tentativas, aguarde um minuto.</div>
       <div role="status" class="notice" th:if="${param.confirme!=null or param.enviado!=null}">
         <span th:text="${param.confirme!=null?'Enviamos o link de confirmação.':'Se a conta existir, você receberá um link.'}"></span>

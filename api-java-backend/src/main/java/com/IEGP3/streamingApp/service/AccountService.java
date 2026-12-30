@@ -82,6 +82,12 @@ public class AccountService {
   }
 
   public Account.View register(Account.Register input) {
+    User user = create(input);
+    send(user, false);
+    return Account.View.of(user);
+  }
+
+  private User create(Account.Register input) {
     if (users.findByEmail(input.email()).isPresent()) throw duplicate();
     if (input.handle() != null && users.existsByHandle(input.handle()))
       throw new Problem(409, "HANDLE_TAKEN", "Esse nome de usuário já está em uso.");
@@ -96,8 +102,7 @@ public class AccountService {
     } catch (DataIntegrityViolationException ex) {
       throw duplicate();
     }
-    send(user, false);
-    return Account.View.of(user);
+    return user;
   }
 
   private void send(User user, boolean reset) {
@@ -134,6 +139,84 @@ public class AccountService {
     }
   }
 
+  public String registerWeb(Account.Register input, String ip) {
+    // Permite retomar um cadastro interrompido sem substituir a senha nem o perfil.
+    var existing = users.findByEmail(input.email());
+    if (existing.isPresent()
+        && existing.get().getEmailVerifiedAt() == null
+        && passwords.matches(input.password(), existing.get().getPasswordHash()))
+      return requestCode(input.email(), false, ip);
+    User user = create(input);
+    attempts.email(user.getEmail(), ip);
+    return issueCode(user, EMAIL_VERIFICATION);
+  }
+
+  public String requestCode(String email, boolean reset, String ip) {
+    attempts.email(email, ip);
+    var candidate = users.findByEmail(email);
+    if (candidate.isEmpty()) return randomToken();
+    User user = users.lockById(candidate.get().getId()).orElseThrow();
+    if (!reset && user.getEmailVerifiedAt() != null) return randomToken();
+    try {
+      return issueCode(user, reset ? PASSWORD_RESET : EMAIL_VERIFICATION);
+    } catch (Problem error) {
+      if (error.status != 503) throw error;
+      // A resposta pública é a mesma para endereços cadastrados e desconhecidos.
+      org.springframework.transaction.interceptor.TransactionAspectSupport
+          .currentTransactionStatus()
+          .setRollbackOnly();
+      org.slf4j.LoggerFactory.getLogger(AccountService.class)
+          .warn("Falha no envio de código. Confira o SMTP.");
+      return randomToken();
+    }
+  }
+
+  private String issueCode(User user, VerificationToken.Purpose purpose) {
+    tokens.findByUserAndTypeAndUsedAtIsNull(user, purpose).forEach(t -> t.setUsedAt(now()));
+    String challenge = randomToken();
+    String code = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
+    var token = new VerificationToken();
+    token.setToken(digest(challenge));
+    token.setCodeHash(passwords.encode(code));
+    token.setUser(user);
+    token.setType(purpose);
+    token.setExpiresAt(now().plusMinutes(10));
+    tokens.saveAndFlush(token);
+    mail.sendCode(user.getEmail(), code, purpose == PASSWORD_RESET);
+    return challenge;
+  }
+
+  // O identificador aleatório vive somente na sessão que pediu o código.
+  // Devolver false, em vez de lançar uma exceção, confirma a contagem de erros no banco.
+  public boolean checkCode(String challenge, String code, boolean reset) {
+    if (challenge == null || code == null || !code.matches("[0-9]{6}")) return false;
+    var purpose = reset ? PASSWORD_RESET : EMAIL_VERIFICATION;
+    String hash = digest(challenge);
+    var owner = tokens.owner(hash, purpose);
+    if (owner.isEmpty()) return false;
+    User user = users.lockById(owner.get()).orElseThrow();
+    var entry = tokens.findByTokenAndType(hash, purpose).orElse(null);
+    if (entry == null
+        || entry.getCodeHash() == null
+        || entry.getUsedAt() != null
+        || !entry.getExpiresAt().isAfter(now())
+        || entry.getFailures() >= 5) return false;
+    if (!passwords.matches(code, entry.getCodeHash())) {
+      entry.fail();
+      if (entry.getFailures() >= 5) entry.setUsedAt(now());
+      return false;
+    }
+    entry.setCodeHash(null);
+    if (!reset) {
+      entry.setUsedAt(now());
+      user.setEmailVerifiedAt(now());
+    } else {
+      // Após confirmar o código, a sessão pode trocar a senha uma única vez.
+      entry.setExpiresAt(now().plusMinutes(5));
+    }
+    return true;
+  }
+
   private Problem invalid() {
     return new Problem(400, "ACCOUNT_TOKEN_INVALID", "Link inválido, expirado ou já utilizado.");
   }
@@ -143,7 +226,9 @@ public class AccountService {
     Long id = tokens.owner(digest(raw), purpose).orElseThrow(this::invalid);
     User user = users.lockById(id).orElseThrow(this::invalid);
     var token = tokens.findByTokenAndType(digest(raw), purpose).orElseThrow(this::invalid);
-    if (token.getUsedAt() != null || !token.getExpiresAt().isAfter(now())) throw invalid();
+    if (token.getCodeHash() != null
+        || token.getUsedAt() != null
+        || !token.getExpiresAt().isAfter(now())) throw invalid();
     token.setUsedAt(now());
     return user;
   }

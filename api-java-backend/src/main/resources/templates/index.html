@@ -82,19 +82,48 @@
     <div class="deck">
       <div class="plinth">
         <div class="record"><img id="label" src="/art/disco.svg" alt=""></div>
-        <svg class="arm" viewBox="0 0 100 330" aria-hidden="true">
-          <defs><linearGradient id="metal"><stop stop-color="#6f4a39"/><stop offset=".34" stop-color="#ffe4b6"/><stop offset=".7" stop-color="#bf805e"/><stop offset="1" stop-color="#44271f"/></linearGradient></defs>
-          <circle cx="50" cy="50" r="44" fill="#180f11" stroke="url(#metal)" stroke-width="4"/>
-          <g class="needle" fill="url(#metal)">
-            <rect x="34" y="4" width="32" height="55" rx="5"/>
-            <circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="12" fill="#251819"/>
-            <path d="M44 68H56V217Q56 230 49 245L26 287 15 281 39 236Q44 227 44 217Z"/>
-            <path d="M10 271L42 287 22 324 0 315Z" stroke="#341c15" stroke-width="3"/>
+        <svg class="arm" viewBox="0 0 120 340" aria-hidden="true">
+          <defs>
+            <linearGradient id="polish">
+              <stop stop-color="#553827"/><stop offset=".12" stop-color="#bf9570"/><stop offset=".27" stop-color="#ffebc7"/>
+              <stop offset=".44" stop-color="#c1a286"/><stop offset=".67" stop-color="#674739"/><stop offset=".84" stop-color="#e8bc93"/><stop offset="1" stop-color="#754b34"/>
+            </linearGradient>
+            <radialGradient id="pivot" cx=".3" cy=".25" r=".78">
+              <stop stop-color="#695851"/><stop offset=".55" stop-color="#292429"/><stop offset=".92" stop-color="#110e11"/><stop offset="1" stop-color="#3f3532"/>
+            </radialGradient>
+          </defs>
+          <g stroke="url(#polish)" fill="url(#pivot)">
+            <circle cx="58" cy="64" r="44" stroke-width="2"/>
+            <circle cx="58" cy="64" r="39" stroke-dasharray="1 5" stroke-width="4"/>
+            <circle cx="58" cy="64" r="31" stroke-width="2"/>
+          </g>
+          <g class="needle">
+            <g fill="url(#polish)">
+              <rect x="53" y="15" width="10" height="207" rx="4"/>
+              <path d="M53 218 Q53 232 42 247 L21 274 L29 280 L51 252 Q63 237 63 218Z"/>
+              <rect x="39" width="38" height="33" rx="5"/>
+              <rect x="45" y="41" width="26" height="54" rx="6"/>
+            </g>
+            <path d="M39 6h38M39 9h38M39 24h38M39 27h38M45 88h26" stroke="#231b1a" stroke-width="2"/>
+            <circle cx="58" cy="64" r="18" stroke="url(#polish)" stroke-width="4" fill="url(#pivot)"/>
+            <circle cx="58" cy="64" r="6" fill="url(#polish)"/>
+            <g transform="translate(26 276) rotate(34)">
+              <rect x="-6" y="-15" width="12" height="18" rx="3" fill="#171416"/>
+              <path d="M8 5h34v4H8" fill="url(#polish)"/>
+              <rect x="-12" width="24" height="44" rx="4" fill="#191619" stroke="#bc946e" stroke-width="1.5"/>
+              <rect x="-10" y="29" width="20" height="12" rx="1" fill="#a32642"/>
+              <path d="M-6 7h12M-6 11h12M-6 15h12" stroke="#be9674" stroke-width="2"/>
+              <circle cy="22" r="2" fill="#ffeacc"/>
+            </g>
           </g>
         </svg>
       </div>
       <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
         <p id="preview-note" class="muted"></p>
+        <div class="deck-controls">
+          <button type="button" id="deck-like" aria-pressed="false"><i class="i-heart" aria-hidden="true"></i><span>Curtir</span></button>
+          <a href="#conversas/jam" th:if="${@environment.matchesProfiles('demo')}"><i class="i-jam" aria-hidden="true"></i>Jam</a>
+        </div>
         <label for="local" class="secondary">Abrir áudio do computador<input type="file" accept="audio/*" id="local" class="visually-hidden"></label>
         <p class="muted">O arquivo toca apenas neste navegador.</p>
       </div>

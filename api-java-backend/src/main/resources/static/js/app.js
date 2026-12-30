@@ -309,6 +309,7 @@ tracks.forEach((t, i) => {
       localStorage.setItem("vinil:" + me, JSON.stringify([...likes]));
     } catch {}
     filter();
+    syncLike();
   };
   if (i >= 6) return;
   const quick = button(null, () => choose(i, true));
@@ -330,7 +331,7 @@ function progress() {
   $("#seek").value = ratio * 100;
   $(".seek time:first-child").textContent = time(audio.currentTime);
   $(".seek time:last-child").textContent = time(audio.duration);
-  $(".arm").style.setProperty("--angle", 23 + ratio * 18 + "deg");
+  $(".arm").style.setProperty("--angle", 21 + ratio * 15 + "deg");
 }
 function playing(on) {
   document.body.classList.toggle("playing", on);
@@ -348,9 +349,17 @@ function play() {
       toast("Não foi possível reproduzir esse áudio.");
   });
 }
+function syncLike() {
+  const saved = !!current && likes.has(current.id);
+  $("#deck-like").hidden = !current?.id;
+  $("#deck-like").setAttribute("aria-pressed", saved);
+  $("#deck-like span").textContent = saved ? "Curtida" : "Curtir";
+}
+$("#deck-like").onclick = () => current?.row?.querySelector(".like").click();
 function select(t) {
   audio.pause();
   current = t;
+  syncLike();
   if (t.src) audio.src = t.src;
   else audio.removeAttribute("src");
   audio.load();

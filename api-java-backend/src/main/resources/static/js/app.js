@@ -216,7 +216,7 @@ for (const btn of all("[data-set]"))
   btn.onclick = () => (location.hash = "biblioteca/" + btn.dataset.set);
 const release = $("#release");
 function showRecord(item) {
-  $("#sleeve").src = item.cover;
+  $("#stamp").src = $("#sleeve").src = item.cover;
   $("#release-title").textContent = item.title;
   $("#performer").textContent = item.artist;
   $("#genre").textContent = item.genre;
@@ -252,6 +252,33 @@ $("#more").onclick = () => {
   expanded = !expanded;
   discover();
 };
+function sleeve(item) {
+  const card = el("button");
+  card.type = "button";
+  const wrap = el("span", null, "jacket");
+  const disc = el("span", null, "record");
+  disc.append(picture(item.cover));
+  wrap.append(disc, picture(item.cover));
+  card.append(wrap, el("b", item.title), el("small", item.artist));
+  card.setAttribute("aria-haspopup", "dialog");
+  // O primeiro toque revela a mídia. Outro toque abre a ficha.
+  card.addEventListener("pointerdown", (e) => {
+    card.touch = e.pointerType === "touch";
+  });
+  card.onclick = (e) => {
+    if (card.touch && e.detail && !card.classList.contains("unpacked")) {
+      all(".unpacked").forEach((other) => other.classList.remove("unpacked"));
+      card.classList.add("unpacked");
+      return;
+    }
+    showRecord(item);
+  };
+  return card;
+}
+document.addEventListener("pointerdown", (e) => {
+  for (const card of all(".unpacked"))
+    if (!card.contains(e.target)) card.classList.remove("unpacked");
+});
 function discover() {
   const q = normalize($("#search").value);
   const chosen = records.filter(
@@ -267,13 +294,7 @@ function discover() {
     0,
     expanded || q || genre !== "Todos" ? chosen.length : 5,
   )) {
-    const b = button("", () => showRecord(item));
-    b.append(
-      picture(item.cover),
-      el("b", item.title),
-      el("small", item.artist),
-    );
-    $("#covers").append(b);
+    $("#covers").append(sleeve(item));
   }
   $("#no-sleeves").hidden = !!chosen.length;
   for (const b of all("#genres button"))

@@ -1,0 +1,81 @@
+/* Uma capa quadrada, com folga para tirar o disco sem sobrepor a próxima. */
+.jacket {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  perspective: 680px;
+}
+.jacket > img,
+.jacket::after {
+  position: absolute;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
+  object-fit: cover;
+  border-radius: 2px 4px 4px 2px;
+  transform-origin: left center;
+  box-shadow: 4px 5px 9px #0009;
+}
+.jacket::after {
+  content: "";
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  background: linear-gradient(92deg, #0004, #fff3 1.5%, #0003 2%, transparent 4%, #fff1 96%, #0003 99%);
+}
+.jacket .record {
+  position: absolute;
+  width: 92%;
+  top: 4%;
+  left: 4%;
+  transform: scale(.94);
+}
+.studio :is(.jacket, #release) .record {
+  animation: none;
+  border: 2px solid #080809;
+  box-shadow: inset 0 0 0 1px #ffffff3b, 0 6px 8px #0008;
+  background: var(--bands), var(--cuts), var(--lacquer);
+}
+.studio :is(.jacket, #release) .record img {
+  width: 37%;
+  object-fit: cover;
+  border: 1px solid #141315;
+  box-shadow: 0 0 0 3px #09090a, 0 0 0 4px #ffffff25;
+}
+.jacket .record::after, #release .record::after {
+  background: var(--rack);
+  box-shadow: inset 0 1px 1px #000, 0 1px 0 #fff9;
+}
+.studio button:is(.unpacked,:active,:focus-visible) .jacket {
+  --out: translateX(24%) rotate(42deg) scale(.7);
+  --tilt: rotateY(-14deg) scale(.62);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio button:hover .jacket {
+    --out: translateX(24%) rotate(42deg) scale(.7);
+    --tilt: rotateY(-14deg) scale(.62);
+  }
+}
+.jacket .record {
+  transform: var(--out, scale(.94));
+}
+.jacket > img, .jacket::after {
+  transform: var(--tilt, rotateY(0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .jacket > img, .jacket::after, .jacket .record {
+    transition: transform .42s cubic-bezier(.22,.8,.24,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .jacket img { transition: none; }
+}
+.studio #release .album {
+  aspect-ratio: 1.58;
+}
+#release .album > .record { width: 61%; }
+#release .album > img { width: 63%; object-fit: cover; }
+@media (max-width: 720px) {
+  .studio #covers button { flex-basis: min(63%, 234px); }
+  .studio #covers { scroll-snap-type: x mandatory; }
+}

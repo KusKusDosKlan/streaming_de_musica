@@ -15,6 +15,7 @@
   <a class="brand" href="#inicio" aria-label="Início"><img src="/art/disco.svg" alt=""></a>
   <nav aria-label="Principal">
     <a href="#inicio"><i aria-hidden="true" class="i-house"></i>Início</a>
+    <a href="#pesquisa"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Buscar</a>
     <a href="#biblioteca"><i aria-hidden="true" class="i-library-big"></i>Biblioteca</a>
     <a href="#conversas"><i aria-hidden="true" class="i-message-circle"></i>Conversas</a>
     <a href="#vitrola"><i aria-hidden="true" class="i-disc-3"></i>Vitrola</a>
@@ -33,10 +34,7 @@
   <header><h1 id="greeting" th:text="|Olá, ${listener.name}|"></h1><a class="me" href="#perfil" aria-label="Meu perfil"><span th:text="${listener.name}"></span><span class="avatar"></span></a></header>
   <section id="inicio">
     <div class="discover">
-      <label class="finder">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input id="search" type="search" placeholder="Buscar álbum, faixa ou artista…" aria-label="Buscar álbum, faixa ou artista">
-      </label>
+      <a class="secondary" href="#pesquisa">Buscar no catálogo</a>
       <a class="secondary" th:if="${@environment.matchesProfiles('demo')}" href="#conversas/jam"><i aria-hidden="true" class="i-jam"></i>Ouvir em Jam</a>
     </div>
     <div class="preview-heading"><h2>Explorar discos</h2><button id="more" aria-expanded="false" aria-controls="covers">Ver todos</button></div>
@@ -55,14 +53,18 @@
     </div>
     <h2>Suas seleções</h2>
     <div id="sets"></div>
-    <dialog id="release" aria-labelledby="release-title">
-      <form method="dialog"><button aria-label="Fechar ficha"><i aria-hidden="true" class="i-x"></i></button></form>
-      <div class="album"><span class="record"><img alt="" id="stamp"></span><img alt="" id="sleeve"></div>
-      <h2 id="release-title"></h2>
-      <p id="performer"></p><p id="genre"></p>
-      <p class="muted">Ficha do lançamento. O áudio deste disco não está disponível.</p>
-      <p class="credit"></p>
-    </dialog>
+  </section>
+  <section id="pesquisa" hidden>
+      <label class="finder">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="search" maxlength="150" type="search" placeholder="Buscar álbum, faixa ou artista…" aria-label="Buscar álbum, faixa ou artista">
+      </label>
+    <p id="feedback" role="status"></p>
+    <h2 id="found-heading">Discos</h2>
+    <div id="found"></div>
+    <h2 id="hits-heading">Músicas</h2>
+    <div id="hits"></div>
+    <button class="secondary" id="continue" hidden>Mais músicas</button>
   </section>
   <section id="biblioteca" hidden>
     <h2 id="list-title">Todas as faixas</h2>
@@ -172,6 +174,14 @@
       </div>
     </div>
   </section>
+    <dialog id="release" aria-labelledby="release-title">
+      <form method="dialog"><button aria-label="Fechar ficha"><i aria-hidden="true" class="i-x"></i></button></form>
+      <div class="album"><span class="record"><img alt="" id="stamp"></span><img alt="" id="sleeve"></div>
+      <h2 id="release-title"></h2>
+      <p id="performer"></p><p id="genre"></p>
+      <p class="muted">Ficha do lançamento. O áudio deste disco não está disponível.</p>
+      <p class="credit"></p>
+    </dialog>
 </main>
 <footer>
   <audio id="audio" preload="metadata"></audio>

@@ -533,3 +533,32 @@
     animation: none;
   }
 }
+#pesquisa h2 { margin: 26px 0 14px; }
+#feedback:not(:empty) { margin-block: 20px; color: var(--ash); }
+#found {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(40%, 170px), 1fr));
+  gap: 22px 16px;
+}
+#found button {
+  display: block;
+  text-align: left;
+  min-width: 0;
+}
+#found b, #found small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#found b { margin-top: 8px; }
+#continue { margin-block: 18px; }
+.studio .discover a:first-child { background: transparent; color: var(--copper); padding-left: 0; }
+@media (max-width: 940px) {
+  .studio nav { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  .studio nav:has([href="#conversas/jam"]) { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  .studio aside nav a { font-size: clamp(9px, 2.65vw, 12px); padding-inline: 0; }
+}
+@media (max-width: 720px) {
+  .studio .discover { display: none; }
+}

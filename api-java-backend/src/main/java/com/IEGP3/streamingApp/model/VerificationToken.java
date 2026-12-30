@@ -23,6 +23,25 @@ public class VerificationToken {
   @Enumerated(EnumType.STRING)
   private Purpose type;
 
+  @com.fasterxml.jackson.annotation.JsonIgnore private String codeHash;
+  private int failures;
+
+  public void setCodeHash(String value) {
+    codeHash = value;
+  }
+
+  public String getCodeHash() {
+    return codeHash;
+  }
+
+  public int getFailures() {
+    return failures;
+  }
+
+  public void fail() {
+    failures++;
+  }
+
   private LocalDateTime expiresAt;
   private LocalDateTime usedAt;
 

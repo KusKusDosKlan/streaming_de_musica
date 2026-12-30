@@ -97,6 +97,8 @@ public class SecurityConfig {
                         "/login",
                         "/cadastro",
                         "/confirmar-email",
+                        "/codigo",
+                        "/codigo/novo",
                         "/recuperar",
                         "/redefinir-senha",
                         "/css/**",

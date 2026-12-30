@@ -87,4 +87,37 @@ public class TrackService {
   public AlbumView album(long id) {
     return new AlbumView(getAlbum(id));
   }
+
+  @Transactional
+  public ArtistView saveArtist(Long id, ArtistInput data) {
+    Artist artist = id == null ? new Artist() : getArtist(id);
+    artist.setName(data.name().strip());
+    artist.setPhotoUrl(data.photoUrl());
+    artist.setBio(data.bio());
+    return new ArtistView(artists.save(artist));
+  }
+
+  @Transactional
+  public AlbumView saveAlbum(Long id, AlbumInput data) {
+    Album album = id == null ? new Album() : getAlbum(id);
+    album.setArtist(getArtist(data.artistId()));
+    album.setTitle(data.title().strip());
+    album.setReleaseDate(data.releaseDate());
+    album.setCoverUrl(data.coverUrl());
+    return new AlbumView(albums.save(album));
+  }
+
+  @Transactional
+  public void deleteArtist(long id) {
+    Artist artist = getArtist(id);
+    if (tracks.existsByArtistId(id) || albums.existsByArtistId(id)) throw Problem.dependencies();
+    artists.delete(artist);
+  }
+
+  @Transactional
+  public void deleteAlbum(long id) {
+    Album album = getAlbum(id);
+    if (tracks.existsByAlbumId(id)) throw Problem.dependencies();
+    albums.delete(album);
+  }
 }

@@ -1,19 +1,56 @@
 package com.IEGP3.streamingApp.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.time.LocalDate;
 
-/** TODO: map fields, validation and relations according to docs/GITHUB-VS-SERVIDOR.md and the technical spec. */
 @Entity
 @Table(name = "albums")
 public class Album {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+  private String title;
+
+  @ManyToOne(optional = false)
+  private Artist artist;
+
+  private String coverUrl;
+  private LocalDate releaseDate;
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getTitle() {
+    return title;
+  }
+
+  public void setTitle(String value) {
+    title = value;
+  }
+
+  public Artist getArtist() {
+    return artist;
+  }
+
+  public void setArtist(Artist value) {
+    artist = value;
+  }
+
+  public String getCoverUrl() {
+    return coverUrl;
+  }
+
+  public void setCoverUrl(String value) {
+    coverUrl = value;
+  }
+
+  public LocalDate getReleaseDate() {
+    return releaseDate;
+  }
+
+  public void setReleaseDate(LocalDate value) {
+    releaseDate = value;
+  }
 }

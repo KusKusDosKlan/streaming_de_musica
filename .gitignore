@@ -73,3 +73,6 @@ backups/
 .watermarks-remover/
 watermarks-remover/
 .agents/
+
+# Prévias instrumentais originais da demonstração local
+!api-java-backend/src/main/resources/static/preview/*.mp3

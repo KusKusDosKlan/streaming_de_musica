@@ -1,0 +1,25 @@
+name: vinil-local
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: vinil_demo
+      MYSQL_USER: vinil_demo
+      MYSQL_PASSWORD: apenas_demo_local
+    ports:
+      - "127.0.0.1:3310:3306"
+    volumes:
+      - vinil-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+volumes:
+  vinil-data:

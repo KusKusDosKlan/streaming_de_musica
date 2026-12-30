@@ -8,7 +8,7 @@
   <script defer src="/js/auth.js"></script>
 </head>
 <body class="access">
-<main class="gate" th:classappend="${screen=='cadastro'?'signup':'signin'}" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'}">
+<main class="gate" th:classappend="${screen=='cadastro'?'signup':'signin'}" th:with="signup=${screen=='cadastro'},login=${screen=='login'},verify=${screen=='confirmar-email'},reset=${screen=='redefinir-senha'},otp=${screen=='codigo'}">
   <section class="account">
     <button type="button" id="replay" aria-label="Rever abertura" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.7 7M4 4v6h6"/></svg>
@@ -18,6 +18,7 @@
       <img src="/art/disco.svg" alt="" class="mark" width="70" height="70">
       <h1 th:switch="${screen}">
         <span th:case="'login'">Entrar</span><span th:case="'cadastro'">Criar conta</span>
+        <span th:case="'codigo'" th:text="${recovery?'Recupere seu acesso':'Confirme seu e-mail'}"></span>
         <span th:case="'confirmar-email'">Confirme seu e-mail</span>
         <span th:case="'recuperar'">Recuperar acesso</span><span th:case="*">Nova senha</span>
       </h1>
@@ -26,7 +27,11 @@
       <p class="muted" th:if="${reset}">Escolha uma senha para voltar a ouvir.</p>
       <p class="muted" th:if="${verify}">Ative sua conta para começar a ouvir.</p>
       <p class="muted" th:if="${screen=='recuperar'}">Enviaremos um link para criar sua nova senha.</p>
+      <p class="muted" th:if="${otp}"><span th:text="${recovery?'Se houver uma conta, enviaremos um código para':'Enviamos um código para'}"></span> <strong th:text="${destination}"></strong>.</p>
+      <p class="notice" role="status" th:if="${otp and param.novo!=null}">Use apenas o código mais recente.</p>
       <div role="alert" class="notice" th:if="${problem}" th:text="${problem}"></div>
+      <p class="muted" th:if="${otp}"><span th:text="${recovery?'Se houver uma conta, enviaremos um código para':'Enviamos um código para'}"></span> <strong th:text="${destination}"></strong>.</p>
+      <p class="notice" role="status" th:if="${otp and param.novo!=null}">Use apenas o código mais recente.</p>
       <div role="alert" class="notice" th:if="${param.erro!=null}">Confira o e-mail e a senha e confirme sua conta. Após várias tentativas, aguarde um minuto.</div>
       <div role="status" class="notice" th:if="${param.confirme!=null or param.enviado!=null}">
         <span th:text="${param.confirme!=null?'Enviamos o link de confirmação.':'Se a conta existir, você receberá um link.'}"></span>
@@ -35,7 +40,20 @@
       <p role="status" class="notice" th:if="${param.confirmado!=null}">E-mail confirmado. Entre na sua conta.</p>
       <p role="status" class="notice" th:if="${param.redefinida!=null}">Senha alterada. Entre novamente.</p>
       <p role="status" class="notice" th:if="${param.expirou!=null}">Sua sessão expirou. Entre novamente.</p>
-      <form method="post" th:action="@{/{form}(form=${screen})}">
+      <th:block th:if="${otp}">
+        <form method="post" th:action="@{/codigo}" id="otp">
+          <label for="code">Código de 6 dígitos</label>
+          <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" spellcheck="false" required aria-describedby="validity">
+          <small id="validity">Válido por 10 minutos. Você tem até 5 tentativas.</small>
+          <button class="primary" th:text="${recovery?'Verificar código':'Confirmar e-mail'}"></button>
+        </form>
+        <form method="post" th:action="@{/codigo/novo}" id="resend">
+          <button type="submit" th:attr="data-seconds=${seconds}">Reenviar código</button>
+        </form>
+        <p class="mail-tools"><a th:href="${recovery?'/recuperar':'/cadastro'}">Alterar e-mail</a>
+          <a th:if="${@environment.matchesProfiles('demo')}" href="http://localhost:8025" target="_blank" rel="noreferrer">Abrir Mailpit</a></p>
+      </th:block>
+      <form th:unless="${otp}" method="post" th:action="@{/{form}(form=${screen})}">
         <div class="pair" th:if="${signup}">
           <label>Nome de exibição
             <span class="control">
@@ -53,11 +71,11 @@
         </div>
         <label th:unless="${verify or reset}">E-mail
           <span class="control">
-            <input required type="email" th:name="${login?'username':'email'}" th:value="${param.email}" autocomplete="email" placeholder="voce@exemplo.com" maxlength="160">
+            <input required type="email" spellcheck="false" th:name="${login?'username':'email'}" th:value="${param.email}" autocomplete="email" placeholder="voce@exemplo.com" maxlength="160">
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3.5"/><path d="M3 6l9 7 9-7"/></svg>
           </span>
         </label>
-        <input th:if="${verify or reset}" type="hidden" name="token" th:value="${param.token}">
+        <input th:if="${verify or (reset and confirmedCode!=true)}" type="hidden" name="token" th:value="${param.token}">
         <div th:if="${signup or login or reset}" class="secret">
           <div class="label-line">
             <label for="password" th:text="${reset?'Nova senha':'Senha'}"></label>
@@ -82,9 +100,9 @@
   </section>
   <section class="sleeve" aria-labelledby="invitation">
     <div class="stage" aria-hidden="true">
-      <svg class="wave" viewBox="0 0 700 380" preserveAspectRatio="none" fill="none" stroke="currentColor">
+      <svg class="wave" viewBox="0 -60 700 500" preserveAspectRatio="none" fill="none" stroke="currentColor">
         <defs>
-          <path id="trace" d="M-80 56 C70 10 142 414 360 200 S680 -28 798 294"/>
+          <path id="trace" d="M-80 85 C70 30 142 399 350 190 S650 12 798 280"/>
           <g id="band">
             <use href="#trace"/>
             <use href="#trace" transform="translate(0 5)"/>

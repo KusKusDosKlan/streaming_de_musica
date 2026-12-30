@@ -27,3 +27,25 @@ handle?.addEventListener("input", () => {
       : "",
   );
 });
+
+const resend = document.querySelector("#resend button");
+if (resend) {
+  const ready = Date.now() + Number(resend.dataset.seconds) * 1000;
+  function countdown() {
+    const left = Math.ceil((ready - Date.now()) / 1000);
+    resend.disabled = left > 0;
+    resend.textContent =
+      left > 0 ? "Reenviar código em " + left + " s" : "Reenviar código";
+    if (left > 0) setTimeout(countdown, 1000);
+  }
+  countdown();
+  const code = document.querySelector("#code");
+  code.addEventListener("paste", (event) => {
+    const digits = event.clipboardData.getData("text").replace(/[\s-]/g, "");
+    if (/^[0-9]{6}$/.test(digits)) {
+      event.preventDefault();
+      code.value = digits;
+    }
+  });
+  if (document.querySelector('[role="alert"]')) code.focus();
+}

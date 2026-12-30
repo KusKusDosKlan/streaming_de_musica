@@ -725,3 +725,48 @@
     opacity: 1;
   }
 }
+
+/* A curva completa inclui as margens dos traços e a rotação nos dois sentidos. */
+.wave {
+  overflow: visible;
+}
+.wave g {
+  transform-box: view-box;
+}
+#otp {
+  gap: 12px;
+}
+#otp input {
+  width: 100%;
+  padding: 14px 0 14px 0.38em;
+  border: 1px solid var(--rim);
+  font: 700 clamp(24px, 5vw, 32px)/1.4 var(--type);
+  letter-spacing: 0.38em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#otp input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#validity,
+#resend button:disabled {
+  color: var(--hint);
+}
+#resend {
+  margin-top: 12px;
+}
+#resend button,
+.mail-tools a {
+  color: var(--accent);
+  font-size: 15px;
+}
+.mail-tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.fields strong {
+  overflow-wrap: anywhere;
+}

@@ -12,6 +12,8 @@
   <script defer src="/js/app.js"></script>
   <link rel="stylesheet" href="/css/paleta.css">
   <script defer src="/js/paleta.js"></script>
+  <link rel="stylesheet" href="/css/reproducao.css">
+  <script defer src="/js/letra.js"></script>
 </head>
 <body class="studio" th:attr="data-me=${listener.id},data-name=${listener.name}">
 <a class="visually-hidden skip-content" href="#main-content">Ir ao conteúdo</a>
@@ -132,8 +134,12 @@
     </div>
   </section>
   <section id="vitrola" hidden>
+    <div id="modos" role="group" aria-label="Visualização da faixa">
+      <button data-mode="vinyl" aria-pressed="true" aria-controls="vinyl">Vinil</button>
+      <button data-mode="lyrics" aria-pressed="false" aria-controls="lyrics">Letra</button>
+    </div>
     <div class="deck">
-      <div class="plinth">
+      <div class="plinth" id="vinyl">
         <div class="record"><img id="label" src="/art/disco.svg" alt=""></div>
         <svg class="arm" viewBox="0 0 120 340" aria-hidden="true">
           <defs>
@@ -180,6 +186,10 @@
           </g>
         </svg>
       </div>
+      <div id="lyrics" class="visual" hidden>
+        <div id="verses" tabindex="0" role="region" aria-label="Letra da música"></div>
+        <small id="lyrics-info"></small>
+      </div>
       <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
         <p id="preview-note" class="muted"></p>
         <div class="deck-controls">
@@ -190,6 +200,7 @@
         <div class="local-tools">
         <label for="local" class="secondary">Abrir áudio<input type="file" accept="audio/*" id="local" class="visually-hidden"></label>
         <label class="secondary">Testar capa<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="trocar-capa" class="visually-hidden"></label>
+        <label class="secondary">Adicionar letra<input type="file" accept=".lrc,.txt" id="lyric-file" class="visually-hidden"></label>
         </div>
         <p class="muted">Os arquivos locais ficam neste navegador até a troca de faixa.</p>
       </div>

@@ -1,0 +1,77 @@
+#modos {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  margin: 0 auto 18px;
+  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  background: var(--rack);
+  border: 1px solid var(--chrome);
+  border-radius: 30px;
+}
+#modos button {
+  min-height: 38px;
+  padding: 0 clamp(12px, 1.75vw, 26px);
+  border-radius: 24px;
+  font-size: 14px;
+}
+#modos button[aria-pressed="true"] {
+  background: var(--copper);
+  color: var(--ink);
+  font-weight: 700;
+}
+#vitrola [hidden] {
+  display: none !important;
+}
+#vitrola .visual {
+  min-width: 0;
+  text-align: left;
+}
+#lyrics-info {
+  color: var(--ash);
+  margin-top: 12px;
+  font-size: 13px;
+}
+#verses {
+  position: relative;
+  height: clamp(235px, 47svh, 490px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  overscroll-behavior: contain;
+  font-size: clamp(20px, 2vw, 34px);
+  line-height: 1.4;
+  color: var(--paper);
+}
+#verses:has(button) {
+  padding-block: min(21svh, 216px);
+}
+#verses button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 10px 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  opacity: 0.68;
+}
+#verses button[aria-current],
+#verses button:hover {
+  color: var(--copper);
+  opacity: 1;
+}
+@media (max-width: 720px) {
+  #modos button {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  #verses {
+    height: clamp(200px, 35svh, 385px);
+  }
+  #verses:has(button) {
+    padding-block: 15svh;
+  }
+}

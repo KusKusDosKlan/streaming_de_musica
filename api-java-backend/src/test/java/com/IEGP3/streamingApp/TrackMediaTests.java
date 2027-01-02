@@ -28,6 +28,25 @@ class TrackMediaTests {
   }
 
   @Test
+  void packagedDemosHaveAllAssetsAndLocalFilesTakePriority() throws Exception {
+    var media = new TrackMedia(storage.toString(), "");
+    for (int i = 0; i < 3; i++) {
+      var links = media.resolve(7, String.valueOf(i), null);
+      String base = "/preview/" + i;
+      assertEquals(base + ".jpg", links.art());
+      assertEquals(base + ".mp3", links.audio());
+      assertEquals(base + ".lrc", links.lyrics());
+      assertEquals(base + ".mp4", links.video());
+      for (String url : java.util.List.of(links.art(), links.audio(), links.lyrics(), links.video()))
+        assertNotNull(getClass().getResource("/static" + url), url);
+    }
+    Files.createFile(Files.createDirectory(storage.resolve("7")).resolve("letra.lrc"));
+    var own = media.resolve(7, "0", null);
+    assertEquals("/social/faixas/7/midia/lyrics", own.lyrics());
+    assertEquals("/preview/0.mp4", own.video());
+  }
+
+  @Test
   void onlyConfiguredAlbumOrigin() {
     var media = new TrackMedia(storage.toString(), "https://capas.example");
     String url = "https://capas.example/discos/verde.webp";

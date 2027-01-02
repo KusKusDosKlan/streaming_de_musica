@@ -1,0 +1,23 @@
+<template xmlns:th="http://www.thymeleaf.org" id="mini-template" th:fragment="mini">
+<link rel="stylesheet" href="/css/miniplayer.css">
+<section id="floating" aria-label="Miniplayer">
+<div class="capsule">
+  <div id="grip" title="Arrastar miniplayer"><div class="vents"></div></div>
+  <button class="well vinyl" id="return" aria-label="Voltar ao player" title="Voltar ao player"><span class="lp"><span class="sticker"><img class="art" alt=""></span></span></button>
+  <div class="controls">
+    <div class="track" aria-live="polite"><span class="brand" aria-hidden="true"></span><strong class="name"></strong><em>–</em><span class="artist"></span></div>
+    <div class="rail"><div class="slot"><div class="fill"></div><span class="knob"></span></div><input class="seek" aria-label="Posição da música no miniplayer" type="range" min="0" max="22" step=".01" value="0"></div>
+    <div class="times"><time class="time">0:00</time><time class="duration">0:00</time></div>
+    <div class="transport">
+      <button id="random" aria-label="Repetir faixa" title="Repetir faixa" aria-pressed="false"><i data-i="repeat"></i></button>
+      <button class="prev" aria-label="Anterior" title="Anterior"><i data-i="prev"></i></button>
+      <button class="play" aria-label="Reproduzir"><i data-i="play"></i></button>
+      <button class="next" aria-label="Próxima" title="Próxima"><i data-i="next"></i></button>
+      <button id="sound" aria-label="Ajustar volume" title="Ajustar volume" aria-expanded="false"><i data-i="volume"></i></button>
+    </div>
+  </div>
+  <button class="well album" id="open" title="Abrir player" aria-label="Abrir player"><img class="art" alt=""><i data-i="grow"></i></button>
+  <div id="levels" hidden><button id="silence" aria-label="Silenciar"><i data-i="volume"></i></button><input aria-label="Volume do miniplayer" type="range" step=".01" min="0" max="1" value=".72"></div>
+</div>
+</section>
+</template>

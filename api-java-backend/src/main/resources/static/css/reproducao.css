@@ -109,3 +109,15 @@
   margin-top: 12px;
   color: var(--ash);
 }
+#mini-host {
+  position:fixed;
+  z-index:6;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+}
+body:has(#mini-host:not([hidden])) .content { padding-bottom:244px }
+@media(max-width:940px){
+  #mini-host{ bottom:78px }
+  body:has(#mini-host:not([hidden])) .content { padding-bottom:285px }
+}

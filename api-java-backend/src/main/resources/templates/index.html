@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/reproducao.css">
   <script defer src="/js/letra.js"></script>
   <script defer src="/js/videoclipe.js"></script>
+  <script defer src="/js/miniplayer.js"></script>
 </head>
 <body class="studio" th:attr="data-me=${listener.id},data-name=${listener.name}">
 <a class="visually-hidden skip-content" href="#main-content">Ir ao conteúdo</a>
@@ -202,6 +203,7 @@
       <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
         <p id="preview-note" class="muted"></p>
         <div class="deck-controls">
+          <button id="minimize">Miniplayer</button>
           <button type="button" id="deck-add"><i class="i-plus" aria-hidden="true"></i>Playlist</button>
           <button type="button" id="deck-like" aria-pressed="false"><i class="i-heart" aria-hidden="true"></i><span>Curtir</span></button>
           <a href="#conversas/jam" th:if="${@environment.matchesProfiles('demo')}"><i class="i-jam" aria-hidden="true"></i>Jam</a>
@@ -287,6 +289,8 @@
       <p class="credit"></p>
     </dialog>
 </main>
+<div id="mini-host" hidden></div>
+<template th:replace="~{miniplayer :: mini}"></template>
 <footer>
   <audio id="audio" preload="metadata"></audio>
   <a href="#vitrola" id="current"><img alt="" src="/art/disco.svg"><span><b>Escolha uma faixa</b><small></small></span></a>

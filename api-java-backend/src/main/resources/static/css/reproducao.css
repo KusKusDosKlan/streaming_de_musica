@@ -75,3 +75,37 @@
     padding-block: 15svh;
   }
 }
+#theater {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+#movie {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  cursor: pointer;
+}
+#zoom {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #000a;
+  color: white;
+  font-size: 24px;
+}
+#theater:fullscreen {
+  border-radius: 0;
+}
+#theater:fullscreen video {
+  height: 100%;
+}
+#clip-info {
+  margin-top: 12px;
+  color: var(--ash);
+}

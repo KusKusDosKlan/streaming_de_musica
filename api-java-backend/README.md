@@ -27,13 +27,35 @@ Na recuperação, a página responde da mesma forma para um endereço desconheci
 - As fichas são editoriais. Os áudios comerciais não acompanham o projeto. **Para ouvir agora** usa as faixas do banco. No perfil demo, as três prévias instrumentais autorais têm 22 segundos cada. A vitrola usa o selo da capa local cadastrada, a arte da prévia ou o símbolo padrão para mídia sem capa.
 - Para testar a **Jam**, abra duas contas em navegadores separados. Na aba Jam, adicione um contato, escolha a conversa e convide. A segunda pessoa abre a mesma conversa, entra na Jam e adiciona uma faixa à fila. Quem iniciou controla pausa, avanço e encerramento.
 
+### Experimentar o player
+
+1. Em **Para ouvir agora**, abra uma das três prévias do perfil demo. Alterne entre **Vinil**, **Letra** e **Videoclipe**. Os versos ilustram a sincronização em uma faixa instrumental. Toque em um verso para avançar até ele. Na Jam, só o anfitrião controla a posição.
+2. Pause e retome o clipe. O áudio da faixa controla a posição do vídeo, que fica sem som próprio. Ao trocar de aba, o vídeo para e o áudio continua.
+3. Clique em **Miniplayer**. Navegue pela biblioteca, arraste a cápsula pela alça superior e troque de faixa. Clique na capa ou no disco para voltar à vitrola.
+4. Use **Testar capa** para escolher uma imagem de até 16 MB. A marca, o fundo e os controles usam as cores lidas da imagem. Sem pixels legíveis, o tema fica neutro. **Adicionar letra** aceita LRC ou TXT em UTF-8 de até 500 KB. **Adicionar clipe** aceita vídeo compatível com o navegador. Essas escolhas ficam no navegador até mudar de faixa ou recarregar.
+
+### Disponibilizar uma faixa já cadastrada
+
+Consulte o ID da faixa no MySQL. No diretório de trabalho do Java, crie `storage/audio/<id>/` ou use a raiz configurada em `STORAGE_AUDIO_DIR`. Para o ID 42, por exemplo, coloque o áudio em `storage/audio/42/audio.mp3`. Use apenas mídias autorizadas, fora da pasta pública e do Git. Atualize o catálogo depois de copiar os arquivos.
+
+| Arquivo no servidor | Uso |
+| --- | --- |
+| `audio.mp3` | Reprodução da faixa |
+| `capa.webp`, `capa.jpg`, `capa.png` ou `capa.avif` | Primeira capa disponível nessa ordem, com prioridade sobre a do álbum |
+| `letra.lrc` | Um verso por linha, por exemplo `[00:08.50]Segundo verso` |
+| `clipe.mp4` | Vídeo alinhado ao início do áudio |
+
+A capa e os arquivos de letra e vídeo são opcionais. Para uma capa externa do álbum, configure `MEDIA_COVER_ORIGIN` com a origem HTTPS sem barra final. A URL da imagem deve pertencer a essa origem, sem parâmetros ou fragmentos. O serviço de imagens precisa liberar a leitura por CORS para a aplicação.
+
+A web busca arquivos privados em `GET /social/faixas/{id}/midia/{tipo}` com sessão. Clientes com JWT usam `GET /api/v1/tracks/{id}/media/{tipo}` com `audio`, `cover`, `lyrics` ou `video`. Use o ID da faixa para montar a rota JWT. Áudio e vídeo aceitam `Range`. Um intervalo válido retorna 206, um intervalo fora do arquivo retorna 416 e mídia ausente retorna 404. A gravação pelo painel administrativo está prevista na [Issue #34](https://github.com/KusKusDosKlan/streaming_de_musica/issues/34).
+
 ## Busca, curtidas e playlists
 
 1. No **Início**, passe o ponteiro ou use Tab para revelar o disco. Em tela de toque, toque uma vez para mostrar o vinil e novamente para ver os créditos.
 2. Em **Buscar**, digite `baia` para encontrar **Baía azul**. O campo procura faixas de todas as páginas do banco. As dez fichas editoriais também aceitam pesquisa por gênero.
 3. Marque o coração e abra **Biblioteca → Músicas curtidas**. Se já havia curtidas neste navegador, use **Importar curtidas deste navegador** na conta correspondente.
 4. Escolha **Nova playlist**, defina nome, descrição, cor e capa. O botão **+** de cada faixa permite criar uma lista ou adicionar à existente. Use as setas para ordenar e × para remover. Recarregue a página para conferir.
-5. **Reproduzir** segue a ordem salva e pula faixas sem prévia disponível. As músicas podem aparecer em várias playlists. Cada lista aceita até 250 faixas distintas.
+5. **Reproduzir** segue a ordem salva e pula faixas sem áudio disponível. As músicas podem aparecer em várias playlists. Cada lista aceita até 250 faixas distintas.
 6. **Enviar playlist** no chat compartilha os títulos como texto. A outra pessoa não ganha acesso à lista. Não há upload de capa pessoal. As opções são cor, artes das prévias e capas com créditos.
 
 ### Contrato de integração

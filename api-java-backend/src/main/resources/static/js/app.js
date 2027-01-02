@@ -123,8 +123,7 @@ const tracks = all("#tracks article").map((row, i) => ({
   ...row.dataset,
   row,
   art: row.dataset.art || (row.dataset.demo != null ? "/art/previa-" + row.dataset.demo + ".svg" : mark),
-  src:
-    row.dataset.demo != null ? "/preview/" + row.dataset.demo + ".mp3" : null,
+  src: row.dataset.audio || null,
 }));
 let index = 0,
   current = null,
@@ -308,7 +307,7 @@ function asTrack(song) {
     ...song,
     id: String(song.id),
     art: song.art || (song.demo != null ? "/art/previa-" + song.demo + ".svg" : mark),
-    src: song.demo != null ? "/preview/" + song.demo + ".mp3" : null,
+    src: song.audio || null,
   };
 }
 function songRow(t, onPlay) {
@@ -440,7 +439,7 @@ function select(t) {
   $("#large-artist").textContent = $("#current small").textContent = t.artist;
   $("#preview-note").textContent = t.id
     ? t.src
-      ? "Prévia instrumental de 22 segundos"
+      ? t.demo != null ? "Prévia instrumental de 22 segundos" : "Faixa do catálogo"
       : "Somente metadados"
     : "Arquivo local";
   progress();
@@ -717,7 +716,7 @@ route();
 let jam = null,
   joined = false,
   busy = false;
-const playable = tracks.filter((t) => t.src);
+const playable = tracks.filter((t) => t.demo != null && t.src);
 const byId = (id) => playable.find((t) => Number(t.id) === id);
 function resetJam() {
   if (joined) audio.pause();

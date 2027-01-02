@@ -15,7 +15,11 @@ public class TrackService {
   private final ArtistRepository artists;
   private final AlbumRepository albums;
 
-  public TrackService(TrackRepository tracks, ArtistRepository artists, AlbumRepository albums) {
+  private final TrackMedia media;
+
+  public TrackService(
+      TrackMedia media, TrackRepository tracks, ArtistRepository artists, AlbumRepository albums) {
+    this.media = media;
     this.tracks = tracks;
     this.artists = artists;
     this.albums = albums;
@@ -34,23 +38,13 @@ public class TrackService {
         page, size, sort.endsWith(",asc") ? order.ascending() : order.descending());
   }
 
-  public java.util.Map<Long, String> previews(Results<TrackResponseDTO> list) {
+  public java.util.Map<Long, TrackMedia.Links> media(Results<TrackResponseDTO> list) {
     var ids = list.items().stream().map(TrackResponseDTO::id).toList();
-    var result = new java.util.HashMap<Long, String>();
-    for (Track t : tracks.findAllById(ids)) {
-      if (t.getFilePath().matches("demo/[012]"))
-        result.put(t.getId(), t.getFilePath().substring(5));
-    }
-    return result;
-  }
-
-  public java.util.Map<Long, String> artwork(Results<TrackResponseDTO> list) {
-    var ids = list.items().stream().map(TrackResponseDTO::id).toList();
-    var result = new java.util.HashMap<Long, String>();
+    var result = new java.util.HashMap<Long, TrackMedia.Links>();
     for (Track t : tracks.findAllById(ids)) {
       String cover = t.getAlbum() == null ? null : t.getAlbum().getCoverUrl();
-      if (cover != null && cover.matches("/art/(capas/)?[a-zA-Z0-9_-]+[.](webp|png|jpe?g|svg)"))
-        result.put(t.getId(), cover);
+      String demo = t.getFilePath().matches("demo/[012]") ? t.getFilePath().substring(5) : null;
+      result.put(t.getId(), media.resolve(t.getId(), demo, cover));
     }
     return result;
   }

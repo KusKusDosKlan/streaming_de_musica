@@ -8,9 +8,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.*;
 import jakarta.mail.internet.MimeMessage;
+import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.*;
@@ -18,6 +20,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.*;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -26,6 +30,13 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @EnabledIfEnvironmentVariable(named = "DB_URL", matches = "jdbc:mysql://[^/]+/streaming_ci([?].*)?")
 class MySqlTests {
+  @TempDir static Path storage;
+
+  @DynamicPropertySource
+  static void isolatedMedia(DynamicPropertyRegistry registry) {
+    registry.add("app.audio-storage-dir", () -> storage.toString());
+  }
+
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
   @Autowired JdbcTemplate db;
@@ -338,6 +349,38 @@ class MySqlTests {
     auth("register", Map.of("email", email, "name", "Teste", "password", "curta"), 400);
     auth("register", Map.of("email", email, "name", "Teste", "password", "á".repeat(37)), 400);
     verifyNoInteractions(mail);
+  }
+
+  @Test
+  void privateMediaRequiresLoginAndSupportsByteRanges() throws Exception {
+    signup();
+    String token = access(auth("login", credentials, 200));
+    String name = "Teste de mídia " + UUID.randomUUID();
+    db.update("INSERT INTO artists(name) VALUES (?)", name);
+    long artist = db.queryForObject("SELECT id FROM artists WHERE name=?", Long.class, name);
+    db.update(
+        "INSERT INTO tracks(title,artist_id,duration_seconds,file_path) VALUES (?,?,20,?)",
+        "Amostra", artist, "privado/teste");
+    long id = db.queryForObject("SELECT id FROM tracks WHERE artist_id=?", Long.class, artist);
+    Path dir = Files.createDirectory(storage.resolve(Long.toString(id)));
+    Files.writeString(dir.resolve("clipe.mp4"), "0123456789");
+    String api = TRACKS + "/" + id + "/media/";
+    String clip = api + "video";
+    mvc.perform(get("/social/faixas/" + id + "/midia/video"))
+        .andExpect(redirectedUrlPattern("**/login"));
+    mvc.perform(get(clip)).andExpect(status().isUnauthorized());
+    mvc.perform(get(clip).header("Authorization", token).header("Range", "bytes=2-5"))
+        .andExpect(status().isPartialContent())
+        .andExpect(header().string("Content-Range", "bytes 2-5/10"))
+        .andExpect(content().contentType("video/mp4"))
+        .andExpect(content().string("2345"));
+    mvc.perform(get(clip).header("Authorization", token).header("Range", "bytes=25-"))
+        .andExpect(status().isRequestedRangeNotSatisfiable());
+    mvc.perform(get(api + "lyrics").header("Authorization", token))
+        .andExpect(status().isNotFound());
+    db.update("DELETE FROM tracks WHERE id=?", id);
+    mvc.perform(get(clip).header("Authorization", token)).andExpect(status().isNotFound());
+    db.update("DELETE FROM artists WHERE id=?", artist);
   }
 
   @Test

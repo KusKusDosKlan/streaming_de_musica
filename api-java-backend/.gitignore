@@ -6,3 +6,6 @@
 *.jar
 /.watermarks-remover/
 /.agents/
+
+# Arquivos privados de reprodução local
+/storage/

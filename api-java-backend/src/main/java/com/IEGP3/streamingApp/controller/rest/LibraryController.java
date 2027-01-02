@@ -17,7 +17,10 @@ import org.springframework.web.bind.annotation.*;
 public class LibraryController {
   private final JdbcTemplate db;
 
-  public LibraryController(JdbcTemplate db) {
+  private final SongMapper songs;
+
+  public LibraryController(JdbcTemplate db, SongMapper songs) {
+    this.songs = songs;
     this.db = db;
   }
 
@@ -61,25 +64,25 @@ public class LibraryController {
         FROM playlists p WHERE p.user_id=? ORDER BY p.id DESC
         """, (rs, n) -> new Shelf(rs.getLong(1), rs.getString(2), rs.getString(3),
         rs.getString(4), rs.getString(5), rs.getInt(6), rs.getInt(7)), user);
-    var likes = db.query(SearchController.SONGS + """
+    var likes = db.query(SongMapper.SONGS + """
         JOIN liked_tracks l ON l.track_id=t.id WHERE l.user_id=?
         ORDER BY l.saved_at DESC,t.id DESC
-        """, SearchController::song, user);
+        """, songs, user);
     return Map.of("lists", lists, "likes", likes);
   }
 
   @GetMapping("/lists/{id}")
   @Transactional(readOnly = true)
-  public List<SearchController.Song> tracks(
+  public List<SongMapper.Song> tracks(
       @AuthenticationPrincipal Object principal, @PathVariable long id) {
     long user = owner(principal);
     if (db.queryForList("SELECT id FROM playlists WHERE id=? AND user_id=?", Long.class, id, user)
         .isEmpty()) throw new Problem(404, "NOT_FOUND", "Playlist indisponível.");
-    return db.query(SearchController.SONGS + """
+    return db.query(SongMapper.SONGS + """
         JOIN playlist_tracks pt ON pt.track_id=t.id
         JOIN playlists p ON p.id=pt.playlist_id
         WHERE p.id=? AND p.user_id=? ORDER BY pt.position,pt.id
-        """, SearchController::song, id, user);
+        """, songs, id, user);
   }
 
   @PostMapping("/lists")

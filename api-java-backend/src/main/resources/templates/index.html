@@ -88,7 +88,7 @@
     <h2 id="list-title">Todas as faixas</h2>
     <div class="row"><input type="search" id="filter" aria-label="Filtrar esta página" placeholder="Filtrar por música ou artista"></div>
     <div id="tracks">
-      <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${previews[track.id]},data-art=${artwork[track.id]},data-album=${track.album?.title}">
+      <article th:each="track : ${catalog.items}" th:attr="data-id=${track.id},data-title=${track.title},data-artist=${track.artist.name},data-length=${track.durationSeconds},data-demo=${media[track.id]?.demo},data-art=${media[track.id]?.art},data-audio=${media[track.id]?.audio},data-lyrics=${media[track.id]?.lyrics},data-video=${media[track.id]?.video},data-album=${track.album?.title}">
         <button class="track"><img alt="" src="/art/disco.svg"><span><b th:text="${track.title}"></b><small th:text="${track.artist.name}"></small></span></button>
         <button class="like" aria-label="Curtir"><i aria-hidden="true" class="i-heart"></i></button>
       </article>

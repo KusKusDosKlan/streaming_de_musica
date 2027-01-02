@@ -152,8 +152,7 @@ public class PlayerController {
     model.addAttribute("bio", user.getBio());
     var results = catalog.tracks(Math.max(0, page), 20, "id,asc");
     model.addAttribute("catalog", results);
-    model.addAttribute("previews", catalog.previews(results));
-    model.addAttribute("artwork", catalog.artwork(results));
+    model.addAttribute("media", catalog.media(results));
     return "index";
   }
 }

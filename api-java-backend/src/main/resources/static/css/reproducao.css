@@ -121,3 +121,11 @@ body:has(#mini-host:not([hidden])) .content { padding-bottom:244px }
   #mini-host{ bottom:78px }
   body:has(#mini-host:not([hidden])) .content { padding-bottom:285px }
 }
+
+#minimize { display: inline-flex; align-items: center; gap: 7px; }
+#minimize svg { color: var(--lp-accent, currentColor); }
+body:has(#mini-host:not([hidden])) #toast {
+  top: 12px;
+  bottom: auto;
+  pointer-events: none;
+}

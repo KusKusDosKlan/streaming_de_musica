@@ -31,8 +31,15 @@ Na recuperação, a página responde da mesma forma para um endereço desconheci
 
 1. Em **Para ouvir agora**, abra uma das três prévias do perfil demo. Alterne entre **Vinil**, **Letra** e **Videoclipe**. Os versos ilustram a sincronização em uma faixa instrumental. Toque em um verso para avançar até ele. Na Jam, só o anfitrião controla a posição.
 2. Pause e retome o clipe. O áudio da faixa controla a posição do vídeo, que fica sem som próprio. Ao trocar de aba, o vídeo para e o áudio continua.
-3. Clique em **Miniplayer**. Navegue pela biblioteca, arraste a cápsula pela alça superior e troque de faixa. Clique na capa ou no disco para voltar à vitrola.
+3. Clique no ícone de janela em **Miniplayer**. Em um navegador compatível com Document Picture-in-Picture, arraste a janela pela barra de título e mude para outro aplicativo. Troque de faixa e use as setas no canto da capa para expandir a vitrola. O áudio deve continuar da mesma posição.
 4. Use **Testar capa** para escolher uma imagem de até 16 MB. A marca, o fundo e os controles usam as cores lidas da imagem. Sem pixels legíveis, o tema fica neutro. **Adicionar letra** aceita LRC ou TXT em UTF-8 de até 500 KB. **Adicionar clipe** aceita vídeo compatível com o navegador. Essas escolhas ficam no navegador até mudar de faixa ou recarregar.
+
+### Testar a janela flutuante
+
+- Use o Chrome atualizado no computador, em `localhost` ou HTTPS. Mantenha a aba do streaming aberta. Fechar ou recarregar a página encerra a reprodução.
+- Pause em um ponto conhecido, abra a janela e confira a posição. Retome, ajuste o volume e troque de faixa. A capa, o título e as cores devem acompanhar a música. Pressione Escape ou clique no ícone de expansão para voltar à vitrola.
+- Feche pelo X da janela. Confira se os controles do rodapé continuam disponíveis e abra o miniplayer novamente.
+- Sem suporte à janela sempre visível, o site tenta abrir uma janela comum em computadores com mouse. Ela pode ficar atrás de outros aplicativos. Se a abertura for bloqueada ou indisponível, arraste a cápsula pela alça superior dentro da página.
 
 ### Disponibilizar uma faixa já cadastrada
 

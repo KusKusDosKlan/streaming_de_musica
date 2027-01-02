@@ -72,9 +72,24 @@ button{touch-action:manipulation}
 #floating .art{border-radius:50%;box-shadow:none;object-fit:cover}
 #floating .album .art{width:calc(100% - .9cqw);height:calc(100% - .9cqw);box-shadow:0 .18cqw .44cqw #0009}
 .album:after{inset:.45cqw;pointer-events:none}
-#floating .album i{position:absolute;opacity:0;inset:.45cqw;display:flex;align-items:center;justify-content:center;width:auto;height:auto;border-radius:50%;color:white;background:#0007;transition:opacity .2s}
-#floating .album i svg{width:32%;height:32%}
-#floating .album:is(:focus-visible,:hover) i{opacity:1}
+#floating .album i {
+  position: absolute;
+  right: -1%;
+  bottom: -1%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: max(25px, 31%);
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--lp-light);
+  background: var(--lp-ink);
+  border: 1.5px solid var(--lp-face);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #0005;
+}
+#floating .album i svg { width: 60%; height: 60%; }
+#floating .album:is(:focus-visible,:hover) i { color: var(--lp-accent); }
 #floating .track{letter-spacing:-.03em;line-height:1.26}
 #floating .track .artist{font-size:inherit;color:inherit;min-width:0;max-width:44%;flex-shrink:1.2}
 #floating .brand{display:block;flex:none}
@@ -101,3 +116,21 @@ button{touch-action:manipulation}
 #floating .brand svg{display:block}
 #levels input{accent-color:var(--lp-accent)}
 @media(max-width:460px){#levels{bottom:12cqw;right:15cqw}}
+
+:host([data-external]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--lp-ink, #181516);
+}
+:host([data-external]) #floating {
+  width: min(96vw, 235vh);
+  font-family: system-ui, sans-serif;
+}
+:host([data-external]) #grip { pointer-events: none; cursor: default; }
+:host([data-external]) .vents { display: none; }
+#floating .rail:focus-within {
+  outline-offset: -1px;
+}

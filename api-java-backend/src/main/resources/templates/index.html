@@ -203,7 +203,13 @@
       <div class="now"><h2 id="large-title">Escolha uma faixa</h2><p id="large-artist"></p>
         <p id="preview-note" class="muted"></p>
         <div class="deck-controls">
-          <button id="minimize">Miniplayer</button>
+          <button id="minimize" type="button" aria-expanded="false" title="Abrir miniplayer">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"/>
+              <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/>
+              <path d="m5.5 7.5 4 4m0-3.5v3.5H6"/>
+            </svg>Miniplayer
+          </button>
           <button type="button" id="deck-add"><i class="i-plus" aria-hidden="true"></i>Playlist</button>
           <button type="button" id="deck-like" aria-pressed="false"><i class="i-heart" aria-hidden="true"></i><span>Curtir</span></button>
           <a href="#conversas/jam" th:if="${@environment.matchesProfiles('demo')}"><i class="i-jam" aria-hidden="true"></i>Jam</a>

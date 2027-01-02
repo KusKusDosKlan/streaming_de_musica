@@ -147,6 +147,8 @@ function el(tag, text, cls) {
 }
 function picture(src) {
   const img = el("img");
+  img.referrerPolicy = "no-referrer";
+  img.onerror = () => { img.onerror = null; img.src = mark; };
   img.src = src;
   img.alt = "";
   return img;
@@ -443,6 +445,7 @@ function select(t) {
       : "Somente metadados"
     : "Arquivo local";
   progress();
+  document.dispatchEvent(new Event("player:track"));
 }
 function choose(i, open = false) {
   if (!joined) albumQueue = [];

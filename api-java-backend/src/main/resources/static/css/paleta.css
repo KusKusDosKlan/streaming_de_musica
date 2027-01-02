@@ -1,0 +1,33 @@
+.studio {
+  --ink: var(--lp-ink, #100d0f);
+  --studio: var(--ink);
+  --copper: var(--lp-accent, #f3b58c);
+  --rose: var(--copper);
+  --plum: var(--lp-tone, #371b26);
+  --wine: var(--lp-tint, #81223f);
+  --rack: color-mix(in srgb, var(--ink) 74%, var(--plum));
+  --chrome: color-mix(in srgb, var(--ink) 70%, var(--copper));
+  --turntable: linear-gradient(130deg,var(--plum),var(--rack) 54%,var(--ink));
+  --record-field: radial-gradient(ellipse at 60% 0, var(--lp-glow, var(--wine)), var(--plum) 32%, var(--ink) 79%);
+  isolation: isolate;
+}
+#fundo-capa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(36px);
+  transform: scale(1.16);
+  opacity: calc(.36 - .38 * var(--lp-veil, .5));
+  pointer-events: none;
+  z-index: -1;
+}
+.studio .brand svg { width: 48px; height: 48px; }
+.studio .me,.studio .now { min-width: 0; }
+.studio .now h2, .studio .now p { overflow-wrap: anywhere; }
+.studio .local-tools { display:flex; flex-wrap:wrap; gap:8px; }
+.studio .local-tools label { font-size:.86rem; padding:8px 14px; }
+.studio .local-tools label:focus-within { outline:2px solid var(--copper); }
+.studio .local-tools label:has(:disabled){opacity:.5;cursor:default}
+.studio #current img {object-fit:cover}

@@ -82,7 +82,7 @@ public class Conversations {
       title = null;
     } else if (title == null || title.isBlank() || title.length() > 80)
       throw Problem.validation("Dê um nome ao grupo.");
-    // LAST_INSERT_ID é específico da conexão desta transação, inclusive na reabertura da conversa.
+    // Leia LAST_INSERT_ID na mesma conexão da gravação, inclusive ao reabrir uma conversa.
     db.update(
         "INSERT INTO conversations(title,direct_key) VALUES (?,?) ON DUPLICATE KEY UPDATE"
             + " id=LAST_INSERT_ID(id)",

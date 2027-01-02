@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** TODO: map fields, validation and relations according to docs/GITHUB-VS-SERVIDOR.md and the technical spec. */
+/** TODO: Mapear a associação entre faixa e playlist, preservando a ordem de reprodução. */
 @Entity
 @Table(name = "playlist_tracks")
 public class PlaylistTrack {

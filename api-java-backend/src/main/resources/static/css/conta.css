@@ -1,4 +1,4 @@
-/* Acesso | Duas faces do disco. Formulários nativos, sem fotografias. */
+/* O login e o cadastro ocupam lados opostos do mesmo disco. */
 :root {
   --surface: #0e0c0f;
   --accent: #ffbd91;
@@ -306,7 +306,7 @@
   height: 16px;
 }
 
-/* O centro do disco fica alinhado à interseção das duas ondas. */
+/* Alinhe o eixo do disco com o encontro das duas ondas. */
 .stage {
   display: grid;
   width: 100%;
@@ -548,7 +548,7 @@
   outline-offset: 6px;
   border-radius: 2px;
 }
-/* O equalizador se fecha em um ponto que abre o fundo do disco. */
+/* As barras do equalizador convergem no centro antes de revelar o disco. */
 #intro::before {
   content: "";
   position: absolute;
@@ -687,7 +687,7 @@
   }
 }
 
-/* Só a troca explícita entre as duas faces anima o painel. */
+/* Anime o painel apenas quando a pessoa alternar entre entrar e criar uma conta. */
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
   .turning {
     --origin: -100%;
@@ -726,7 +726,7 @@
   }
 }
 
-/* A curva completa inclui as margens dos traços e a rotação nos dois sentidos. */
+/* Reserve espaço para a espessura e a rotação das ondas sem cortar as pontas. */
 .wave {
   overflow: visible;
 }

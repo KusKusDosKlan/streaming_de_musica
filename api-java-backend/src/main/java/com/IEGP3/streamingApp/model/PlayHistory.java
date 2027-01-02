@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** TODO: map fields, validation and relations according to docs/GITHUB-VS-SERVIDOR.md and the technical spec. */
+/** TODO: Mapear a faixa, o ouvinte e o instante da reprodução conforme o histórico previsto no projeto. */
 @Entity
 @Table(name = "play_history")
 public class PlayHistory {

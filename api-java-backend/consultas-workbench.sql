@@ -1,9 +1,9 @@
--- 1. Pode executar assim que o contêiner MySQL estiver saudável.
+-- 1. Execute quando o MySQL estiver pronto para receber conexões.
 USE vinil_demo;
 SELECT DATABASE() AS banco, VERSION() AS versao;
 SHOW TABLES;
 
--- 2. Execute depois de iniciar o Spring Boot com o perfil demo.
+-- 2. Inicie a aplicação com o perfil demo antes de consultar as tabelas.
 SELECT installed_rank, version, description, success
 FROM flyway_schema_history
 ORDER BY installed_rank;

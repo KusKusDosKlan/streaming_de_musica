@@ -130,7 +130,7 @@ public class AccountService {
               });
     } catch (Problem failure) {
       if (failure.status != 503) throw failure;
-      // O resultado público não revela se a conta existe durante falhas de SMTP.
+      // Se o envio falhar, mantenha a mesma resposta para não revelar se o e-mail já foi cadastrado.
       org.springframework.transaction.interceptor.TransactionAspectSupport
           .currentTransactionStatus()
           .setRollbackOnly();
@@ -140,7 +140,7 @@ public class AccountService {
   }
 
   public String registerWeb(Account.Register input, String ip) {
-    // Permite retomar um cadastro interrompido sem substituir a senha nem o perfil.
+    // Ao retomar o cadastro, preserve a senha e o perfil informados na primeira tentativa.
     var existing = users.findByEmail(input.email());
     if (existing.isPresent()
         && existing.get().getEmailVerifiedAt() == null
@@ -161,7 +161,7 @@ public class AccountService {
       return issueCode(user, reset ? PASSWORD_RESET : EMAIL_VERIFICATION);
     } catch (Problem error) {
       if (error.status != 503) throw error;
-      // A resposta pública é a mesma para endereços cadastrados e desconhecidos.
+      // Responda da mesma forma mesmo quando o endereço não estiver cadastrado.
       org.springframework.transaction.interceptor.TransactionAspectSupport
           .currentTransactionStatus()
           .setRollbackOnly();
@@ -186,8 +186,8 @@ public class AccountService {
     return challenge;
   }
 
-  // O identificador aleatório vive somente na sessão que pediu o código.
-  // Devolver false, em vez de lançar uma exceção, confirma a contagem de erros no banco.
+  // Só a sessão que solicitou o código guarda este identificador aleatório.
+  // Retornar false permite gravar a tentativa inválida. Uma exceção desfaria a transação.
   public boolean checkCode(String challenge, String code, boolean reset) {
     if (challenge == null || code == null || !code.matches("[0-9]{6}")) return false;
     var purpose = reset ? PASSWORD_RESET : EMAIL_VERIFICATION;
@@ -211,7 +211,7 @@ public class AccountService {
       entry.setUsedAt(now());
       user.setEmailVerifiedAt(now());
     } else {
-      // Após confirmar o código, a sessão pode trocar a senha uma única vez.
+      // A confirmação do código autoriza uma única troca de senha nesta sessão.
       entry.setExpiresAt(now().plusMinutes(5));
     }
     return true;
@@ -221,7 +221,7 @@ public class AccountService {
     return new Problem(400, "ACCOUNT_TOKEN_INVALID", "Link inválido, expirado ou já utilizado.");
   }
 
-  // Todas as operações de token bloqueiam primeiro a conta e depois consomem o token.
+  // Bloqueie a conta antes de consumir o token para manter a mesma ordem nas transações concorrentes.
   private User consume(String raw, VerificationToken.Purpose purpose) {
     Long id = tokens.owner(digest(raw), purpose).orElseThrow(this::invalid);
     User user = users.lockById(id).orElseThrow(this::invalid);

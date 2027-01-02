@@ -155,7 +155,7 @@ class MySqlTests {
         .andExpect(redirectedUrl("/login"));
     auth("login", credentials, 200);
     var session = new MockHttpSession();
-    // A recuperação usa um novo destinatário para não contornar o limite de envio.
+    // Use outro destinatário na recuperação para respeitar o limite de envios por endereço.
     String other = "reset-" + email;
     auth("register", Map.of("email", other, "name", "Teste", "password", password), 201);
     auth("verify-email", Map.of("token", link()), 204);

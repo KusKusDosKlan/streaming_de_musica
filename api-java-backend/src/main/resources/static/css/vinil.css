@@ -1,4 +1,4 @@
-/* Uma capa quadrada, com folga para tirar o disco sem sobrepor a próxima. */
+/* O espaço entre as capas permite deslizar o vinil sem cobrir o álbum vizinho. */
 .jacket {
   position: relative;
   display: block;
@@ -79,7 +79,7 @@
   .studio #covers button { flex-basis: min(63%, 234px); }
   .studio #covers { scroll-snap-type: x mandatory; }
 }
-/* Os reflexos ficam com a luz da sala. A prensagem e o selo giram juntos. */
+/* O reflexo gira em sentido contrário ao disco para que a luz pareça fixa. */
 .studio .plinth .record {
   background: var(--bands), var(--cuts), #17161a;
   animation-duration: 1.8s;

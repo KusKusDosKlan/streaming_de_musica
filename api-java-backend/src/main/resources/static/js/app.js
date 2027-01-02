@@ -16,7 +16,7 @@ const selections = [
   "Depois das onze",
   "Só nós dois",
 ];
-// Fichas visuais, separadas das faixas autorais disponíveis para reprodução.
+// Estas fichas mostram capas e créditos. As prévias de áudio pertencem a outras faixas.
 const records = [
   {
     title: "Margem",
@@ -257,7 +257,7 @@ function sleeve(item) {
   wrap.append(disc, picture(item.cover));
   card.append(wrap, el("b", item.title), el("small", item.artist));
   card.setAttribute("aria-haspopup", "dialog");
-  // O primeiro toque revela a mídia. Outro toque abre a ficha.
+  // O primeiro toque mostra o vinil e o segundo abre a ficha do álbum.
   card.addEventListener("pointerdown", (e) => {
     card.touch = e.pointerType === "touch";
   });
@@ -713,7 +713,7 @@ window.addEventListener("hashchange", route);
 refreshShelf().catch(report);
 route();
 
-// Jam de demonstração. Apenas o identificador e a posição da prévia circulam.
+// A Jam compartilha comandos e posição. Cada navegador reproduz sua própria cópia da prévia.
 let jam = null,
   joined = false,
   busy = false;

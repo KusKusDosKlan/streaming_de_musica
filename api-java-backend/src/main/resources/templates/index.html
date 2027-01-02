@@ -10,11 +10,42 @@
   <link rel="stylesheet" href="/css/biblioteca.css">
   <script defer src="/js/biblioteca.js"></script>
   <script defer src="/js/app.js"></script>
+  <link rel="stylesheet" href="/css/paleta.css">
+  <script defer src="/js/paleta.js"></script>
 </head>
 <body class="studio" th:attr="data-me=${listener.id},data-name=${listener.name}">
 <a class="visually-hidden skip-content" href="#main-content">Ir ao conteúdo</a>
+<img id="fundo-capa" hidden alt="">
 <aside>
-  <a class="brand" href="#inicio" aria-label="Início"><img src="/art/disco.svg" alt=""></a>
+  <a class="brand" href="#inicio" aria-label="Início"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <title>Disco</title>
+  <defs>
+    <linearGradient id="aro" x1="18" y1="26" x2="172" y2="159" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--lp-light)"/>
+      <stop offset=".48" stop-color="var(--lp-mid)"/>
+      <stop offset="1" stop-color="var(--lp-accent)"/>
+    </linearGradient>
+    <linearGradient id="sulcos" x1="50" y1="18" x2="75" y2="167" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--lp-mid)"/>
+      <stop offset=".4" stop-color="var(--lp-light)"/>
+      <stop offset="1" stop-color="var(--lp-dark)"/>
+    </linearGradient>
+    <linearGradient id="faixa" x1="0" y1="6" x2="0" y2="187" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--lp-mid)"/>
+      <stop offset=".38" stop-color="var(--lp-light)"/>
+      <stop offset=".55" stop-color="var(--lp-accent)"/>
+      <stop offset=".7" stop-color="var(--lp-mid)"/>
+      <stop offset="1" stop-color="var(--lp-second)"/>
+    </linearGradient>
+  </defs>
+  <circle cx="96" cy="96" r="92" fill="var(--lp-ink)" stroke="url(#aro)" stroke-width="4"/>
+  <path d="M103 15a81 81 0 0 0 0 162M97 27a69 69 0 0 0 0 138M91 39a57.2 57.2 0 0 0 0 114M85 52a45.4 45.4 0 0 0 0 88"
+        stroke="url(#sulcos)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="96" cy="96" r="29.5" fill="var(--lp-tint)"/>
+  <circle cx="96" cy="96" r="5.3" fill="var(--lp-light)"/>
+  <path d="M99 6C131 17 156 49 128 77C104 101 100 110 119 130C138 150 118 175 81 186C117 185 145 168 145 145C145 125 111 118 117 104C124 89 162 87 162 56C162 30 134 9 99 6Z" fill="url(#faixa)"/>
+</svg>
+</a>
   <nav aria-label="Principal">
     <a href="#inicio"><i aria-hidden="true" class="i-house"></i>Início</a>
     <a href="#pesquisa"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Buscar</a>
@@ -156,8 +187,11 @@
           <button type="button" id="deck-like" aria-pressed="false"><i class="i-heart" aria-hidden="true"></i><span>Curtir</span></button>
           <a href="#conversas/jam" th:if="${@environment.matchesProfiles('demo')}"><i class="i-jam" aria-hidden="true"></i>Jam</a>
         </div>
-        <label for="local" class="secondary">Abrir áudio do computador<input type="file" accept="audio/*" id="local" class="visually-hidden"></label>
-        <p class="muted">O arquivo toca apenas neste navegador.</p>
+        <div class="local-tools">
+        <label for="local" class="secondary">Abrir áudio<input type="file" accept="audio/*" id="local" class="visually-hidden"></label>
+        <label class="secondary">Testar capa<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="trocar-capa" class="visually-hidden"></label>
+        </div>
+        <p class="muted">Os arquivos locais ficam neste navegador até a troca de faixa.</p>
       </div>
     </div>
   </section>

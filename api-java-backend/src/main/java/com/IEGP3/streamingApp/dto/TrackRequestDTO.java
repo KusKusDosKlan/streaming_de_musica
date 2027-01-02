@@ -1,5 +1,5 @@
 package com.IEGP3.streamingApp.dto;
 
-/** TODO: define validated request/response fields; do not expose JPA entities in JSON. */
+/** TODO: Definir e validar os campos aceitos no cadastro de faixas. Não expor as entidades JPA na resposta JSON. */
 public record TrackRequestDTO() {
 }

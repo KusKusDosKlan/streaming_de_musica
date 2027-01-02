@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** TODO: map fields, validation and relations according to docs/GITHUB-VS-SERVIDOR.md and the technical spec. */
+/** TODO: Mapear os campos e as regras de acesso da playlist sem duplicar as consultas da biblioteca. */
 @Entity
 @Table(name = "playlists")
 public class Playlist {

@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** TODO: map fields, validation and relations according to docs/GITHUB-VS-SERVIDOR.md and the technical spec. */
+/** TODO: Mapear a relação entre usuário e faixa baixada e as regras de armazenamento offline. */
 @Entity
 @Table(name = "downloads")
 public class Download {

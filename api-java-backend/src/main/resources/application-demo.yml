@@ -1,4 +1,4 @@
-# Somente para o Compose local. Dados e senha descartáveis, sem acesso ao Azure.
+# Use estes valores descartáveis apenas com o Docker Compose local.
 server:
   address: 127.0.0.1
 spring:

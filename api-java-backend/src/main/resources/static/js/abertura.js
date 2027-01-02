@@ -1,11 +1,11 @@
-// Carregado ao fim da página para preparar a primeira cena antes da pintura.
+// O navegador prepara a abertura assim que termina de ler o conteúdo da página.
 (() => {
   const intro = document.getElementById("intro");
   const replay = document.getElementById("replay");
   const gate = document.querySelector("main");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const key = "disco:abertura:5";
-  // A troca é um GET normal. Só guardamos o caminho da próxima tela na aba.
+  // A navegação usa GET. Apenas o caminho de destino fica salvo nesta aba.
   const turn = "disco:troca";
   try {
     const target = sessionStorage.getItem(turn);
@@ -20,12 +20,12 @@
         try {
           sessionStorage.setItem(turn, event.currentTarget.pathname);
         } catch {
-          // A aba pode ter atingido o limite de armazenamento.
+          // Se não houver espaço na aba, prossiga sem salvar a transição.
         }
       });
     }
   } catch {
-    // Com armazenamento desativado, a navegação continua sem o efeito.
+    // Se o navegador bloquear o armazenamento, abra a página sem a animação.
   }
 
   let timeout;
@@ -72,7 +72,7 @@
         open();
       }
     } catch {
-      // O botão de reprodução permanece disponível sem armazenamento.
+      // Mesmo sem salvar a preferência, ainda é possível rever a abertura.
     }
   }
 })();

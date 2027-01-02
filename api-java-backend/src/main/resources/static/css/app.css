@@ -1,5 +1,4 @@
-/* Hallmark 2.0 | shape: app screen | theme: Vinil (custom) | source: Streaming-Social */
-/* A vitrola responde ao áudio. O formulário e o catálogo usam as mesmas capas e tipos. */
+/* Os formulários e o catálogo compartilham a tipografia e os controles básicos. */
 @font-face {
   font-family: Inter;
   src: url(/fonts/inter.ttf);

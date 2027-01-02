@@ -1,5 +1,4 @@
-/* Hallmark 2.0 | shape: app screen | theme: Vinil (custom) | source: catálogo web */
-/* As capas levam à ficha do lançamento. A prévia e a fila têm controles próprios. */
+/* A capa abre os dados do álbum. A prévia e a fila usam controles separados. */
 :root {
   --studio: #100f11;
   --rack: #19181b;

@@ -756,7 +756,8 @@ function paintJam(state) {
   if (!joined) return;
   const t = byId(state.queue[0]);
   if (!t) return;
-  if (t !== current) {
+  // Testar uma capa cria uma cópia da faixa. A Jam só deve reiniciar se o áudio mudar.
+  if (t.id !== current?.id || t.src !== current?.src) {
     index = tracks.indexOf(t);
     select(t);
   }
